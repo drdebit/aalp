@@ -1,4 +1,4 @@
-# AALP — where things stand (2026-11-10)
+# AALP — where things stand (2026-11-20)
 
 Written to pick up cold in a new session. Read **Start here** below,
 then `PILOT-LESSONS-PLAN.org` (the pilot, its decisions and status) and
@@ -6,6 +6,79 @@ then `PILOT-LESSONS-PLAN.org` (the pilot, its decisions and status) and
 sections follow, newest first.
 
 ## Start here (next session)
+
+### Session of 2026-11-19/20 — Matt walking the Reporting lesson (read this first)
+
+Matt worked through the Reporting lesson (Level 9) in the browser as a
+student and edited its text. Everything below is committed; choochoo
+and origin agree. **Step 5 of `SELECTION-AND-CALCULATION.org` (accruals
+as reports, the plan in the 2026-11-10 entry below) has not been
+started** and is still the next block of code work.
+
+**Matt's own text edits** (`tutorials.cljs`, Level 9): section 4,
+"Gross Profit", now says a report can be computed from other reports
+without selecting events, and that mixing bases "does not meet either
+set of criteria".
+
+**Harbor Line's year no longer lets a sloppy report be right by luck.**
+Before, nothing went out to anyone but a customer and no money came in
+from anyone but a customer during 2026, so leaving out "the other party
+is a customer" changed no figure. Matt asked for the record to catch
+it rather than explain it. `reporting.clj` `:harbor-line` gained:
+- `Return-001` (2026-03-10): 10 shirts from `Shirts-001` back to
+  TextileDirect for a $40 refund. Goods out and money in, not a sale.
+- `Loan-001` (2026-07-01): $2,000 from Bayside Savings Bank, due
+  2028-07-01. Money in, not revenue.
+Revenue and COGS figures are unchanged (2,160 / 2,110; 1,180 / 640).
+COGS or revenue without the customer now gets a hint naming
+`Return-001` / `Loan-001` on the record the student can see.
+
+**Ending inventory = goods received − goods OUT, not goods sold
+(decided with Matt 2026-11-19).** A return is a `provides` event like a
+sale; what separates them is the counterparty. So a balance reads
+*direction only* (in less out, whoever the other party is) and COGS
+reads *direction and party* (out, to a customer). Step 6 of the round
+is therefore "take COGS, drop the customer, change the date", which is
+the lesson. Net purchases was built and then reverted the same session:
+it groups a `provides` with `receives` events because both face a
+supplier, which is the textbook's grouping, not the record's. The
+lesson text names *net purchases* as the textbook's term only.
+- `canonical`: `:goods-received` is now `flow goods-in, when to-date`
+  (supplier condition dropped; students who keep it still pass on
+  Harbor Line). `:goods-sold-to-date` was renamed `:goods-out-to-date`
+  (`flow goods-out, when to-date`, no party), category "asset". Same
+  rename in `state.cljs` `reporting-steps` and the `views.cljs` tasks.
+- Figures: goods received 2,150; goods out 1,420; ending inventory 730
+  (agrees with `bc/valued-on-hand`).
+- Lesson text: section 5 gained a "**Gone out** is wider than **sold**"
+  paragraph; "What You Will Do" step 6 and quiz l9-q5 say "went out".
+- Open, Matt's point: spoilage or shrinkage would be `consumes`, not
+  `provides`, so goods out does not catch it either. Inventory in
+  general is (received + created) − (provided + consumed); a later
+  lesson can subtract consumption the same way.
+
+**Hidden-record hint rewritten.** When a report is right on Harbor Line
+but wrong on Westbrook (`:hidden`), the old message named "Westbrook
+Tees" (which reads as an instruction the student cannot follow) and
+cited event ids they cannot see. Now: "That figure is right for Harbor
+Line Shirts, but the report isn't yet…", the unseen event told as a
+story from the record's new `:stories` map ("Suppose a company sends 20
+blank shirts back to its supplier…"), and the lesson protocol question
+the failing chip answers (`protocol-prompts`: Whose? / When? / Which
+events? / Any condition?), never the chip itself. With Harbor Line's
+new events this rarely fires; the oracle keeps it tested by grading
+over Harbor Line minus the return and loan.
+
+**Oracle:** `reporting-check` ALL AGREE (new checks for the return/loan
+hints, goods out keeping the customer, goods received keeping the
+supplier, and the hidden path).
+
+**Matt's test account** has lessons 0-2 and 4-9 complete but not 3, so
+the progress bar says "Intellectual Property", and an old level-5
+drill is still open, which is what a reload lands on. To get into the
+Reporting round from the browser console:
+`assertive_app.state.set_current_level_BANG_(9); assertive_app.api.start_reporting_round_BANG_(9)`.
+Resetting the account's progress is an open option he has not chosen.
 
 ### Where things stand (2026-11-10) — read this first
 

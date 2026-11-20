@@ -5294,7 +5294,7 @@
         showing   (or reading "accrual-revenue")
         collected (case step
                     :read (:collected (first (filter #(= (:key %) showing) reports)))
-                    (:accrual-cogs :cash-cogs :goods-received :goods-sold-to-date) (:collected (get previews step))
+                    (:accrual-cogs :cash-cogs :goods-received :goods-out-to-date) (:collected (get previews step))
                     nil)]
     [:div.drill-container
      [:div.drill-header
@@ -5347,19 +5347,19 @@
 
          :goods-received
          [compose-task :goods-received "Compose: goods received, at cost, to the report date"
-          "A balance-sheet figure is as of a date, not for a period. Start with everything that came in: the goods Harbor Line received from its suppliers on or before December 31 — this year's and last year's alike — and what they cost it."
+          "A balance-sheet figure is as of a date, not for a period. Start with everything that came in: the goods Harbor Line received on or before December 31 — this year's and last year's alike — and what they cost it."
           {:excludes? true}]
 
-         :goods-sold-to-date
-         [compose-task :goods-sold-to-date "Change it: goods sold, at cost, to the report date"
-          "The same date, the other direction: the goods that went out to customers on or before December 31, at what they cost. Your previous report is below; change what it collects and what it totals."
+         :goods-out-to-date
+         [compose-task :goods-out-to-date "Change it: goods out, at cost, to the report date"
+          "The same date, the other direction: every lot of goods that went out on or before December 31, whoever it went to, at what it cost. A sale takes goods off the shelf, and so does a return to a supplier. Your previous report is below; change what it collects and what it totals."
           {:excludes? true}]
 
          :ending-inventory
          (let [grades (:grades (state/reporting))]
            [:div.rp-task
             [:h3 "Build ending inventory"]
-            [:p "What came in and has not gone out is what is on hand. Ending inventory is the goods received, at cost, less the goods sold, at cost — both to the same date. It is the Merchandise Inventory the balance sheet carries at December 31."]
+            [:p "What came in and has not gone out is what is on hand. Ending inventory is the goods received, at cost, less the goods that went out, at cost — both to the same date. It is the Merchandise Inventory the balance sheet carries at December 31."]
             [margin-row :ending-inventory "Ending inventory"]
             (when (:correct? (:ending-inventory grades))
               [:div.checkin-actions

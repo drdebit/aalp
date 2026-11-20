@@ -1138,19 +1138,21 @@ Neither is wrong. They answer different questions, and a business may have to an
      {:heading "Gross Profit"
       :content "**Gross margin** is revenue less the cost of the goods sold: what selling the goods earned before any other cost of running the business.
 
-It is not a new walk over the events. It is arithmetic over two reports you already have — so it is built from them, on the same basis:
+Because you have already calculated revenue and cost of goods sold, you do not need to select events. You simply subtract cost of goods sold from revenue. A report can also be computed from other reports. 
 
 - accrual gross profit = accrual revenue − accrual cost of goods sold
 - cash gross profit = cash revenue − cash cost of goods sold
 
-Mixing the bases gives a number that means nothing."}
+Mixing the bases gives a number that does not meet either set of criteria."}
 
      {:heading "A Balance: Ending Inventory"
       :content "Revenue and the cost of goods sold are figures **for a period**: the year's sales, the year's cost. The balance sheet carries figures **as of a date**: what the business holds on December 31. Those are reports too, and the only thing that changes is the question's *when* — not the events in the year, but every event up to the report date.
 
-**Ending inventory** is what came in and has not gone out: the goods received, at what they cost, less the goods sold, at what they cost — both to the same date, this year's events and last year's alike. The shirts bought in December 2025 and still on the shelf are in it; the cost of the shirts sold in 2025 is out of it. It is the Merchandise Inventory the balance sheet shows, and it is the same batches, priced the same way, that each sale drew on.
+**Ending inventory** is what came in and has not gone out: the goods received, at what they cost, less the goods that went out, at what they cost — both to the same date, this year's events and last year's alike. The shirts bought in December 2025 and still on the shelf are in it; the cost of the shirts sold in 2025 is out of it. It is the Merchandise Inventory the balance sheet shows, and it is the same batches, priced the same way, that each sale drew on.
 
-Like gross profit, it is arithmetic over two reports: goods received to date, less goods sold to date."}
+**Gone out** is wider than **sold**. A sale provides goods to a customer, and only that is a cost of goods sold. A return provides goods back to a supplier: not a sale, so not in the cost of goods sold, but the shirts have left the shelf all the same. Textbooks often take returns off purchases and call what is left *net purchases*; the record keeps the return as an event of its own, and ending inventory comes out the same.
+
+Like gross profit, it is arithmetic over two reports: goods received to date, less goods out to date."}
 
      {:heading "What You Will Do"
       :content "You will work with one company's year: Harbor Line Shirts, a wholesaler of blank shirts. Its record is on screen the whole time.
@@ -1160,7 +1162,7 @@ Like gross profit, it is arithmetic over two reports: goods received to date, le
 3. **Change** it into the cash-basis cost of goods sold.
 4. **Build** both gross profits from your reports.
 5. **Compose** the goods received, at cost, up to the report date.
-6. **Change** it into the goods sold, at cost, up to the same date.
+6. **Change** it into the goods that went out — sold or returned — at cost, up to the same date.
 7. **Build** ending inventory from the two.
 
 Each report is checked by **what it collects** — the events it lets in, and the ones it leaves out — and by what it totals, not just by its figure. A figure can come out right by accident, and wrong for reasons that are not your composition's fault. A report that is right here is then tried on another company's record, one you do not see: a report has to be right for any record, and one that fits Harbor Line's year only by luck will be told what it would collect elsewhere. When a report is right, it goes into the record beside the company's own, dated the last day of the year: a report is itself something asserted."}]
@@ -1192,7 +1194,7 @@ Each report is checked by **what it collects** — the events it lets in, and th
 
      {:id :l9-q5
       :question "Ending inventory is reported as of December 31. Which events does the report read?"
-      :choices ["Only this year's purchases of goods" "Only this year's sales" "Every receipt and every sale of goods up to December 31, last year's included" "Only goods bought for cash"]
+      :choices ["Only this year's purchases of goods" "Only this year's sales" "Every receipt of goods and everything that went out, up to December 31, last year's included" "Only goods bought for cash"]
       :correct 2
       :explanation "A balance is **as of a date**. The shirts bought in December 2025 and still on hand are in it, and the cost of shirts sold in 2025 is out of it: every event up to the report date, whichever year it fell in."}]}
 

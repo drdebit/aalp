@@ -74,6 +74,13 @@
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 60 :from-event "Shirts-001"}
       :receives {:unit "monetary-unit" :quantity 540}
       :has-counterparty {:name "the chess club"}}
+     ;; Ten shirts go back to the supplier for a refund: goods out and
+     ;; money in, and not a sale -- so a report of either that does not
+     ;; ask who the other party is comes out wrong on this record.
+     {:has-identifier "Return-001" :has-date {:date "2026-03-10"}
+      :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 10 :from-event "Shirts-001"}
+      :receives {:unit "monetary-unit" :quantity 40}
+      :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Pay-001" :has-date {:date "2026-03-04"}
       :provides {:unit "monetary-unit" :quantity 750}
       :fulfills {:action "requires" :event "Shirts-002/requires"}
@@ -91,6 +98,11 @@
       :provides {:unit "monetary-unit" :quantity 300}
       :receives {:unit "service-unit" :quantity 1 :service-item "stockroom cleaning"}
       :has-counterparty {:name "CleanSweep"}}
+     ;; Money in from a lender: not revenue on any basis.
+     {:has-identifier "Loan-001" :has-date {:date "2026-07-01"}
+      :receives {:unit "monetary-unit" :quantity 2000}
+      :requires {:action "provides" :unit "monetary-unit" :quantity 2000 :due-date "2028-07-01"}
+      :has-counterparty {:name "Bayside Savings Bank"}}
      {:has-identifier "Shirts-003" :has-date {:date "2026-09-01"}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 100}
       :requires {:action "provides" :unit "monetary-unit" :quantity 600 :due-date "2027-01-15"}
@@ -129,6 +141,12 @@
    {:company "Westbrook Tees"
     :hidden true
     :blurb "Westbrook Tees resells blank shirts to schools."
+    ;; The record is never shown, so a hint about one of its events tells
+    ;; it as a story ("Suppose a company ..."), with what it is.
+    :stories {"Return-001" {:story "sends 20 blank shirts back to its supplier, TextileDirect, for an $80 refund"
+                            :is "a return to a supplier, not a sale"}
+              "Loan-001"   {:story "borrows $2,000 from the Grange Bank"
+                            :is "a loan, not a sale"}}
     :period {:from "2026-01-01" :to "2026-12-31"}
     :reports []
     :events
@@ -366,21 +384,24 @@
                      :excludes (chips "batch" "unpaid") :calc {:total "goods-cost"}}
    ;; The two halves of a balance: everything in and everything out, at
    ;; cost, up to the report date. Their difference is ending inventory.
-   :goods-received  {:includes (chips "flow" "goods-in" "party" "supplier" "when" "to-date")
+   ;; A balance reads direction only: goods in, less goods out, whoever
+   ;; the other party is. Cost of goods sold is goods out *to a customer*;
+   ;; a return to a supplier is goods out and not a sale (2026-11-19).
+   :goods-received  {:includes (chips "flow" "goods-in" "when" "to-date")
                      :excludes [] :calc {:total "goods-received-cost"}}
-   :goods-sold-to-date {:includes (chips "flow" "goods-out" "party" "customer" "when" "to-date")
+   :goods-out-to-date {:includes (chips "flow" "goods-out" "when" "to-date")
                      :excludes [] :calc {:total "goods-cost"}}})
 
 (def report-names
   {:accrual-revenue "Accrual revenue" :cash-revenue "Cash revenue"
    :accrual-cogs "Cost of goods sold (accrual)" :cash-cogs "Cost of goods sold (cash)"
    :goods-received "Goods received, at cost, to date"
-   :goods-sold-to-date "Goods sold, at cost, to date"})
+   :goods-out-to-date "Goods out, at cost, to date"})
 
 (def report-categories
   "What kind of figure each report is, for the recorded report."
   {:accrual-revenue "revenue" :cash-revenue "revenue" :accrual-cogs "expense" :cash-cogs "expense"
-   :goods-received "asset" :goods-sold-to-date "expense"})
+   :goods-received "asset" :goods-out-to-date "asset"})
 
 (def differences
   "Reports that are the difference of two recorded reports: what each
@@ -396,10 +417,10 @@
     :swapped "Revenue comes first: gross profit is revenue less the cost of what was sold."
     :second "Take away the cost of goods sold on the same basis as the revenue."}
    :ending-inventory
-   {:of [:goods-received :goods-sold-to-date]
-    :first "Start from what came in: ending inventory is the goods received, at cost, less the goods sold, at cost."
-    :swapped "What came in comes first: ending inventory is the goods received, at cost, less the goods sold."
-    :second "Take away the goods sold, at cost, to the same date: what came in and has not gone out is what is on hand."}})
+   {:of [:goods-received :goods-out-to-date]
+    :first "Start from what came in: ending inventory is the goods received, at cost, less the goods that went out, at cost."
+    :swapped "What came in comes first: ending inventory is the goods received, at cost, less the goods that went out."
+    :second "Take away the goods that went out, at cost, to the same date, sold or not: what came in and has not gone out is what is on hand."}})
 
 ;; ---------------------------------------------------------------------------
 ;; Collecting
@@ -415,8 +436,9 @@
 (defn record-context
   "A fixed record as something to report over."
   [record-key]
-  (when-let [{:keys [company events period]} (get records record-key)]
-    {:events events :company company :period period :store (store-for record-key)}))
+  (when-let [{:keys [company events period stories]} (get records record-key)]
+    {:events events :company company :period period :stories stories
+     :store (store-for record-key)}))
 
 (defn- store-of-context [{:keys [store company events]}]
   (or store (engine/store-of (events-for-engine company events))))
@@ -507,15 +529,51 @@
               :else "the batch those goods came out of had not been paid for by the end of the record")
     ""))
 
+(defn- event-ref
+  "How a message names an event. One in the record on screen is named by
+   its id; one in a record the student never sees is described instead,
+   since its id points at nothing they can find."
+  [id summary]
+  (if (:unseen? summary)
+    (str "An event that " (:says summary))
+    id))
+
 (defn- extra-message
   "An event the student's report collects and the right one does not."
   [name id summary ewa want period]
   (let [failed (concat (remove #(holds? % ewa period) (:includes want))
                        (filter #(holds? % ewa period) (:excludes want)))
         c      (first failed)]
-    (str id (when (:describe? summary) (str " (" (:says summary) ")"))
-         " is in your report, and " name " leaves it out"
+    (str (event-ref id summary)
+         (if (:unseen? summary) " would be in your report, and " " is in your report, and ")
+         name " leaves it out"
          (if c (str ": " (fact c summary) ".") "."))))
+
+(defn- failing-chip
+  "The first of a composition's chips that comes out wrong for an event."
+  [comp ewa period]
+  (first (concat (remove #(holds? % ewa period) (:includes comp))
+                 (filter #(holds? % ewa period) (:excludes comp)))))
+
+(def ^:private protocol-prompts
+  "The lesson's \"How to read a report\" question each kind of chip answers."
+  {"flow"  "Which events? Look again at what an event has to do to be collected."
+   "party" "Whose? Ask who the other party to the business has to be."
+   "when"  "When? Look again at the dates your report takes in."
+   "batch" "Any condition? Look again at what your report asks about the batch the goods came from."})
+
+(defn- unseen-message
+  "An event in a record the student never sees, told as a story. `extra?`
+   when the student's report collects it and the right one does not."
+  [name {:keys [story is]} extra? summary ewa have want period]
+  (let [c (failing-chip (if extra? want have) ewa period)]
+    {:text (if extra?
+             (str "Suppose a company " story ". Your report would collect it, but "
+                  name " leaves it out: it is " is ".")
+             (str "Suppose a company " story ". It belongs in " name
+                  ", but your report would leave it out"
+                  (if c (str ": " (fact c summary) ".") ".")))
+     :prompt (some-> c :kind protocol-prompts)}))
 
 (defn- missing-message
   "An event the right report collects and the student's does not."
@@ -523,8 +581,9 @@
   (let [failed (concat (remove #(holds? % ewa period) (:includes have))
                        (filter #(holds? % ewa period) (:excludes have)))
         c      (first failed)]
-    (str id (when (:describe? summary) (str " (" (:says summary) ")"))
-         " belongs in " name ", and your report leaves it out"
+    (str (event-ref id summary)
+         " belongs in " name ", and your report "
+         (if (:unseen? summary) "would leave it out" "leaves it out")
          (if c
            (str ": “" (:phrase (chip-def c)) "” does not hold for it — " (fact c summary) ".")
            "."))))
@@ -562,11 +621,22 @@
                                         hewa   (fn [id] (first (collects/collect-events hstore {:includes {:custom (fn [e] (= id (get-in e [:event :event/id])))}})))
                                         hp     (:period h)
                                         extras (sort (set/difference hs hc))
-                                        missing (sort (set/difference hc hs))]
+                                        missing (sort (set/difference hc hs))
+                                        stories (:stories h)
+                                        told   (concat
+                                                 (for [id (take 2 extras)]
+                                                   (if-let [st (get stories id)]
+                                                     (unseen-message name st true (get hsums id) (hewa id) have want hp)
+                                                     {:text (extra-message name id (assoc (get hsums id) :unseen? true) (hewa id) want hp)}))
+                                                 (for [id (take 2 missing)]
+                                                   (if-let [st (get stories id)]
+                                                     (unseen-message name st false (get hsums id) (hewa id) have want hp)
+                                                     {:text (missing-message name id (assoc (get hsums id) :unseen? true) (hewa id) have hp)})))]
                                     (vec (concat
-                                           [(str "Right for this record — but a report has to be right for any record. Tried on another company's, " (:company h) ":")]
-                                           (for [id (take 2 extras)] (extra-message name id (assoc (get hsums id) :describe? true) (hewa id) want hp))
-                                           (for [id (take 2 missing)] (missing-message name id (assoc (get hsums id) :describe? true) (hewa id) have hp))))))))
+                                           [(str "That figure is right for " (or (:company ctx) "this record")
+                                                 ", but the report isn't yet. A report has to work for any company's year, and yours would go wrong on another one.")]
+                                           (map :text told)
+                                           (distinct (keep :prompt told))))))))
                             (hidden-contexts)))
           correct? (and right-here? (nil? elsewhere))
           msgs

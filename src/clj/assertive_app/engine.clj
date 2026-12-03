@@ -97,10 +97,13 @@
    That last point matters: chains and recorded reports refer to events
    by id, and an id minted fresh on every rebuild would break both."
   [events]
-  (let [s (mem/create-memory-store)]
+  (let [s (mem/create-memory-store)
+        ;; A flow out of a batch that made a stock is allowed by the stock.
+        ;; Only the record as a whole knows which batches did.
+        stocks (chain/stock-ids (map (fn [e] (assoc (:assertions e) :has-identifier (:event-id e))) events))]
     (doseq [e events]
       (try
-        (aalp/store-classified-event! (assoc e :store s))
+        (aalp/store-classified-event! (assoc (update e :assertions #(if (map? %) (chain/link-stocks stocks %) %)) :store s))
         (catch Exception ex
           ;; One unreadable row should not cost the student the rest of
           ;; their record.

@@ -112,6 +112,9 @@
      {:has-identifier "Return-001" :has-date {:date "2026-03-10"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 10 :from-event "Shirts-001"}
       :receives {:unit "monetary-unit" :quantity 40}
+      ;; Sent back, so no longer expected to be sold: the return modifies
+      ;; the expectation without keeping it.
+      :modifies {:action "expects" :event "Shirts-001/expects"}
       :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Pay-001" :has-date {:date "2026-03-04"}
       :provides {:unit "monetary-unit" :quantity 750}
@@ -211,6 +214,7 @@
      {:has-identifier "Return-001" :has-date {:date "2026-02-15"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 20 :from-event "Shirts-A"}
       :receives {:unit "monetary-unit" :quantity 80}
+      :modifies {:action "expects" :event "Shirts-A/expects"}
       :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Shirts-B" :has-date {:date "2026-03-01"}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 80}
@@ -297,7 +301,10 @@
                                     (when (and (= "provides" (some-> (:action x) name)) (get-in x [:receives :each]))
                                       [(str "expects: to provide them for $" (get-in x [:receives :each]) " each")]))
                                   (when-let [p (chain/kept-promise e)] [(str "keeps the promise made in " (chain/promise-event-id p))])
-                                  (when-let [x (chain/kept-expectation e)] [(str "keeps the expectation made in " (chain/expectation-event-id x))])))}))
+                                  (when-let [x (chain/kept-expectation e)] [(str "keeps the expectation made in " (chain/expectation-event-id x))])
+                                  (when-let [m (:modifies e)]
+                                    (when (and (map? m) (:event m))
+                                      [(str "takes these out of what " (first (str/split (name (:event m)) #"/")) " expected to sell")]))))}))
 
 
 ;; ---------------------------------------------------------------------------

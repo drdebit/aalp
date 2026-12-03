@@ -4093,6 +4093,23 @@ The printed t-shirts are now finished goods ready for sale."
    {:name "Harbor Line Shirts" :kind :reseller
     :blurb "Harbor Line Shirts is a wholesaler: it buys blank shirts by the box and sells them on to shops. It has never printed a shirt."}])
 
+(defn- stock-of
+  "A stock, as a record's event asserts it: having these goods allows
+   providing them for money (goods for sale) or using them up (materials),
+   the sum across events restricted by the batch's count."
+  [action item n]
+  (cond-> {:action action :unit "physical-unit" :physical-item item
+           :is-restricted-by {:quantity n}}
+    (= "provides" action) (assoc :receives {:unit "monetary-unit"})))
+
+(defn- forecast
+  "The expectation to sell a batch: a forecast only, at the catalog's
+   price for these goods -- the one a generated sale is priced at, so a
+   sale keeps it without a variance (Matt, 2026-12-03)."
+  [item]
+  {:action "provides" :unit "physical-unit" :physical-item item :confidence 95
+   :receives {:unit "monetary-unit" :each (get-in physical-items [(keyword item) :sell-price])}})
+
 (defn practice-backstory
   "A practice company's record: funded, a press that turns blank shirts
    and ink into printed shirts, materials bought at known prices, and a
@@ -4134,8 +4151,8 @@ The printed t-shirts are now finished goods ready for sale."
          ;; Bought to be sold on, and the shop says so as it buys. That
          ;; is what makes these merchandise, and it is true the day they
          ;; arrive rather than the day the first one leaves.
-         :expects {:action "provides" :unit "physical-unit"
-                   :physical-item "blank-tshirts" :confidence 95}
+         :allows (stock-of "provides" "blank-tshirts" shirts)
+         :expects (forecast "blank-tshirts")
          :has-counterparty {:name "TextileDirect"}}
         {:has-identifier "Sale-001"
          :has-date {:date "2026-01-06"}
@@ -4147,13 +4164,14 @@ The printed t-shirts are now finished goods ready for sale."
          :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity sold
                     :from-event "Shirts-001"}
          :receives {:unit "monetary-unit" :quantity (* sold (get-in physical-items [:blank-tshirts :sell-price] 9))}
+         :fulfills {:action "expects" :event "Shirts-001/expects"}
          :has-counterparty {:name "the chess club"}}
         {:has-identifier "Shirts-002"
          :has-date {:date "2026-01-08"}
          :provides {:unit "monetary-unit" :quantity (* small small-cost)}
          :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity small}
-         :expects {:action "provides" :unit "physical-unit"
-                   :physical-item "blank-tshirts" :confidence 95}
+         :allows (stock-of "provides" "blank-tshirts" small)
+         :expects (forecast "blank-tshirts")
          :has-counterparty {:name "TextileDirect"}}]})
   ;; A blank shirt costs about what the catalog says it costs. It used
   ;; to range $3-$6, and with a sale price drawn from an unrelated array
@@ -4301,6 +4319,7 @@ The printed t-shirts are now finished goods ready for sale."
                  :receives {:unit "physical-unit" :physical-item "ink-cartridges" :quantity 4}
                  :requires {:action "provides" :unit "monetary-unit"
                             :quantity (* 4 ink-cost) :due-date "2026-04-01"}
+                 :allows (stock-of "consumes" "ink-cartridges" 4)
                  :expects {:action "consumes" :physical-item "ink-cartridges"
                            :creates-item "printed-tshirts" :confidence 95}
                  :has-counterparty {:name "InkMasters"}})
@@ -4353,6 +4372,7 @@ The printed t-shirts are now finished goods ready for sale."
        ;; same thing, but this says it where the intent actually is --
        ;; in the purchase -- so the shirts are raw materials without
        ;; anyone having to find the equipment event to prove it.
+       :allows (stock-of "consumes" "blank-tshirts" shirts)
        :expects {:action "consumes" :physical-item "blank-tshirts"
                  :creates-item "printed-tshirts" :confidence 95}
        :has-counterparty {:name "TextileDirect"}}
@@ -4360,6 +4380,7 @@ The printed t-shirts are now finished goods ready for sale."
        :has-date {:date "2026-01-04"}
        :provides {:unit "monetary-unit" :quantity (* ink ink-cost)}
        :receives {:unit "physical-unit" :physical-item "ink-cartridges" :quantity ink}
+       :allows (stock-of "consumes" "ink-cartridges" ink)
        :expects {:action "consumes" :physical-item "ink-cartridges"
                  :creates-item "printed-tshirts" :confidence 95}
        :has-counterparty {:name "InkMasters"}}
@@ -4370,6 +4391,10 @@ The printed t-shirts are now finished goods ready for sale."
                   {:unit "physical-unit" :physical-item "ink-cartridges" :quantity 2
                    :from-event "Ink-001"}]
        :creates {:unit "physical-unit" :physical-item "printed-tshirts" :quantity printed}
+       ;; Printed to be sold: the batch allows its own provision and the
+       ;; shop expects to use that, at its price for printed shirts.
+       :allows (stock-of "provides" "printed-tshirts" printed)
+       :expects (forecast "printed-tshirts")
        :is-allowed-by {:capacity "Printer-001"}}
       {:has-identifier "Printing-002"
        :has-date {:date "2026-02-11"}
@@ -4378,6 +4403,8 @@ The printed t-shirts are now finished goods ready for sale."
                   {:unit "physical-unit" :physical-item "ink-cartridges" :quantity 2
                    :from-event "Ink-001"}]
        :creates {:unit "physical-unit" :physical-item "printed-tshirts" :quantity printed2}
+       :allows (stock-of "provides" "printed-tshirts" printed2)
+       :expects (forecast "printed-tshirts")
        :is-allowed-by {:capacity "Printer-001"}}])))}))))
 
 (defn- item-label

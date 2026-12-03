@@ -6,7 +6,9 @@
      DATOMIC_DB_PASSWORD=dummy clojure -M:test -e \\
        \"(require 'assertive-app.reporting-check) (assertive-app.reporting-check/report)\""
   (:require [assertive-app.reporting :as r]
-            [assertive-app.balance-conformance :as bc]))
+            [assertive-app.balance-conformance :as bc]
+            [assertive-engine.compute.fulfillment :as ful]
+            [assertive-engine.store.protocol :as store]))
 
 (defn- chips [& kvs] (mapv (fn [[k v]] {:kind k :value v}) (partition 2 kvs)))
 
@@ -127,8 +129,23 @@
                   (println "      " (pr-str (map #(select-keys % [:event :allowed :out :kept :open :each]) stocks)))
                   (and (= 3 (count stocks))
                        (= 730 (long (reduce + (map cost stocks))))
-                       ;; the return used the stock and kept no expectation
-                       (= [120 110] ((juxt :out :kept) (first stocks))))))
+                       ;; the return used the stock, kept no expectation,
+                       ;; and took its ten out of what was expected
+                       (= [120 110 10 190] ((juxt :out :kept :withdrawn :expected) (first stocks))))))
+         ;; The engine says the same of the full form: how far each
+         ;; expectation is kept is a report over the record, a return
+         ;; withdraws from it, and a sale's goods are allowed by the stock.
+         (check "the engine reports each expectation kept in part, less what was returned"
+                (let [store (:store (r/record-context :harbor-line))
+                      sts   (into {} (map (juxt :target-event-id #(select-keys % [:status :expected :kept :withdrawn :remaining])))
+                                  (ful/all-expectations-status store))
+                      sale  (store/get-event store "Sale-001")]
+                  (println "      " (pr-str (select-keys sts ["Shirts-001/expects" "Shirts-002/expects" "Shirts-003/expects"])))
+                  (and (= {:status :partial :expected 200 :kept 110 :withdrawn 10 :remaining 80} (sts "Shirts-001/expects"))
+                       (= {:status :partial :expected 150 :kept 80 :withdrawn 0 :remaining 70} (sts "Shirts-002/expects"))
+                       (= {:status :partial :expected 100 :kept 90 :withdrawn 0 :remaining 10} (sts "Shirts-003/expects"))
+                       (= "Shirts-001/allows"
+                          (some #(when (= :provides (:type %)) (:target-event %)) (:assertions sale))))))
          (check "hidden records cannot be previewed"
                 (nil? (r/preview :westbrook (get r/canonical :accrual-cogs))))]]
     (println (if (and figures (every? identity cases)) "ALL AGREE" "DISAGREEMENTS -- see above"))

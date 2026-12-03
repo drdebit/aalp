@@ -106,6 +106,21 @@ Added later the same day:
 25. *The equipment sale and the customer return* stay off the records
     unless and until they are pedagogically necessary.
 
+Added in the evening:
+
+26. *Every purchase asserts its =allows= now*, so that everything links
+    up.
+27. *A variable is an unbound assertion in its own right.* =quantity=
+    stays as the name.
+28. *=allows= names what the goods are for; the expected sale is a
+    forecast only* (the recommendation under decision 12, accepted).
+29. *A batch's expected price is the catalog's price* for now.
+    Variances come later.
+30. *The engine reports how far an expectation is kept.*
+31. *Returns reduce what is expected*, and could also touch the
+    allowance, unless the allowance has already ended by some other
+    means.
+
 * Telling a stock from a machine
 
 Before today any =allows= on an event that received something marked
@@ -135,18 +150,23 @@ asserts a salvage expectation yet.
 
 | When (2026-12-03) | What                                                                                   | State                         |
 |-------------------+----------------------------------------------------------------------------------------+-------------------------------|
-| morning           | Sales in the two Reporting records =fulfills= their batch's expectation                | live on choochoo, uncommitted |
-| morning           | Chip "it keeps an expectation to provide the goods"; COGS and accrual revenue use it   | live on choochoo, uncommitted |
-| morning           | Journal-entry rules: only a =requires= kept settles a debt or a claim                  | live on choochoo, uncommitted |
-| afternoon         | Reporting purchases: =allows= (the stock, restricted by its count) and =expects= (rate) | live on choochoo, uncommitted |
-| afternoon         | A stock's =allows= does not make the goods equipment (=chain/stock-allowance?=)        | live on choochoo, uncommitted |
+| morning           | Sales in the two Reporting records =fulfills= their batch's expectation                | committed                     |
+| morning           | Chip "it keeps an expectation to provide the goods"; COGS and accrual revenue use it   | committed                     |
+| morning           | Journal-entry rules: only a =requires= kept settles a debt or a claim                  | committed                     |
+| afternoon         | Reporting purchases: =allows= (the stock, restricted by its count) and =expects= (rate) | committed                     |
+| afternoon         | A stock's =allows= does not make the goods equipment (=chain/stock-allowance?=)        | committed                     |
 | afternoon         | Adapter: =includes=, open quantities, =multiplies=, restriction, several fulfilments   | committed, engine =1ede90f=   |
 | late afternoon    | =requires= under =includes= too; the engine reads a promise's verb and quantity through it | committed, engine =1ede90f= |
-| late afternoon    | Printer's useful life is a date restriction on its =allows= (=chain/useful-life=)      | live on choochoo, uncommitted |
+| late afternoon    | Printer's useful life is a date restriction on its =allows= (=chain/useful-life=)      | committed                     |
 | late afternoon    | choochoo's engine pulled forward 28 commits, from =4fc091b= (2026-10-07) to =1ede90f=  | done                          |
 | evening           | A stock restricts the sum of its events' quantities                                    | committed, engine =dffae25=   |
 | evening           | Stock or machine read from what is allowed; salvage is not "held for sale"             | committed with this file      |
 | evening           | =chain/stocks=: how far each allowance is used and each expectation kept               | committed with this file      |
+| night             | Engine: an expectation is =:partial= until its fulfilments reach what is expected      | committed, engine =ec7210c=   |
+| night             | A return =modifies= the expectation outright: less is expected                         | committed                     |
+| night             | A flow out of a batch that made a stock =is-allowed-by= =<batch>/allows=               | committed                     |
+| night             | Practice records: purchases and printed batches assert =allows=; printed at $25 each   | committed                     |
+| night             | Inventory or materials read from what the stock allows, forecast or no forecast        | committed                     |
 
 Checks, run on choochoo itself after its engine was pulled forward:
 the reporting oracle agrees (all figures unchanged: revenue 2,160 /
@@ -681,49 +701,97 @@ first and not the second.
 Students use =fulfills= today only for a =requires=: collections,
 payments, a delivery against an advance, a dividend paid.
 
-* How far an expectation has been kept (decision 8)
+* How far an expectation has been kept (decisions 8, 30, 31)
 
-** What the engine does today
+** What the paper says
 
-=compute/fulfillment= reports an expectation as =:fulfilled= as soon as
-/any/ event fulfils it, =:lapsed= if its date has passed, otherwise
-=:open=. Its header speaks of "partially fulfilled" but nothing
-computes it. On Harbor Line that would call =Shirts-001/expects=
-fulfilled on 2025-12-20, when 50 of 200 shirts had gone. That is not
-consistent with decision 8, and nothing in AALP uses it.
+Checked before changing the engine. Nothing there is contradicted:
 
-** What AALP reads now: =chain/stocks=
+- Entry 14 makes one expectation per printed shirt
+  (=ExpectedSale-001=, a quantity of 1, confidence 0.5), and
+  =Sale-001= keeps it with =modifies → fulfills=. Every expectation in
+  the paper is kept whole by one event; partial fulfilment does not
+  come up.
+- The only thing ever nested under =modifies= in the paper is
+  =fulfills= (six entries).
+- The licence passage says SP "can later assert fulfillment,
+  amendment, or cancellation of the renewal by tying it to this
+  expectation." Amendment and cancellation are named, and given no
+  assertion of their own.
 
-One row per stock, over the flat record. Every flow that names the
-batch uses the allowance; the flows of events that also =fulfills= the
-batch's expectation are the part that kept it.
+So a batch-level expectation kept by many sales is an extension of the
+paper (decision 4, one pattern fulfilled many times), and a return is
+the paper's "amendment". The engine already had a spelling for it,
+decided 2026-11-04: =modifies = <id>= outright is a modification that
+keeps nothing; ={:fulfills <id>}= under =modifies= is the fulfilment.
 
-| Stock      | Allowed | Out | Kept | Open | Expected each |
-|------------+---------+-----+------+------+---------------|
-| Shirts-001 |     200 | 120 |  110 |   80 | $9            |
-| Shirts-002 |     150 |  80 |   80 |   70 | $9            |
-| Shirts-003 |     100 |  90 |   90 |   10 | $10           |
+** The engine now (=ec7210c=)
 
-(Harbor Line, the whole record.) Shirts-001's ten returned shirts used
-the stock and kept no expectation: out 120, kept 110.
+=compute/fulfillment= used to call an expectation =:fulfilled= as soon
+as any event fulfilled it. Now, where the record says how much is
+expected, the fulfilling events' quantities are summed against it:
 
-The consistency check, now in the reporting oracle: what the stocks
-still allow, at each batch's cost, is 80 × $4 + 70 × $5 + 10 × $6 =
-$730, the ending inventory the two to-date reports come to. The same
-figure, read off the allowances.
+- /expected/ is the number on the predicted flow, or, where the
+  quantity is unbound, the bound the stock's allowance puts on its sum
+  (the expected event =is-allowed-by= the stock);
+- /kept/ is the sum of that flow over the events that =fulfills= it;
+- /withdrawn/ is the sum over events that =modifies= it outright;
+- /remaining/ = expected − withdrawn − kept.
 
-** Not settled
+Status is =:open=, =:partial=, =:fulfilled= (nothing remains and some
+was kept), =:withdrawn= (nothing remains and none was kept) or
+=:lapsed=. Where nothing is measured (the daybook's expectations, an
+event predicted by id) any fulfilment keeps it, as before; the
+daybook's 45 tests pass unchanged.
 
-- Whether this report belongs in the engine (replacing the
-  all-or-nothing status there, which the daybook also uses) or stays
-  an AALP reading.
-- It follows the flat =:from-event= link. In the full form that link
-  is the flow's =is-allowed-by=, which still names the purchase event
-  (see "Still open").
-- An expectation is "wholly kept" when kept equals allowed; with
-  returns it never will be. Whether the returned ten reduce what was
-  expected (the expectation is withdrawn for them) is not said by any
-  event today.
+** The return (decision 31)
+
+#+begin_src clojure
+;; flat
+{:has-identifier "Return-001"
+ :has-date {:date "2026-03-10"}
+ :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 10 :from-event "Shirts-001"}
+ :receives {:unit "monetary-unit" :quantity 40}
+ :modifies {:action "expects" :event "Shirts-001/expects"}
+ :has-counterparty {:name "TextileDirect"}}
+
+;; full
+{:event
+ {:has-identifier "Return-001" :date "2026-03-10" :has-counterparty "TextileDirect"
+  :provides {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+             :has-quantity 10
+             :is-allowed-by "Shirts-001/allows"}
+  :receives {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD} :has-quantity 40}
+  :modifies "Shirts-001/expects"}}
+#+end_src
+
+The return touches both. Its goods are allowed by the stock, so they
+count toward the 200 the stock restricts: that part of the allowance
+has ended by being used. And it modifies the expectation, which is then
+for 190. Its line in the lesson reads "takes these out of what
+Shirts-001 expected to sell".
+
+** Harbor Line, both readings
+
+| Expectation        | Expected | Withdrawn | Kept | Remaining | Status  |
+|--------------------+----------+-----------+------+-----------+---------|
+| Shirts-001/expects |      200 |        10 |  110 |        80 | partial |
+| Shirts-002/expects |      150 |         0 |   80 |        70 | partial |
+| Shirts-003/expects |      100 |         0 |   90 |        10 | partial |
+
+The engine reads this off the full form; =chain/stocks= reads the same
+figures off the flat form. The reporting oracle checks both, and that
+what remains, at each batch's cost, is the $730 of ending inventory.
+
+** The link (decisions 21, 26)
+
+A flow out of a batch that made a stock is now allowed by the stock:
+=Sale-001='s shirts =is-allowed-by "Shirts-001/allows"=, and in the
+printer's practice record =Printing-001= consumes blanks allowed by
+=Shirts-001/allows= and ink allowed by =Ink-001/allows=. One event
+cannot see another, so AALP tells the adapter which batches made a
+stock when it loads a record (=chain/link-stocks=); a batch that
+asserted no allowance is still pointed at as the receipt.
 
 * Sale prices in the lessons (decision 10's source)
 
@@ -735,8 +803,32 @@ practice company actually sells (=record-variables=); the template's
 own amount list is only a fallback.
 
 So the firm's "policy" already exists and is one price per kind of
-goods. A printed batch's expectation can take $25 from the same place,
-and a generated sale will then keep it without a variance.
+goods. Since decision 29 every batch in the practice records takes its
+expected price from there: blank shirts bought to sell at $9 each,
+printed batches at $25 each. A generated sale is priced the same way,
+so it keeps the expectation without a variance.
+
+* The practice records now
+
+Reseller: each purchase =allows= providing its shirts (sum restricted
+by the batch) and =expects= to at $9 each; the record's own earlier
+sale =fulfills= that. Printer:
+
+| Event            | =allows=                                     | =expects=                            |
+|------------------+----------------------------------------------+--------------------------------------|
+| Printer-001      | blanks and ink → printed shirts, until a day | (none)                               |
+| Shirts-001       | using up these blanks, up to the batch       | to use them up making printed shirts |
+| Ink-001          | using up this ink, up to the batch           | to use it up making printed shirts   |
+| Printing-001/002 | providing these printed shirts for money     | to provide them at $25 each          |
+
+Blanks and ink still read as raw materials, printed shirts as finished
+goods, the press as capital. That reading now comes from what the
+stock allows (=chain/stock-role=) whether or not a forecast is beside
+it, which is what decision 28 needs before =expects= can leave Level 0.
+
+A student sees a new phrase on a record's purchase line ("allows:
+providing these for money, up to 200" or "allows: using these up, up to
+100"). Nothing yet explains it in the lessons.
 
 * 5. The rate pattern as built in the morning, against the framing
 
@@ -959,42 +1051,36 @@ the firm intends and no more (decision 7).
 - [X] Salvage told apart from held-for-sale by the allowance (decision 23).
 - [X] Test events deferred (decision 25).
 - [X] AALP's changes committed; =HANDOFF.md= brought up to date.
+- [X] A sale's flow is allowed by the stock (decisions 21, 26).
+- [X] The report of how far an expectation is kept is in the engine (decision 30).
+- [X] Returns reduce what is expected (decision 31).
+- [X] Printed batches carry =allows= and =expects= at $25 (decision 29).
 
 * Still open
 
-- [ ] *The sale's flow =is-allowed-by=* the purchase event today
-      (=Shirts-001=); under decision 21 it is the stock the purchase
-      created (=Shirts-001/allows=). The adapter translates one event
-      at a time and cannot tell whether the batch asserted a stock, and
-      the lessons' and capstone's purchases do not yet. Changing it now
-      would leave their sales pointing at an allowance that is not
-      there. To change once every purchase asserts its =allows=.
-- [ ] *The printer's blanks*: their purchase should =allow= the later
-      =consumes= (decision 21). Practice-record and lesson work; with
-      decision 24.
-- [ ] *How students write =allows= beside =expects=* (decision 12).
-      Claude's recommendation, 2026-12-03, not yet decided:
-      - Two assertions, not one combined sentence. Students already
-        write =allows= at Level 0 for the press ("to print designs on
-        blank t-shirts with ink"). A purchase of goods gets the same
-        assertion with a different object: these allow selling them, or
-        using them up to make printed shirts.
-      - =allows= then does the job =expects= does today: it is what
-        names the account (Merchandise, Raw Materials, Equipment). One
-        rule for every purchase: say what the thing allows.
-      - =expects= becomes only what it is, a forecast: a price and a
-        confidence. It can leave Level 0 and arrive with the other
-        expectations, where a probability is already being taught.
-      - Net cost at Level 0 is zero: one assertion (=allows=) replaces
-        one (=expects=). The builder fills in the item from =receives=.
-- [ ] *Where the report of how far an expectation is kept lives*, and
-      what a return does to the expectation (section above).
-- [ ] *Printed shirts' =allows= and =expects=* in the practice record,
-      at the catalog's $25; and =fulfills= on the lessons' and
-      capstone's sales, made by the record from the batch picked
-      (decision 9).
-- [ ] *Lesson text* (decision 24): Lesson 9 still teaches "goods
-      provided to customers" for cost of goods sold and does not
-      explain the new chip or the two new phrases on a purchase's
-      line; Level 5 still speaks of a useful life as a term of the
-      purchase.
+- [ ] *What students write* (decisions 24, 26, 28). The purchases a
+      student writes (Levels 0-2, the capstone's lots) still carry the
+      bare =expects= as their purpose and no =allows=; a student's sale
+      carries no =fulfills=. Everything the records supply is linked;
+      what the student writes is not, until the lessons are revised:
+      - Level 0: =allows= in place of =expects= on a purchase of goods
+        (the builder, the templates' answers, the journal-entry rules
+        that name the account, the lesson text);
+      - =expects= as a forecast, arriving with the other expectations;
+      - the record adding =fulfills= to a sale from the batch picked
+        (decision 9);
+      - the capstone's entries.
+- [ ] *The purpose =expects consumes=* on the printer's blanks and ink
+      is still in the practice record beside the new =allows=. Under
+      decision 28 it is not a forecast of anything with a price; it
+      probably goes when the lessons change.
+- [ ] *A return and the allowance* (decision 31): as built the return
+      uses the stock like any goods out. Nothing yet says an allowance
+      /ended/ other than by use (goods lost, spoiled or written down).
+- [ ] *Lesson text*: Lesson 9 still teaches "goods provided to
+      customers" for cost of goods sold and explains neither the chip
+      nor the new phrases; Level 5 still speaks of a useful life as a
+      term of the purchase.
+- [ ] *Variances* (decision 29): a sale at other than the expected
+      price. Later.
+- [X] Tonight's AALP changes committed.

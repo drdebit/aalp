@@ -7,7 +7,48 @@ sections follow, newest first.
 
 ## Start here (next session)
 
-### Session of 2026-12-03 — stock as capacity; COGS by expectation (read this first)
+### Session of 2026-12-03, night — everything the records supply is linked (read this first)
+
+Continues the section below; `STOCK-AS-CAPACITY.org` has decisions
+26-31, the paper findings and the chains.
+
+- **Engine `ec7210c`** (choochoo's clone pulled): `compute/fulfillment`
+  reports how far an expectation is kept. Where the record says how
+  much is expected (a number, or the bound a stock puts on the sum of
+  an unbound quantity) fulfilments are summed: `:partial` until they
+  reach it, with `:expected :kept :withdrawn :remaining`. An event that
+  `modifies` the expectation outright withdraws its quantity. Unmeasured
+  expectations (the daybook's) behave as before. The paper was checked
+  first: one expectation per shirt kept whole (Entry 14); amendment and
+  cancellation named, not spelled.
+- **Returns** carry flat `:modifies {:action "expects" :event "<batch>/expects"}`
+  (full form: `modifies = <id>` outright).
+- **Links**: `engine/store-of` runs `chain/link-stocks`, so a flow out
+  of a batch that made a stock `is-allowed-by <batch>/allows`.
+- **Practice records** (`classification.clj`, `stock-of`, `forecast`):
+  purchases and printed batches assert `:allows`; goods for sale expect
+  the catalog's `:sell-price` each ($9 blank, $25 printed); the
+  reseller record's own sale `fulfills`.
+- **`chain/stock-role`**: inventory or raw materials is read from what
+  the stock allows, with or without an `expects` beside it. This is
+  what lets `expects` leave Level 0.
+- `views.cljs`: a stock is not offered as a press in the capacity
+  picker; a record line prints "allows: providing these for money, up
+  to N" / "allows: using these up, up to N".
+
+**Next: the lesson revision (Matt, 2026-12-03: start now).** Decided:
+at Level 0 a purchase of goods carries `allows` in place of the
+purpose `expects` (two assertions, never one combined sentence);
+`allows` names the account; `expects` is a forecast only (price,
+confidence) and arrives with the other expectations; the record adds
+`fulfills` to a student's sale from the batch picked; the capstone's
+entries follow. Touches the builder (`render-purpose-section`,
+`render-allows-section`), the templates' answers
+(`classification.clj` ~1560-1680, 3094, 3195), the account rules in
+`je_derive.clj`, `tutorials.cljs`, `episodes.cljs`, `capstone.clj`.
+Stored pilot ledgers carry the old `expects`: keep reading it.
+
+### Session of 2026-12-03 — stock as capacity; COGS by expectation
 
 Read **`STOCK-AS-CAPACITY.org`** before touching any of this: it holds
 Matt's 25 numbered decisions, every chain in the paper's form, AALP's

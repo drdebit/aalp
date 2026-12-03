@@ -130,6 +130,37 @@
     (boolean (and (map? a) (:action a)
                   (or (nil? it) (contains? own it))))))
 
+(defn stock-role
+  "What a stock is for, read off what it allows: [item :sellable] when
+   the goods allow their own provision, [item :consumable] when they
+   allow their own consumption. nil when the event makes no stock."
+  [event]
+  (when (stock-allowance? event)
+    (let [a    (:allows event)
+          item (or (some-> (:physical-item a) name)
+                   (:item (first (concat (helds (:receives event)) (helds (:creates event))))))
+          role ({"provides" :sellable "consumes" :consumable} (some-> (:action a) name))]
+      (when (and item role) [item role]))))
+
+(defn stock-ids
+  "The ids of the events in a record that make a stock."
+  [events]
+  (into #{} (comp (filter stock-allowance?) (keep #(some-> (:has-identifier %) name))) events))
+
+(defn link-stocks
+  "One event's flows, each naming the stock that allows it where its
+   batch made one: `:allowed-by \"<batch>/allows\"` beside `:from-event`.
+   For a reseller the purchase makes the stock its sales draw on; for a
+   printer the purchase of blanks allows the later consumes (Matt,
+   2026-12-03). A batch that asserted no allowance is left as the
+   receipt, which is all there is to point at."
+  [stocks assertions]
+  (let [link (fn [f] (if (and (map? f) (:from-event f) (contains? stocks (name (:from-event f))))
+                       (assoc f :allowed-by (str (name (:from-event f)) "/allows"))
+                       f))
+        each (fn [v] (cond (map? v) (link v) (sequential? v) (mapv link v) :else v))]
+    (reduce (fn [m k] (if (contains? m k) (update m k each) m)) assertions [:provides :consumes])))
+
 (defn- capability
   "An event's `allows` as a productive capacity, or nil when it makes a
    stock: goods that allow their own sale are not thereby equipment."
@@ -247,6 +278,13 @@
                                      recd)
                               (assoc e :physical-item (:item recd))
                               e))
+                  ;; What the goods ALLOW places them, with or without a
+                  ;; forecast beside it: goods that allow their own
+                  ;; provision are for sale, goods that allow their own
+                  ;; consumption are for use (Matt, 2026-12-03).
+                  acc (if-let [[i role] (stock-role assertions)]
+                        (update acc i (fnil conj #{}) role)
+                        acc)
                   acc (reduce (fn [acc i] (update acc i (fnil conj #{}) :consumable))
                               acc (expects-inputs expects))
                   acc (if-let [i (:creates-item expects)]
@@ -638,10 +676,13 @@
    partly or wholly kept is this report, not something any one sale
    says (Matt, 2026-12-03).
 
-   -> [{:id :event :item :allowed n :out n :kept n :open n :each price}]
+   -> [{:id :event :item :allowed n :out n :kept n :withdrawn n
+        :expected n :open n :each price}]
    :allowed is the restriction, :out everything allowed by the stock so
-   far, :kept the part that kept its expectation, :open what the stock
-   still allows -- which is what is on hand."
+   far, :kept the part that kept its expectation, :withdrawn the part
+   that modified the expectation without keeping it (goods sent back),
+   :expected what the batch is still expected to bring (allowed less
+   withdrawn), :open what the stock still allows -- what is on hand."
   [events]
   (vec (for [e events
              :when (stock-allowance? e)
@@ -657,12 +698,19 @@
                               f (let [v (get u k)] (cond (map? v) [v] (sequential? v) v :else []))
                               :when (= id (some-> (:from-event f) name))]
                           {:units (or (num-qty (:quantity f)) 0)
-                           :kept? (= (expectation-id id) (kept-expectation u))})
+                           :kept? (= (expectation-id id) (kept-expectation u))
+                           :withdrawn? (= (expectation-id id)
+                                          (let [m (:modifies u)]
+                                            (when-let [x (and (map? m) (some-> (:event m) name not-empty))]
+                                              (if (str/ends-with? x "/expects") x (expectation-id x)))))})
                    out  (reduce + 0 (map :units uses))
-                   kept (reduce + 0 (map :units (filter :kept? uses)))]
+                   kept (reduce + 0 (map :units (filter :kept? uses)))
+                   wd   (reduce + 0 (map :units (filter :withdrawn? uses)))]
              :when id]
          (cond-> {:id (str id "/allows") :event id :item item
-                  :allowed lim :out out :kept kept
+                  :allowed lim :out out :kept kept :withdrawn wd
+                  ;; what is still expected of the batch: returns reduce it
+                  :expected (when lim (- lim wd))
                   :open (when lim (- lim out))}
            (get-in e [:expects :receives :each]) (assoc :each (get-in e [:expects :receives :each]))))))
 
@@ -1044,6 +1092,7 @@
                   (add acc item :enables) acc)
             acc (reduce (fn [acc i] (add acc i :consumable)) acc (allows-inputs allows))
             acc (if-let [i (:creates-item allows)]  (add acc (name i) :producible) acc)
+            acc (if-let [[i role] (stock-role assertions)] (add acc i role) acc)
             expects (:expects assertions)
             acc (reduce (fn [acc i] (add acc i :consumable)) acc (expects-inputs expects))
             acc (if-let [i (:creates-item expects)] (add acc (name i) :producible) acc)

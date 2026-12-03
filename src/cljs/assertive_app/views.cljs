@@ -1160,7 +1160,9 @@
                  (state/walkthrough-events)
                  (:prior-events (state/current-problem)))]
     (for [ev events
-          :when (and (:allows ev) (:has-identifier ev))
+          ;; a capacity to make things, not a stock: goods that allow
+          ;; their own sale or use carry an :action and are no press
+          :when (and (:allows ev) (:has-identifier ev) (not (get-in ev [:allows :action])))
           :let [al (:allows ev)
                 ins (or (seq (:consumes-items al)) (some-> (:consumes-item al) vector))]]
       ;; Short: a select is as wide as its longest option, and the
@@ -2062,10 +2064,14 @@
                (:consumes ev) (conj (str "used up " (flow (:consumes ev))))
                (:creates ev)  (conj (str "made " (flow (:creates ev))))
                (:has-counterparty ev) (conj (str "with " (get-in ev [:has-counterparty :name])))
-               (:allows ev) (conj (str "allows: "
-                                       (clojure.string/join " and " (or (seq (get-in ev [:allows :consumes-items]))
-                                                                        (some-> (get-in ev [:allows :consumes-item]) vector)))
-                                       " → " (get-in ev [:allows :creates-item])))
+               (:allows ev) (conj (if-let [act (get-in ev [:allows :action])]
+                                    ;; a stock: the goods allow their own sale or use
+                                    (str "allows: " (if (= "consumes" act) "using these up" "providing these for money")
+                                         (when-let [n (get-in ev [:allows :is-restricted-by :quantity])] (str ", up to " n)))
+                                    (str "allows: "
+                                         (clojure.string/join " and " (or (seq (get-in ev [:allows :consumes-items]))
+                                                                          (some-> (get-in ev [:allows :consumes-item]) vector)))
+                                         " → " (get-in ev [:allows :creates-item]))))
                (:requires ev) (conj (str "requires: " (if (= "receives" (get-in ev [:requires :action])) "to receive " "to provide ")
                                          (flow (:requires ev))
                                          (when-let [d (get-in ev [:requires :due-date])] (str " by " d))))

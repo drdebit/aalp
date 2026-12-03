@@ -4338,10 +4338,12 @@ The printed t-shirts are now finished goods ready for sale."
        :has-date {:date "2026-01-03"}
        :provides {:unit "monetary-unit" :quantity press}
        :receives {:unit "physical-unit" :physical-item "t-shirt-printer" :quantity 1}
-       :allows {:consumes-items ["blank-tshirts" "ink-cartridges"] :creates-item "printed-tshirts"}
-       ;; How long it is expected to serve, and what it will be worth
-       ;; then: terms of the purchase, which a depreciation report reads.
-       :useful-life {:years press-life :salvage 0}
+       ;; What it allows, and until when: its useful life is a date
+       ;; restriction on the allowance, which a depreciation report
+       ;; reads (chain/useful-life). Nothing is expected back for it at
+       ;; the end, so no salvage is asserted (Matt, 2026-12-03).
+       :allows {:consumes-items ["blank-tshirts" "ink-cartridges"] :creates-item "printed-tshirts"
+                :is-restricted-by {:date (str (+ 2026 press-life) "-01-03")}}
        :has-counterparty {:name "PrinterWorld"}}
       {:has-identifier "Shirts-001"
        :has-date {:date "2026-01-04"}
@@ -4415,7 +4417,7 @@ The printed t-shirts are now finished goods ready for sale."
       :record-depreciation
       (if-let [{:keys [id item date cost]} (first (chain/capital-assets events))]
         (let [ev    (first (filter #(= id (some-> (:has-identifier %) name)) events))
-              years (or (get-in ev [:useful-life :years]) (:years vars) 5)]
+              years (or (:years (chain/useful-life ev)) (:years vars) 5)]
           (assoc vars :asset (item-label item)
                       :asset-id id
                       :asset-date date

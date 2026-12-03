@@ -12,6 +12,10 @@
                          Read from what the event does, and from the
                          promise it makes or keeps -- never from a name.
      :makes / :keeps     the kind of promise the event makes, or keeps
+     :keeps-expectation  on an event that provides goods: whether it
+                         keeps an expectation to provide them, made when
+                         they were bought or made. A sale does; a return
+                         to a supplier does not.
      :consideration      money received or promised for goods provided
      :goods-cost         what the goods provided cost, priced from the
                          batch named, as the derivation prices a sale
@@ -74,6 +78,17 @@
                      (= cp (get-in b [:has-counterparty :name]))))
                  (flows (:provides e)))))))
 
+(defn- keeps-expectation?
+  "Does this event provide goods and keep an expectation to provide
+   them -- one the record holds, made when the goods were bought or made
+   to be sold? That is a sale in the ordinary course: what the business
+   said it expected to do with these goods, done."
+  [e by-id]
+  (boolean
+    (and (goods-out? e)
+         (when-let [x (some-> (chain/kept-expectation e) chain/expectation-event-id by-id)]
+           (= "provides" (some-> (get-in x [:expects :action]) name))))))
+
 (defn- counterparty-role
   [e makes keeps by-id]
   (when (:has-counterparty e)
@@ -81,6 +96,13 @@
         (role-by-promise makes)
         (cond
           (ownership? e) :owner
+          ;; Whoever takes goods the business expected to sell is a
+          ;; customer: the record's reading of "an output of the
+          ;; entity's ordinary activities" (ASC 606-10-20).
+          (keeps-expectation? e by-id) :customer
+          ;; Records whose sales do not yet name the expectation they
+          ;; keep (the lessons, the capstone) are still read by
+          ;; direction, with a return told apart by its supplier.
           (and (goods-out? e) (return-to-supplier? e by-id)) :supplier
           (goods-out? e) :customer
           (goods-in? e)  :supplier
@@ -157,6 +179,7 @@
                           keeps (assoc :keeps keeps)
                           (counterparty-role e makes keeps by-id)
                           (assoc :counterparty-role (counterparty-role e makes keeps by-id))
+                          (goods-out? e) (assoc :keeps-expectation (keeps-expectation? e by-id))
                           (consideration e) (assoc :consideration (consideration e))
                           (goods-cost e events basis) (assoc :goods-cost (goods-cost e events basis))
                           (goods-received-cost e) (assoc :goods-received-cost (goods-received-cost e))

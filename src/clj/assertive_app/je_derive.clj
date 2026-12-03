@@ -172,14 +172,16 @@
    ;; as such rather than guessed from the amount or the counterparty.
    {:id :settle-debt
     :when {:assertion :provides :params {:unit "monetary-unit"}}
-    :context {:all-of [{:assertion :fulfills}]}
+    ;; A promise kept, not an expectation: a sale that keeps the
+    ;; expectation its batch was bought under settles nothing.
+    :context {:all-of [{:assertion :fulfills :params {:action "requires"}}]}
     :line {:side :debit :account :settled-debt}
     :amount :flow
     :text "Money went out to keep a promise the business made earlier. The debt that promise put on the books is cleared by it, so the account it has sat in since is debited: nothing new is owed, and less of the old is."}
 
    {:id :settle-claim
     :when {:assertion :receives :params {:unit "monetary-unit"}}
-    :context {:all-of [{:assertion :fulfills}]}
+    :context {:all-of [{:assertion :fulfills :params {:action "requires"}}]}
     :line {:side :credit :account :settled-claim}
     :amount :flow
     :text "Money came in because somebody kept a promise made to the business earlier. The claim that promise put on the books is cleared by it, so the account it has sat in since is credited: nothing was earned today, and less is owed."}
@@ -910,7 +912,7 @@
       "systematic-allocation"
       (when-let [a (source-asset context)]
         (let [ev (event-by-id context (:id a))
-              life (or (:useful-life ev) {})]
+              life (or (chain/useful-life ev) {})]
           (calc/life-share {:cost (:cost a) :salvage (:salvage life) :years (or (:years life) (:useful-life params))
                             :from (:date a) :period-from from :to as-of})))
       nil)))
@@ -934,7 +936,7 @@
       "systematic-allocation"
       (when-let [a (source-asset context)]
         (let [ev (event-by-id context (:id a))
-              life (:useful-life ev)
+              life (chain/useful-life ev)
               s (share-of-source params context)]
           [(str (:id a) ": bought the " (item-name (:item a)) " on " (:date a) " for " (money (:cost a))
                 (if life

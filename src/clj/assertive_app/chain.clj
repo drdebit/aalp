@@ -106,6 +106,36 @@
                          [id it]))]
     (get by-id cap cap)))
 
+(declare helds)
+
+(defn stock-allowance?
+  "Does this event's `allows` make a stock rather than a productive
+   capacity? Both are capacities, and that is what makes each an asset:
+   the thing enables future flows (Matt, 2026-12-03). They differ in
+   what is allowed, and that is read off the allowance, not off a label:
+
+     a stock          allows events that provide, or use up, THE THING
+                      ITSELF -- the shirts this event brought in allow
+                      their own sale. Exchange capacity.
+     a productive     allows events that consume and create OTHER
+     capacity         things, the thing itself not used up by them: the
+                      press turns blanks and ink into printed shirts.
+
+   The flat form says the first with an action and (at most) the item
+   this event holds; anything else an `allows` says is the second."
+  [event]
+  (let [a   (:allows event)
+        own (into #{} (map :item) (concat (helds (:receives event)) (helds (:creates event))))
+        it  (some-> (:physical-item a) name)]
+    (boolean (and (map? a) (:action a)
+                  (or (nil? it) (contains? own it))))))
+
+(defn- capability
+  "An event's `allows` as a productive capacity, or nil when it makes a
+   stock: goods that allow their own sale are not thereby equipment."
+  [event]
+  (when-not (stock-allowance? event) (:allows event)))
+
 (defn allows-inputs
   "What a capability takes in, as item names. The research example's
    `allows` consumes a list -- a blank shirt AND ink -- so the assertion
@@ -180,7 +210,7 @@
                   ;; is an output -- three positions from one assertion,
                   ;; which is why the pair is worth asking for and the
                   ;; full recipe is not.
-                  allows (:allows assertions)
+                  allows (capability assertions)
                   acc (if-let [{:keys [item]} (and allows (held (:receives assertions)))]
                         (update acc item (fnil conj #{}) :enables)
                         acc)
@@ -222,7 +252,8 @@
                   acc (if-let [i (:creates-item expects)]
                         (update acc (name i) (fnil conj #{}) :producible)
                         acc)
-                  acc (if-let [i (and (= "provides" (some-> (:action expects) name))
+                  acc (if-let [i (and (not (capability assertions))
+                                      (= "provides" (some-> (:action expects) name))
                                       (:physical-item expects))]
                         (update acc (name i) (fnil conj #{}) :sellable)
                         acc)]
@@ -553,11 +584,87 @@
   [pid]
   (some-> pid name (str/replace #"/requires$" "")))
 
-(defn kept-promise
-  "The promise an event's `fulfills` names, as a promise id; nil if none."
+(defn- fulfilments
+  "Everything an event's `fulfills` names. One event can keep more than
+   one thing -- delivering against a customer's advance keeps the promise
+   to deliver and the expectation to sell -- so `fulfills` may hold a
+   list; a single map is the one-element case."
   [e]
-  (when-let [id (some-> (get-in e [:fulfills :event]) name not-empty)]
+  (let [f (:fulfills e)]
+    (cond (map? f) [f] (sequential? f) (vec f) :else [])))
+
+;; An expectation is named the way a promise is: by the event that
+;; asserts the `expects`, then /expects. What separates the two is what
+;; was said: a promise is owed, an expectation is only anticipated, and
+;; keeping one clears no account (Matt, 2026-12-03).
+
+(defn expectation-id
+  "The id of the expectation an event's `expects` makes."
+  [event-id]
+  (str (name event-id) "/expects"))
+
+(defn expectation-event-id
+  "The event an expectation was made in."
+  [xid]
+  (some-> xid name (str/replace #"/expects$" "")))
+
+(defn- names-expectation? [f]
+  (boolean (or (= "expects" (some-> (:action f) name))
+               (some-> (:event f) name (str/ends-with? "/expects")))))
+
+(defn kept-promise
+  "The promise an event's `fulfills` names, as a promise id; nil if none.
+   An expectation it keeps is not a promise: see kept-expectation."
+  [e]
+  (when-let [id (some #(when-not (names-expectation? %) (some-> (:event %) name not-empty))
+                      (fulfilments e))]
     (if (str/ends-with? id "/requires") id (promise-id id))))
+
+(defn kept-expectation
+  "The expectation an event's `fulfills` names, as an expectation id; nil
+   if none."
+  [e]
+  (when-let [id (some #(when (names-expectation? %) (some-> (:event %) name not-empty))
+                      (fulfilments e))]
+    (if (str/ends-with? id "/expects") id (expectation-id id))))
+
+(defn stocks
+  "Each stock the record holds, and how far its allowance has been used.
+
+   A stock allows providing its goods up to a count. Every flow that
+   names the batch uses some of that, sold or not; the flows of events
+   that also keep the expectation made with the stock are the part the
+   business did what it expected to with. Whether an expectation is
+   partly or wholly kept is this report, not something any one sale
+   says (Matt, 2026-12-03).
+
+   -> [{:id :event :item :allowed n :out n :kept n :open n :each price}]
+   :allowed is the restriction, :out everything allowed by the stock so
+   far, :kept the part that kept its expectation, :open what the stock
+   still allows -- which is what is on hand."
+  [events]
+  (vec (for [e events
+             :when (stock-allowance? e)
+             :let [id   (some-> (:has-identifier e) name)
+                   a    (:allows e)
+                   item (or (some-> (:physical-item a) name)
+                            (:item (first (concat (helds (:receives e)) (helds (:creates e))))))
+                   lim  (or (num-qty (get-in a [:is-restricted-by :quantity]))
+                            (:units (first (filter #(= item (:item %))
+                                                   (concat (helds (:receives e)) (helds (:creates e)))))))
+                   uses (for [u events
+                              k [:provides :consumes]
+                              f (let [v (get u k)] (cond (map? v) [v] (sequential? v) v :else []))
+                              :when (= id (some-> (:from-event f) name))]
+                          {:units (or (num-qty (:quantity f)) 0)
+                           :kept? (= (expectation-id id) (kept-expectation u))})
+                   out  (reduce + 0 (map :units uses))
+                   kept (reduce + 0 (map :units (filter :kept? uses)))]
+             :when id]
+         (cond-> {:id (str id "/allows") :event id :item item
+                  :allowed lim :out out :kept kept
+                  :open (when lim (- lim out))}
+           (get-in e [:expects :receives :each]) (assoc :each (get-in e [:expects :receives :each]))))))
 
 (defn promises
   "The promises the record still carries, one per `requires` asserted.
@@ -704,6 +811,35 @@
             :items items
             :total (reduce + 0 (keep :amount items))}))))
 
+(defn useful-life
+  "How long the record allows a thing to serve, and what is expected
+   back for it at the end.
+
+   A useful life is not a fact kept beside the purchase. It is a
+   restriction on what the purchase allows: the press may turn blanks
+   into printed shirts until a day (`is-restricted-by` a date on its
+   `allows`; Matt, 2026-12-03). The years are read off that day and the
+   day it was bought. Salvage is a separate expectation -- to provide
+   the thing back for money -- and is nothing where none is asserted.
+   An older record's `:useful-life {:years :salvage}` is still read.
+
+   -> {:years n :until date :salvage n}, or nil"
+  [event]
+  (let [until (some-> (get-in event [:allows :is-restricted-by :date]) str)
+        from  (some-> (get-in event [:has-date :date]) str)
+        parse #(try (java.time.LocalDate/parse %) (catch Exception _ nil))
+        years (when (and until from)
+                (when-let [a (parse from)]
+                  (when-let [b (parse until)]
+                    (.between java.time.temporal.ChronoUnit/YEARS a b))))
+        x      (:expects event)
+        back   (when (and (map? x) (= "provides" (some-> (:action x) name))
+                          (= (:physical-item x) (:item (held (:receives event)))))
+                 (num-qty (get-in x [:receives :quantity])))]
+    (cond
+      (and years (pos? years)) {:years years :until until :salvage (or back 0)}
+      (map? (:useful-life event)) (:useful-life event))))
+
 (defn capital-assets
   "What the record says the business holds to use rather than to sell,
    and what each cost.
@@ -738,7 +874,7 @@
    -> [{:enabler item :consumes #{item ...} :creates item}]"
   [events]
   (vec (keep (fn [assertions]
-               (let [allows  (:allows assertions)
+               (let [allows  (capability assertions)
                      inputs  (allows-inputs allows)
                      ;; A design's capacity makes ITS variety; the
                      ;; printer's makes printed shirts in general.
@@ -903,7 +1039,7 @@
                          :creates  :created  :provides :provided})
             acc (if-let [cap (get-in assertions [:is-allowed-by :capacity])]
                   (add acc (capacity-item cap events) :enables) acc)
-            allows (:allows assertions)
+            allows (capability assertions)
             acc (if-let [{:keys [item]} (and allows (held (:receives assertions)))]
                   (add acc item :enables) acc)
             acc (reduce (fn [acc i] (add acc i :consumable)) acc (allows-inputs allows))
@@ -911,7 +1047,8 @@
             expects (:expects assertions)
             acc (reduce (fn [acc i] (add acc i :consumable)) acc (expects-inputs expects))
             acc (if-let [i (:creates-item expects)] (add acc (name i) :producible) acc)
-            acc (if-let [i (and (= "provides" (some-> (:action expects) name))
+            acc (if-let [i (and (not (capability assertions))
+                                      (= "provides" (some-> (:action expects) name))
                                 (:physical-item expects))]
                   (add acc (name i) :sellable) acc)]
         acc))

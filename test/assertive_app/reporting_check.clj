@@ -74,12 +74,14 @@
                             :goods-out-to-date ["Return-001" "Sale-A" "Sale-B" "Sale-C"]}]
                   (when (not= got want) (println "       got" got))
                   (= got want)))
-         ;; Harbor Line's own return and loan catch a missing customer
-         ;; on the record the student sees, naming the event.
-         (check "cost of goods sold without the customer names the return"
+         ;; Harbor Line's own return and loan catch a report that takes
+         ;; in every event going the right way, on the record the student
+         ;; sees, naming the event. The return is goods out that keep no
+         ;; expectation to sell them (2026-12-03).
+         (check "cost of goods sold without the expectation names the return"
                 (let [{:keys [correct? messages]} (g :accrual-cogs {:includes (chips "flow" "goods-out" "when" "period") :calc {:total "goods-cost"}})]
                   (println "      " (pr-str messages))
-                  (and (not correct?) (some #(re-find #"Return-001 is in your report" %) messages))))
+                  (and (not correct?) (some #(re-find #"Return-001 is in your report.*keeps no expectation" %) messages))))
          (check "cash revenue without the customer names the loan"
                 (let [{:keys [correct? messages]} (g :cash-revenue {:includes (chips "flow" "money-in" "when" "period") :calc {:total "money-in"}})]
                   (and (not correct?) (some #(re-find #"Loan-001 is in your report" %) messages))))
@@ -92,15 +94,41 @@
                       {:keys [correct? messages]} (r/grade :accrual-cogs {:includes (chips "flow" "goods-out" "when" "period") :calc {:total "goods-cost"}} ctx)]
                   (println "      " (pr-str messages))
                   (and (not correct?) (some #(re-find #"back to its supplier" %) messages)
-                       (some #(re-find #"^Whose\?" %) messages))))
+                       (some #(re-find #"^Which events\?" %) messages))))
          (check "hidden: the well-made report still passes"
+                (:correct? (g :accrual-cogs {:includes (chips "flow" "goods-out" "keeps" "expectation" "when" "period") :calc {:total "goods-cost"}})))
+         ;; Until a record holds goods sold to a customer that the
+         ;; business never expected to sell (equipment), asking for the
+         ;; customer collects the same events and still passes.
+         (check "cost of goods sold by the customer still passes on these records"
                 (:correct? (g :accrual-cogs {:includes (chips "flow" "goods-out" "party" "customer" "when" "period") :calc {:total "goods-cost"}})))
+         (check "a sale says which expectation it keeps, and a return says none"
+                (let [says (into {} (map (juxt :id :says)) (map r/event-summary (:events (r/visible-record :harbor-line))))]
+                  (and (re-find #"keeps the expectation made in Shirts-001" (says "Sale-001"))
+                       (re-find #"allows: providing these for money, up to 200; expects: to provide them for \$9 each" (says "Shirts-001"))
+                       (not (re-find #"expectation" (says "Return-001"))))))
          (check "goods out with the customer still in names the return"
                 (let [{:keys [correct? messages]} (g :goods-out-to-date {:includes (chips "flow" "goods-out" "party" "customer" "when" "to-date") :calc {:total "goods-cost"}})]
                   (println "      " (pr-str messages))
                   (and (not correct?) (some #(re-find #"Return-001 belongs" %) messages))))
          (check "goods received with the supplier condition still passes"
                 (:correct? (g :goods-received {:includes (chips "flow" "goods-in" "party" "supplier" "when" "to-date") :calc {:total "goods-received-cost"}})))
+         ;; A stock is a capacity: what each batch still allows, at its
+         ;; cost, is what is on hand -- the same figure the two to-date
+         ;; reports come to, read off the allowances instead.
+         (check "what the stocks still allow, at cost, is ending inventory"
+                (let [evs    (:events (r/visible-record :harbor-line))
+                      by-id  (into {} (map (juxt :has-identifier identity)) evs)
+                      stocks (assertive-app.chain/stocks evs)
+                      cost   (fn [{:keys [event allowed open]}]
+                               (let [e (by-id event)
+                                     paid (or (get-in e [:provides :quantity]) (get-in e [:requires :quantity]))]
+                                 (* open (/ paid allowed))))]
+                  (println "      " (pr-str (map #(select-keys % [:event :allowed :out :kept :open :each]) stocks)))
+                  (and (= 3 (count stocks))
+                       (= 730 (long (reduce + (map cost stocks))))
+                       ;; the return used the stock and kept no expectation
+                       (= [120 110] ((juxt :out :kept) (first stocks))))))
          (check "hidden records cannot be previewed"
                 (nil? (r/preview :westbrook (get r/canonical :accrual-cogs))))]]
     (println (if (and figures (every? identity cases)) "ALL AGREE" "DISAGREEMENTS -- see above"))

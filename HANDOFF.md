@@ -1,4 +1,4 @@
-# AALP — where things stand (2026-11-20)
+# AALP — where things stand (2026-12-03)
 
 Written to pick up cold in a new session. Read **Start here** below,
 then `PILOT-LESSONS-PLAN.org` (the pilot, its decisions and status) and
@@ -7,7 +7,93 @@ sections follow, newest first.
 
 ## Start here (next session)
 
-### Session of 2026-11-19/20 — Matt walking the Reporting lesson (read this first)
+### Session of 2026-12-03 — stock as capacity; COGS by expectation (read this first)
+
+Read **`STOCK-AS-CAPACITY.org`** before touching any of this: it holds
+Matt's 25 numbered decisions, every chain in the paper's form, AALP's
+flat form and the engine's full form, and the open list. What follows
+is the short form.
+
+**Cost of goods sold is no longer "goods out to a customer".** Checked
+against the Codification (606-10-20, 330-10-20, 705-10) and ACCT 2101
+Topics 4-5: GAAP does not define COGS by the customer; a customer and
+inventory are both defined by "ordinary activities" / "held for sale".
+The record's reading of that is an **expectation kept**: a sale
+`fulfills` the expectation to provide the goods that was made when they
+were bought. A return to a supplier provides goods and keeps none.
+
+**A stock is a capacity (Matt).** In the two Reporting records each
+purchase now asserts two things:
+- `:allows {:action "provides" ... :is-restricted-by {:quantity 200}}`:
+  the stock. Having the shirts allows providing them for money; each
+  event's quantity is open; the *sum* across events is restricted.
+- `:expects {:action "provides" ... :receives {:unit "monetary-unit" :each 9}}`:
+  the firm means to use that allowance, at a price each. One expected
+  price per batch. No deadline.
+Each sale carries `:fulfills {:action "expects" :event "Shirts-001/expects"}`.
+Whether an expectation is partly or wholly kept is a report, not
+something a sale says: `chain/stocks` (allowed / out / kept / open per
+batch; what the stocks still allow, at cost, equals ending inventory,
+730, and the reporting oracle checks it).
+
+**Code:**
+- `chain.clj`: `fulfills` may hold one or several; `kept-promise`
+  ignores an expectation; `kept-expectation`, `expectation-id`;
+  `stock-allowance?` (a stock allows events that provide or use up the
+  thing itself; anything else an `allows` says is a productive
+  capacity, read as capital as before); an `expects provides` marks
+  goods held for sale only when the event's own allowance is not
+  productive (so a salvage expectation on a press is not merchandise);
+  `useful-life` (below); `stocks`.
+- `je_derive.clj`: the two settle rules fire only for
+  `:fulfills {:action "requires"}`.
+- `readings.clj`: `:keeps-expectation`; a goods-out event that keeps an
+  expectation reads as a customer. The old fallback (goods out, not
+  back to the batch's supplier) is still there for records whose sales
+  carry no `fulfills`.
+- `reporting.clj`: chip "it keeps an expectation to provide the goods"
+  (kind `keeps`); accrual revenue and both COGS reports use it in
+  place of the customer. "The other party is a customer" still passes
+  for COGS on these records, since it collects the same events.
+- `classification.clj`: the practice press's useful life is a date
+  restriction on its `allows` (`:is-restricted-by {:date ...}`), read by
+  `chain/useful-life`; `:useful-life` is gone from the record but still
+  read from older ones. Salvage is a separate expectation; none is
+  asserted (every press has zero).
+
+**Engine (assertive-engine `1ede90f`, `dffae25`; choochoo's clone
+pulled forward from `4fc091b`, 2026-10-07, which it had sat at).** The
+AALP adapter now writes every predicted event's flows under `includes`
+(`requires`, a purpose `expects`, `allows`); a rate as
+`[:multiplies quantity 9]` over an unbound `has-quantity`; a stock's
+restriction as `[:<= [:sums quantity] 200]`; a useful life as
+`{:date [:< :date d]}`; several fulfilments as a vector under
+`modifies`. `model/event.clj` reads a promise's verb and quantity
+through `includes`, and keeps a bare count restriction. **When the
+engine changes, choochoo's clone has to be pulled too**; it is a
+separate checkout (`~/clojure/assertive-engine`).
+
+**Oracles** (run on choochoo): reporting-check ALL AGREE, figures
+unchanged; je-conformance identical to the morning's baseline; balance
+and served-check clean; engine suite 122 tests.
+
+**Not done, deliberately (Matt: settle everything, then the lessons):**
+- The lessons, the practice record's purchases and the capstone are
+  unchanged: bare `expects`, no stock `allows`, no `fulfills` on sales,
+  nothing on printed shirts. Printed batches are to carry both, priced
+  at the catalog's `:sell-price` ($25), and the record is to make the
+  `fulfills` link from the batch the student picks.
+- How students write `allows` beside `expects`: Claude's
+  recommendation is in the org file (two assertions; `allows` names the
+  account, `expects` becomes only a forecast); Matt has not decided.
+- A sale's flow still `is-allowed-by` the purchase event, not
+  `<id>/allows`; to change once every purchase asserts a stock.
+- The engine's own fulfilment status is all-or-nothing; where the
+  partial report should live is open.
+- Lesson 9 and Level 5 text still describe the old readings.
+- The 2026-11-10 plan below (step 5, accruals as reports) is untouched.
+
+### Session of 2026-11-19/20 — Matt walking the Reporting lesson
 
 Matt worked through the Reporting lesson (Level 9) in the browser as a
 student and edited its text. Everything below is committed; choochoo

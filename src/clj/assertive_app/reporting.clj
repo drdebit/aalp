@@ -35,8 +35,35 @@
 ;; margin 980. Cash: revenue 2,110, cost of goods sold 640, gross profit
 ;; 1,470. The tests check the compositions come to these.
 
-(def ^:private merchandise
-  {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts" :confidence 95})
+;; A stock is a kind of capacity (Matt, 2026-12-03; STOCK-AS-CAPACITY.org).
+;; Buying a batch says two things about the future, and they are
+;; different things:
+;;
+;;   allows   having the shirts permits events that provide shirts for
+;;            money. How many and for how much is left to the event; the
+;;            batch's count restricts it (`is-restricted-by`), as the
+;;            paper's printer is restricted to 10,000 shirts.
+;;   expects  the business means to use that allowance: to provide some
+;;            quantity of them and receive that many times a price. The
+;;            ratio is stated, the quantities are not -- the full form
+;;            binds a variable and multiplies it (the adapter builds it
+;;            from `:each`). No deadline: that is a firm's policy and is
+;;            left out here.
+;;
+;; A sale names the expectation it keeps (`fulfills`), and that -- not
+;; the direction of the goods or the name of the other party -- is what
+;; makes it a sale. Whether an expectation is partly or wholly kept is a
+;; report over it and its fulfilments, not something a sale says. A
+;; batch has one expected price; batches may differ.
+(defn- stock [n]
+  {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts"
+   :receives {:unit "monetary-unit"}
+   :is-restricted-by {:quantity n}})
+
+(defn- merchandise [price]
+  {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts"
+   :receives {:unit "monetary-unit" :each price}
+   :confidence 95})
 
 (def records
   {:harbor-line
@@ -54,10 +81,12 @@
      {:has-identifier "Shirts-001" :has-date {:date "2025-12-03"}
       :provides {:unit "monetary-unit" :quantity 800}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 200}
-      :expects merchandise
+      :allows (stock 200)
+      :expects (merchandise 9)
       :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Sale-000" :has-date {:date "2025-12-20"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 50 :from-event "Shirts-001"}
+      :fulfills {:action "expects" :event "Shirts-001/expects"}
       :requires {:action "receives" :unit "monetary-unit" :quantity 450 :due-date "2026-01-19"}
       :expects {:action "receives" :unit "monetary-unit" :confidence 90}
       :has-counterparty {:name "Ridgeway Middle School"}}
@@ -68,15 +97,18 @@
      {:has-identifier "Shirts-002" :has-date {:date "2026-02-02"}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 150}
       :requires {:action "provides" :unit "monetary-unit" :quantity 750 :due-date "2026-03-04"}
-      :expects merchandise
+      :allows (stock 150)
+      :expects (merchandise 9)
       :has-counterparty {:name "PrintSupplyCo"}}
      {:has-identifier "Sale-001" :has-date {:date "2026-02-14"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 60 :from-event "Shirts-001"}
+      :fulfills {:action "expects" :event "Shirts-001/expects"}
       :receives {:unit "monetary-unit" :quantity 540}
       :has-counterparty {:name "the chess club"}}
      ;; Ten shirts go back to the supplier for a refund: goods out and
-     ;; money in, and not a sale -- so a report of either that does not
-     ;; ask who the other party is comes out wrong on this record.
+     ;; money in, and not a sale. It keeps no expectation -- the business
+     ;; never expected to send shirts back -- so a report of goods out
+     ;; that does not ask what the event keeps comes out wrong here.
      {:has-identifier "Return-001" :has-date {:date "2026-03-10"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 10 :from-event "Shirts-001"}
       :receives {:unit "monetary-unit" :quantity 40}
@@ -87,6 +119,7 @@
       :has-counterparty {:name "PrintSupplyCo"}}
      {:has-identifier "Sale-002" :has-date {:date "2026-04-10"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 80 :from-event "Shirts-002"}
+      :fulfills {:action "expects" :event "Shirts-002/expects"}
       :requires {:action "receives" :unit "monetary-unit" :quantity 720 :due-date "2026-05-10"}
       :expects {:action "receives" :unit "monetary-unit" :confidence 88}
       :has-counterparty {:name "Fairview Running Club"}}
@@ -106,14 +139,17 @@
      {:has-identifier "Shirts-003" :has-date {:date "2026-09-01"}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 100}
       :requires {:action "provides" :unit "monetary-unit" :quantity 600 :due-date "2027-01-15"}
-      :expects merchandise
+      :allows (stock 100)
+      :expects (merchandise 10)
       :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Sale-003" :has-date {:date "2026-10-05"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 40 :from-event "Shirts-003"}
+      :fulfills {:action "expects" :event "Shirts-003/expects"}
       :receives {:unit "monetary-unit" :quantity 400}
       :has-counterparty {:name "Delmar Coffee Roasters"}}
      {:has-identifier "Sale-004" :has-date {:date "2026-11-20"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 50 :from-event "Shirts-003"}
+      :fulfills {:action "expects" :event "Shirts-003/expects"}
       :requires {:action "receives" :unit "monetary-unit" :quantity 500 :due-date "2027-01-05"}
       :expects {:action "receives" :unit "monetary-unit" :confidence 85}
       :has-counterparty {:name "Harbor Youth League"}}
@@ -130,9 +166,10 @@
    ;; A record the student never sees, built to separate selections that
    ;; collect the right events of Harbor Line's year only by luck
    ;; (SELECTION-AND-CALCULATION.org, "Well-made, not only right"):
-   ;;   - a purchase return: goods going out, to a supplier -- so "the
-   ;;     business provides goods" without "the other party is a
-   ;;     customer" collects a thing that is not a sale
+   ;;   - a purchase return: goods going out that keep no expectation to
+   ;;     sell them -- so "the business provides goods" without "it
+   ;;     keeps an expectation to provide the goods" collects a thing
+   ;;     that is not a sale
    ;;   - a loan in the year: money coming in, from a lender -- so "the
    ;;     business receives money" without the customer collects it too
    ;; and otherwise the same shapes as Harbor Line: a 2025 tail, a credit
@@ -157,7 +194,8 @@
      {:has-identifier "Shirts-A" :has-date {:date "2025-12-10"}
       :provides {:unit "monetary-unit" :quantity 400}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 100}
-      :expects merchandise
+      :allows (stock 100)
+      :expects (merchandise 9)
       :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Loan-001" :has-date {:date "2026-01-10"}
       :receives {:unit "monetary-unit" :quantity 2000}
@@ -165,6 +203,7 @@
       :has-counterparty {:name "the Grange Bank"}}
      {:has-identifier "Sale-A" :has-date {:date "2026-02-01"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 30 :from-event "Shirts-A"}
+      :fulfills {:action "expects" :event "Shirts-A/expects"}
       :receives {:unit "monetary-unit" :quantity 270}
       :has-counterparty {:name "the drama club"}}
      ;; Twenty shirts go back to the supplier for a refund: goods out,
@@ -176,7 +215,8 @@
      {:has-identifier "Shirts-B" :has-date {:date "2026-03-01"}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 80}
       :requires {:action "provides" :unit "monetary-unit" :quantity 400 :due-date "2026-04-01"}
-      :expects merchandise
+      :allows (stock 80)
+      :expects (merchandise 9)
       :has-counterparty {:name "PrintSupplyCo"}}
      {:has-identifier "Pay-B" :has-date {:date "2026-04-01"}
       :provides {:unit "monetary-unit" :quantity 400}
@@ -184,6 +224,7 @@
       :has-counterparty {:name "PrintSupplyCo"}}
      {:has-identifier "Sale-B" :has-date {:date "2026-05-01"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 40 :from-event "Shirts-B"}
+      :fulfills {:action "expects" :event "Shirts-B/expects"}
       :requires {:action "receives" :unit "monetary-unit" :quantity 360 :due-date "2026-06-01"}
       :expects {:action "receives" :unit "monetary-unit" :confidence 90}
       :has-counterparty {:name "Eastside Middle School"}}
@@ -194,10 +235,12 @@
      {:has-identifier "Shirts-C" :has-date {:date "2026-10-01"}
       :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 50}
       :requires {:action "provides" :unit "monetary-unit" :quantity 300 :due-date "2027-02-01"}
-      :expects merchandise
+      :allows (stock 50)
+      :expects (merchandise 9)
       :has-counterparty {:name "TextileDirect"}}
      {:has-identifier "Sale-C" :has-date {:date "2026-11-01"}
       :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 20 :from-event "Shirts-C"}
+      :fulfills {:action "expects" :event "Shirts-C/expects"}
       :receives {:unit "monetary-unit" :quantity 180}
       :has-counterparty {:name "the robotics team"}}]}})
 
@@ -246,7 +289,15 @@
                                   (when-let [r (:requires e)]
                                     [(str "requires: " (if (= "receives" (some-> (:action r) name)) "to receive" "to provide")
                                           " $" (:quantity r) " by " (:due-date r))])
-                                  (when-let [p (chain/kept-promise e)] [(str "keeps the promise made in " (chain/promise-event-id p))])))}))
+                                  (when-let [a (:allows e)]
+                                    (when (chain/stock-allowance? e)
+                                      [(str "allows: providing these for money"
+                                            (when-let [n (get-in a [:is-restricted-by :quantity])] (str ", up to " n)))]))
+                                  (when-let [x (:expects e)]
+                                    (when (and (= "provides" (some-> (:action x) name)) (get-in x [:receives :each]))
+                                      [(str "expects: to provide them for $" (get-in x [:receives :each]) " each")]))
+                                  (when-let [p (chain/kept-promise e)] [(str "keeps the promise made in " (chain/promise-event-id p))])
+                                  (when-let [x (chain/kept-expectation e)] [(str "keeps the expectation made in " (chain/expectation-event-id x))])))}))
 
 
 ;; ---------------------------------------------------------------------------
@@ -282,6 +333,11 @@
    {:kind "flow" :value "goods-in" :group "What the business did"
     :phrase "the business receives goods"
     :pattern {:assertion-types #{:receives} :receives-unit :physical}}
+   ;; What makes goods out a sale: the business said, when it bought or
+   ;; made them, that it expected to provide them, and this event does.
+   {:kind "keeps" :value "expectation" :group "What the event keeps"
+    :phrase "it keeps an expectation to provide the goods"
+    :pattern {:readings {:keeps-expectation true}}}
    {:kind "party" :value "customer" :group "Who the other party is"
     :phrase "the other party is a customer"
     :pattern {:readings {:counterparty-role :customer}}}
@@ -374,19 +430,20 @@
 
 (def canonical
   "The reports the lesson asks for, as the composition that makes each."
-  {:accrual-revenue {:includes (chips "flow" "goods-out" "party" "customer" "when" "period")
+  {:accrual-revenue {:includes (chips "flow" "goods-out" "keeps" "expectation" "when" "period")
                      :excludes [] :calc {:total "consideration"}}
    :cash-revenue    {:includes (chips "flow" "money-in" "party" "customer" "when" "period")
                      :excludes [] :calc {:total "money-in"}}
-   :accrual-cogs    {:includes (chips "flow" "goods-out" "party" "customer" "when" "period")
+   :accrual-cogs    {:includes (chips "flow" "goods-out" "keeps" "expectation" "when" "period")
                      :excludes [] :calc {:total "goods-cost"}}
-   :cash-cogs       {:includes (chips "flow" "goods-out" "party" "customer" "when" "period")
+   :cash-cogs       {:includes (chips "flow" "goods-out" "keeps" "expectation" "when" "period")
                      :excludes (chips "batch" "unpaid") :calc {:total "goods-cost"}}
    ;; The two halves of a balance: everything in and everything out, at
    ;; cost, up to the report date. Their difference is ending inventory.
    ;; A balance reads direction only: goods in, less goods out, whoever
-   ;; the other party is. Cost of goods sold is goods out *to a customer*;
-   ;; a return to a supplier is goods out and not a sale (2026-11-19).
+   ;; the other party is. Cost of goods sold is goods out *that keep the
+   ;; expectation to sell them*; a return to a supplier is goods out and
+   ;; keeps none (2026-11-19; by expectation since 2026-12-03).
    :goods-received  {:includes (chips "flow" "goods-in" "when" "to-date")
                      :excludes [] :calc {:total "goods-received-cost"}}
    :goods-out-to-date {:includes (chips "flow" "goods-out" "when" "to-date")
@@ -522,6 +579,10 @@
               (role-phrase (:counterparty-role readings))
               (str "the other party, " counterparty ", is " (role-phrase (:counterparty-role readings)))
               :else (str "the other party, " counterparty ", is none of these to the business"))
+    "keeps" (cond
+              (:keeps-expectation readings) "it keeps an expectation to provide the goods"
+              (nil? (:keeps-expectation readings)) "no goods went out in it, so there is no expectation to provide them to keep"
+              :else "it keeps no expectation — the record never says the business expected to provide these goods this way")
     "when"  (str "it is dated " date (if (= value "to-date") ", after the report date" ", outside the reporting year"))
     "batch" (cond
               (nil? (:batch-paid readings)) "no goods went out in it, so there is no batch to ask about"
@@ -558,6 +619,7 @@
 (def ^:private protocol-prompts
   "The lesson's \"How to read a report\" question each kind of chip answers."
   {"flow"  "Which events? Look again at what an event has to do to be collected."
+   "keeps" "Which events? Ask what the business said it expected to do with the goods, and whether this event does it."
    "party" "Whose? Ask who the other party to the business has to be."
    "when"  "When? Look again at the dates your report takes in."
    "batch" "Any condition? Look again at what your report asks about the batch the goods came from."})

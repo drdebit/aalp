@@ -1,0 +1,1000 @@
+#+TITLE: Stock as capacity: the chains we have, and the rate patterns
+#+AUTHOR: Matt DeAngelis (with Claude)
+#+DATE: 2026-12-03
+
+Asked for on 2026-12-03, while moving cost of goods sold from "the other
+party is a customer" to "the event keeps an expectation to provide the
+goods". Matt's framing, which this document is meant to test the chains
+against:
+
+#+begin_quote
+A stock is a kind of capacity. Making a shirt, or buying it if you are a
+reseller, allows future events where you provide a quantity of shirts
+for a quantity of money. The quantities are not specified. We then
+expect to make use of that allowance: a future event that exchanges a
+quantity of shirts at a per-shirt rate. The ratio is specified even if
+the quantities are not. A batch earmarked for a contract would have its
+expected event fulfil a =requires=. Otherwise the expectation is free,
+for some future date, likely restricted by a deadline.
+#+end_quote
+
+Each section shows the paper's chain, then AALP's flat form (what the
+sentence builder, the grader and the derivation read), then the full
+form the engine stores for it (=engine/canonical-edn=, run today on the
+events shown). Sections 1-4 are what exists. Section 5 is the rate
+pattern as built this morning and where it falls short. Section 6 is a
+draft of the chains under the framing above, for marking up.
+
+Sources: the paper is =assertive-accountingV2-JAR.org= on choochoo
+(Entries 6, 14, 15, 16). The lessons' templates and practice record are
+in [[file:src/clj/assertive_app/classification.clj][classification.clj]]; the Reporting records in [[file:src/clj/assertive_app/reporting.clj][reporting.clj]]; the
+capstone in [[file:src/clj/assertive_app/capstone.clj][capstone.clj]].
+
+* Decisions (Matt, 2026-12-03)
+
+1. *A stock is a capacity.* Buying or making goods =allows= future
+   events that provide them, up to a restriction. Separately, the
+   business =expects= to use that allowance. Both are asserted; they
+   are distinct concepts and both are to be taught.
+2. *=includes= marks a partial pattern.* A predicted event that leaves
+   things open (quantities, most of all) says what it does say under
+   =includes=: a skeleton an actual event hangs its specifics on. This
+   is why a batch of 40 in one production event is fine under the
+   printer's per-item pattern. The engine has =includes=; AALP's
+   adapter was not writing it.
+3. *Quantities in a stock's =allows= are left open*, not written as 1.
+   The machine makes one shirt at a time; a stock provides many at
+   once.
+4. *The limit belongs to the allowance.* =is-restricted-by= attaches to
+   the =allows=, for a stock and for the machine. The machine's limit
+   is not to be kept apart as a "useful life".
+5. *The ratio is a calculation in the expectation.* The expected event
+   binds a quantity and multiplies it: calculation words are not
+   reserved for reports (budgets and other expectations do arithmetic).
+6. *No deadline on a free expectation* in AALP. It is firm policy and
+   belongs with impairment; omitted.
+7. *The stock's =allows= is what the firm intends*, no wider. That goods
+   bought to print could also be sold is not logged; a return is
+   allowed by the purchase contract, not by the stock.
+8. *=fulfills= stays as it is on the sale.* The chain does not say a
+   fulfilment is partial. Partly or wholly kept is a report over the
+   expectation and its fulfilments.
+9. *The record makes the fulfilment link itself.* A student who picks
+   the batch to sell from has said it; they are not asked to add
+   =fulfills= to a sale.
+10. *Printed shirts carry both* an =allows= and an =expects=, the
+    expected price drawn from the firm's policy for that kind of batch,
+    or its history.
+11. *Time and effort are not consumed* in this simplified version.
+12. *Students should write =allows= beside =expects=.* Whether as two
+    assertions or combined in the sentence builder is still being
+    thought through; the lessons are not to change until it is.
+
+Added later the same day:
+
+13. *This is a property of assets.* A stock enables future flows, and
+    those are the future uses the asset definitions refer to. Goods
+    held for sale and a machine both =allow=; what differs is what they
+    allow. (So the code's question is not "is there an =allows=?" but
+    "what does it allow?": see "The guard" below.)
+14. *A useful life is a date restriction* on what the machine allows,
+    corresponding to the life specified.
+15. *Salvage value is a separate expectation*: to provide the unit back
+    in exchange for dollars.
+16. *A count restriction attaches to the allowed event*, the one that
+    includes the =creates= and =consumes=: the event is the unit.
+17. *=includes= nests the entire predicted pattern*, for a =requires=
+    as for an =expects= and an =allows=.
+
+18. *Productive capacity is different from exchange capacity*, and
+    which one a thing is can be inferred from its allowance chain. What
+    the capacity enables is what categorizes the asset.
+19. *A stock restricts the sum of shirts across events*: not the number
+    of events, and not the amount one event provides.
+20. *A batch printer allows what it actually does*, so 40 shirts can be
+    one event.
+21. *For a reseller the purchase creates the =allows=, and so the
+    stock. For a printer, the purchase of blanks allows the later
+    =consumes=.*
+22. *The variable is =has-quantity= left unbound.* Its name only ties
+    together the places it appears.
+23. *Equipment expected to be sold back is not held for sale in the
+    ordinary course.* An =expects provides= for inventory uses the
+    allowance attached to the shirts; one for equipment does not, since
+    the equipment's allowance is productive.
+24. *Lessons are revised once everything here is settled*, not before.
+25. *The equipment sale and the customer return* stay off the records
+    unless and until they are pedagogically necessary.
+
+* Telling a stock from a machine
+
+Before today any =allows= on an event that received something marked
+the thing received as =:enables=, and a thing that enables without
+being consumed is read as capital: Equipment. A shirt purchase that
+=allows= its own sale would have been booked as equipment.
+
+=chain/stock-allowance?= now reads the difference off what is allowed
+(decisions 13 and 18), taking the whole event:
+
+- a *stock* allows events that provide, or use up, /the thing itself/:
+  the item its =allows= names is the item this event received or
+  created. Exchange capacity.
+- a *productive capacity* allows events that consume and create /other
+  things/, the thing itself not used up by them. Anything an =allows=
+  says that is not the first is read as this, as before.
+
+The same reading settles salvage (decision 23). An =expects provides=
+marks goods as held for sale only when the event's own allowance is
+not productive. Checked: a press with a five-year restriction and an
+expectation to provide it back for $500 still reads as capital, with
+=chain/useful-life= giving ={:years 5 :until "2031-01-03" :salvage
+500}=; shirts with a stock allowance read as goods for sale. No record
+asserts a salvage expectation yet.
+
+* Progress
+
+| When (2026-12-03) | What                                                                                   | State                         |
+|-------------------+----------------------------------------------------------------------------------------+-------------------------------|
+| morning           | Sales in the two Reporting records =fulfills= their batch's expectation                | live on choochoo, uncommitted |
+| morning           | Chip "it keeps an expectation to provide the goods"; COGS and accrual revenue use it   | live on choochoo, uncommitted |
+| morning           | Journal-entry rules: only a =requires= kept settles a debt or a claim                  | live on choochoo, uncommitted |
+| afternoon         | Reporting purchases: =allows= (the stock, restricted by its count) and =expects= (rate) | live on choochoo, uncommitted |
+| afternoon         | A stock's =allows= does not make the goods equipment (=chain/stock-allowance?=)        | live on choochoo, uncommitted |
+| afternoon         | Adapter: =includes=, open quantities, =multiplies=, restriction, several fulfilments   | committed, engine =1ede90f=   |
+| late afternoon    | =requires= under =includes= too; the engine reads a promise's verb and quantity through it | committed, engine =1ede90f= |
+| late afternoon    | Printer's useful life is a date restriction on its =allows= (=chain/useful-life=)      | live on choochoo, uncommitted |
+| late afternoon    | choochoo's engine pulled forward 28 commits, from =4fc091b= (2026-10-07) to =1ede90f=  | done                          |
+| evening           | A stock restricts the sum of its events' quantities                                    | committed, engine =dffae25=   |
+| evening           | Stock or machine read from what is allowed; salvage is not "held for sale"             | committed with this file      |
+| evening           | =chain/stocks=: how far each allowance is used and each expectation kept               | committed with this file      |
+
+Checks, run on choochoo itself after its engine was pulled forward:
+the reporting oracle agrees (all figures unchanged: revenue 2,160 /
+2,110, cost of goods sold 1,180 / 640, ending inventory 730); the
+journal-entry oracle's output is identical to this morning's baseline;
+the balance oracle agrees on both its records; the served-problem
+oracle finds no issues in 32 templates. The engine's own suite passes
+(122 tests, 874 assertions, two of the tests new).
+
+The engine commit also touches =model/event.clj=, which the daybook
+shares: a promise's verb and quantity are now read through =includes=
+when present, and a bare numeric restriction on an =allows= is kept
+where it used to be dropped. Both are additions; nothing written the
+old way reads differently.
+
+AALP's own changes (=chain.clj=, =je_derive.clj=, =readings.clj=,
+=reporting.clj=, =classification.clj= and the reporting oracle) are
+committed with this file.
+
+* Summary of what the chains say (as of the morning of 2026-12-03)
+
+| Chain                        | Paper                                              | AALP today                                              |
+|------------------------------+----------------------------------------------------+---------------------------------------------------------|
+| Printer's allowance          | per-shirt recipe with quantities; restricted 10,000 | items only: no quantities, no restriction               |
+| Production                   | =is-allowed-by= the printer; inputs name batches   | same, and each input flow =is-allowed-by= its batch     |
+| Expectation on made shirts   | on the production event, 1 shirt for $25, 0.5      | *none*: a printed batch carries no =expects=            |
+| Expectation on bought shirts | (the paper's SP is not a reseller)                 | on the purchase; since today 1 shirt for $9, up to 200  |
+| Sale keeps the expectation   | =modifies → fulfills = ExpectedSale-001=           | Reporting records only, since today; lessons and capstone not |
+| Sale names its batch         | the unit carries it (=printed-t-shirt = Design-001=) | the flow =is-allowed-by= the batch (from =:from-event=) |
+| A stock stated as =allows=   | no                                                 | no                                                      |
+
+Three things stand out against the framing:
+
+1. *The full form already says a sale is allowed by its batch.* The
+   flat =:from-event "Shirts-001"= on a =provides= becomes
+   =:is-allowed-by "Shirts-001"= on that flow. So the engine already
+   reads the batch as what permits the provision. What is missing is
+   the other end: the purchase (or the printing) never asserts an
+   =allows=.
+2. *Printed shirts carry no expectation.* Nothing on =Printing-001= says
+   the shirts are for sale, so a printer's sale has nothing to fulfil.
+3. *Today's rate does not reach the full form.* The adapter keeps
+   "provides 1 blank shirt" and drops the $9 and the 200 (section 5).
+
+* 1. The equipment's allowance
+
+** Paper: EquipmentPurchase-001 (Entry 6)
+
+#+begin_example
+event
+├── has-identifier = EquipmentPurchase-001
+├── date = 2025-02-01
+├── is-asserted-by = SP
+├── has-counterparty = Vendor-A
+├── is-allowed-by = State UCC
+├── receives
+│   ├── has-quantity = 1
+│   └── is-denominated-in-unit
+│       └── is-denominated-in-physical-unit = t-shirt-printer
+├── provides
+│   ├── has-quantity = 12000
+│   └── is-denominated-in-unit
+│       └── is-denominated-in-monetary-unit = USD
+├── allows
+│   ├── event
+│   │   └── includes
+│   │       ├── creates
+│   │       │   ├── has-quantity = 1
+│   │       │   └── … is-denominated-in-physical-unit = printed-t-shirt
+│   │       ├── consumes
+│   │       │   ├── has-quantity = 1
+│   │       │   └── … is-denominated-in-physical-unit = unprinted-t-shirt
+│   │       ├── consumes
+│   │       │   ├── has-quantity = 1/100
+│   │       │   └── … is-denominated-in-physical-unit = printing-ink-cartridge
+│   │       ├── consumes
+│   │       │   ├── has-quantity = 1/60
+│   │       │   └── … is-denominated-in-time-unit = hour
+│   │       └── consumes
+│   │           ├── has-quantity = 1
+│   │           └── … is-denominated-in-employee-commitment
+│   └── is-restricted-by
+│       └── has-quantity = 10000
+└── requires
+    └── event  (MachineMaintenance-001, 2025-03-01: 4 hours, SPHire)
+#+end_example
+
+The recipe is per shirt, and the "1" is literal: the machine makes one
+shirt at a time. =is-restricted-by= sits on the =allows=, beside the
+event pattern, and caps how many times the pattern may be used.
+
+** AALP flat: Printer-001 (practice record) and the purchase template
+
+#+begin_src clojure
+{:has-identifier "Printer-001"
+ :has-date {:date "2026-01-03"}
+ :provides {:unit "monetary-unit" :quantity press}
+ :receives {:unit "physical-unit" :physical-item "t-shirt-printer" :quantity 1}
+ :allows {:consumes-items ["blank-tshirts" "ink-cartridges"]
+          :creates-item "printed-tshirts"}
+ :useful-life {:years press-life :salvage 0}
+ :has-counterparty {:name "PrinterWorld"}}
+#+end_src
+
+The student's version (=:cash-equipment-purchase=) requires the same
+=:allows=. A design bought or made carries the same shape plus
+=:creates-variety=.
+
+** AALP full form
+
+#+begin_src clojure
+{:event
+ {:has-identifier "Printer-001"
+  :date "2026-01-03"
+  :is-asserted-by "Company"
+  :has-counterparty "PrinterWorld"
+  :provides {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}
+             :has-quantity 3000}
+  :receives {:is-denominated-in-unit {:is-denominated-in-physical-unit :t-shirt-printer}
+             :has-quantity 1}
+  :allows
+  {:event
+   {:has-identifier "Printer-001/allows"
+    :is-asserted-by "Company"
+    :consumes [{:has-identifier "blank-tshirts"
+                :is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}}
+               {:has-identifier "ink-cartridges"
+                :is-denominated-in-unit {:is-denominated-in-physical-unit :ink-cartridges}}]
+    :creates {:has-identifier "printed-tshirts"
+              :is-denominated-in-unit {:is-denominated-in-physical-unit :printed-tshirts}}}}}}
+#+end_src
+
+** Against the paper
+
+- No quantities in the recipe: not 1, not 1/100. The allowed event says
+  which things, never how much of each.
+- No =is-restricted-by=. The press's limit lives outside the chain, in
+  =:useful-life= (years and salvage), which the depreciation report
+  reads.
+- No time or effort consumed.
+- The allowed event is named where it is made (=Printer-001/allows=),
+  the same convention as =/requires= and, since today, =/expects=.
+
+* 2. Created shirts
+
+** Paper: Printed-001 (Entry 14)
+
+#+begin_example
+event
+├── has-identifier = Printed-001
+├── date = 2025-02-10
+├── is-asserted-by = SP
+├── is-allowed-by = EquipmentPurchase-001
+├── creates
+│   ├── is-denominated-in-unit
+│   │   └── is-denominated-in-physical-unit
+│   │       └── printed-t-shirt = Design-001
+│   └── has-quantity = 1
+├── consumes
+│   ├── … unprinted-t-shirt = TShirtPurchase-001
+│   └── has-quantity = 1
+├── consumes
+│   ├── … printing-ink-cartridge = InkPurchase-001
+│   └── has-quantity = 1/100
+├── consumes
+│   ├── … is-denominated-in-time-unit = hour
+│   └── has-quantity = 1/60
+├── consumes
+│   └── … is-denominated-in-employee-commitment = SPHire
+└── expects
+    ├── has-confidence-level = 0.5
+    ├── has-identifier = ExpectedSale-001
+    └── event
+        └── includes
+            ├── provides
+            │   ├── … printed-t-shirt = Design-001
+            │   └── has-quantity = 1
+            └── receives
+                ├── … is-denominated-in-monetary-unit = USD
+                └── has-quantity = 25
+#+end_example
+
+One event makes one shirt and expects one sale of it, for $25. The
+expectation has its own identifier.
+
+** AALP flat: Printing-001 (practice record) and =:production-direct=
+
+#+begin_src clojure
+{:has-identifier "Printing-001"
+ :has-date {:date "2026-01-05"}
+ :consumes [{:unit "physical-unit" :physical-item "blank-tshirts" :quantity printed
+             :from-event "Shirts-001"}
+            {:unit "physical-unit" :physical-item "ink-cartridges" :quantity 2
+             :from-event "Ink-001"}]
+ :creates {:unit "physical-unit" :physical-item "printed-tshirts" :quantity printed}
+ :is-allowed-by {:capacity "Printer-001"}}
+#+end_src
+
+With a design, =:is-allowed-by {:capacity ["Printer-001" "Design-001"]}=
+and the created flow carries =:variety=.
+
+The inputs were bought to be used up, and say so on their purchases:
+
+#+begin_src clojure
+{:has-identifier "Shirts-001"          ; the printer's blank shirts
+ :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity shirts}
+ :provides {:unit "monetary-unit" :quantity (* shirts shirt-cost)}
+ :expects {:action "consumes" :physical-item "blank-tshirts"
+           :creates-item "printed-tshirts" :confidence 95}
+ :has-counterparty {:name "TextileDirect"}}
+#+end_src
+
+** AALP full form
+
+#+begin_src clojure
+{:event
+ {:has-identifier "Printing-001"
+  :date "2026-01-05"
+  :is-asserted-by "Company"
+  :consumes [{:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+              :has-quantity 40
+              :is-allowed-by "Shirts-001"}
+             {:is-denominated-in-unit {:is-denominated-in-physical-unit :ink-cartridges}
+              :has-quantity 2
+              :is-allowed-by "Ink-001"}]
+  :creates {:is-denominated-in-unit {:is-denominated-in-physical-unit :printed-tshirts}
+            :has-quantity 40}
+  :is-allowed-by "Printer-001"}}
+#+end_src
+
+** Against the paper
+
+- *No =expects= on the printed shirts.* The paper puts the expected sale
+  here. AALP says nothing: the derivation calls the output Finished
+  Goods from the item's role in the record, not from a stated purpose.
+- A batch of 40 in one event, where the paper prints one.
+- Each input flow =is-allowed-by= the batch it came out of. The paper
+  names the batch in the unit (=unprinted-t-shirt = TShirtPurchase-001=).
+  Both link the consumption to the purchase; AALP's form reads the
+  purchase as an allowance already.
+
+* 3. Bought shirts (the reseller)
+
+The paper's SP does not resell, so there is no paper chain for this.
+
+** AALP flat, before today (lessons, capstone, and Reporting until this morning)
+
+#+begin_src clojure
+{:has-identifier "Lot-A"               ; capstone
+ :has-date {:date "2025-11-10"}
+ :provides {:unit "monetary-unit" :quantity 600}
+ :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 150}
+ :expects {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts"
+           :confidence 95}
+ :has-counterparty {:name "TextileDirect"}}
+#+end_src
+
+The expectation says only "provides blank shirts", with no price, no
+count and no date. Its one job has been to name the account
+(Merchandise Inventory, against Raw Materials for =expects consumes=).
+
+** AALP flat, Reporting records since today (on choochoo, uncommitted)
+
+#+begin_src clojure
+{:has-identifier "Shirts-001"          ; Harbor Line
+ :has-date {:date "2025-12-03"}
+ :provides {:unit "monetary-unit" :quantity 800}
+ :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 200}
+ :expects {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts"
+           :quantity 1
+           :receives {:unit "monetary-unit" :quantity 9}
+           :is-restricted-by {:quantity 200}
+           :confidence 95}
+ :has-counterparty {:name "TextileDirect"}}
+#+end_src
+
+** AALP full form of that event
+
+#+begin_src clojure
+{:event
+ {:has-identifier "Shirts-001"
+  :date "2025-12-03"
+  :is-asserted-by "Company"
+  :has-counterparty "TextileDirect"
+  :provides {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}
+             :has-quantity 800}
+  :receives {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+             :has-quantity 200}
+  :expects
+  {:has-confidence-level 0.95
+   :event
+   {:has-identifier "Shirts-001/expects"
+    :is-asserted-by "Company"
+    :provides {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+               :has-quantity 1}}}}}
+#+end_src
+
+The expected event has the =provides= and its quantity of 1. *The
+=receives= of $9 and the =is-restricted-by= of 200 are not there*: the
+adapter (=aalp->canonical=, in assertive-engine) does not read those
+keys inside an =expects=. Today the rate exists only in the flat map
+and in the line the student reads ("expects: to provide these for $9
+each, up to 200").
+
+** AALP flat, since the afternoon (decisions 1-7)
+
+#+begin_src clojure
+{:has-identifier "Shirts-001"          ; Harbor Line
+ :has-date {:date "2025-12-03"}
+ :provides {:unit "monetary-unit" :quantity 800}
+ :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 200}
+ :allows  {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts"
+           :receives {:unit "monetary-unit"}
+           :is-restricted-by {:quantity 200}}
+ :expects {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts"
+           :receives {:unit "monetary-unit" :each 9}
+           :confidence 95}
+ :has-counterparty {:name "TextileDirect"}}
+#+end_src
+
+The flat form is a shorthand: =:each 9= is all it says about the rate.
+The student's line reads "allows: providing these for money, up to 200;
+expects: to provide them for $9 each".
+
+** AALP full form
+
+#+begin_src clojure
+{:event
+ {:has-identifier "Shirts-001"
+  :date "2025-12-03"
+  :is-asserted-by "Harbor Line Shirts"
+  :has-counterparty "TextileDirect"
+  :provides {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}
+             :has-quantity 800}
+  :receives {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+             :has-quantity 200}
+  :allows
+  {:event
+   {:has-identifier "Shirts-001/allows"
+    :is-asserted-by "Harbor Line Shirts"
+    :includes
+    {:provides {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+                :has-quantity quantity}
+     :receives {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}}}}
+   :is-restricted-by
+   {:has-quantity [:<= [:sums quantity] 200]}}
+  :expects
+  {:has-confidence-level 0.95
+   :event
+   {:has-identifier "Shirts-001/expects"
+    :is-asserted-by "Harbor Line Shirts"
+    :is-allowed-by "Shirts-001/allows"
+    :includes
+    {:provides {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+                :has-quantity quantity}
+     :receives {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}
+                :has-quantity [:multiplies quantity 9]}}}}}}
+#+end_src
+
+- =quantity= is a variable, written as the engine's matcher already
+  reads one (a bare symbol, "as the paper writes =quantity= and
+  =kWhs="); =[:multiplies quantity 9]= is the engine's expression form,
+  operator first.
+- The stock's restriction bounds the /sum/ of what its allowed events
+  provide (decision 19): each event binds =quantity=, and
+  =[:<= [:sums quantity] 200]= totals it across them. The machine's
+  count, where there is one, is bare and counts events (decision 16).
+- =quantity= is =has-quantity= left unbound (decision 22). Within one
+  pattern the name ties its places together: in the expectation, the
+  shirts provided and the money multiplied from them.
+- A =requires= is nested the same way since the late afternoon:
+  =requires → event → {has-identifier, date, has-counterparty,
+  includes → {provides …}}=. Who, when and the name stay on the event,
+  as in the paper's AgreedSale-001; the flows are under =includes=.
+- The sale is unchanged (section 4).
+
+The printer's allowance comes out the same way, its recipe under
+=includes=. Its useful life is the restriction (decision 14). The
+practice record's flat form:
+
+#+begin_src clojure
+{:has-identifier "Printer-001"
+ :has-date {:date "2026-01-03"}
+ :provides {:unit "monetary-unit" :quantity 2160}
+ :receives {:unit "physical-unit" :physical-item "t-shirt-printer" :quantity 1}
+ :allows {:consumes-items ["blank-tshirts" "ink-cartridges"]
+          :creates-item "printed-tshirts"
+          :is-restricted-by {:date "2029-01-03"}}     ; a three-year press
+ :has-counterparty {:name "PrinterWorld"}}
+#+end_src
+
+=:useful-life {:years 3 :salvage 0}= is gone from the record. The
+depreciation report reads the years off the purchase date and that day
+(=chain/useful-life= gives ={:years 3 :until "2029-01-03" :salvage 0}=
+for this event), and still reads an older record's =:useful-life=.
+Every practice press has no salvage, so no salvage expectation is
+asserted anywhere yet (decision 15); the reader takes one when it is
+there, untested.
+
+In full form the restriction is ={:date [:< :date "2029-01-03"]}=, the
+engine's date expression. A count, where a record gives one, is bare
+(decision 16):
+
+#+begin_src clojure
+:allows
+{:event
+ {:has-identifier "Printer-001/allows"
+  :is-asserted-by "Company"
+  :includes
+  {:consumes [{:has-identifier "blank-tshirts"
+               :is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}}
+              {:has-identifier "ink-cartridges"
+               :is-denominated-in-unit {:is-denominated-in-physical-unit :ink-cartridges}}]
+   :creates {:has-identifier "printed-tshirts"
+             :is-denominated-in-unit {:is-denominated-in-physical-unit :printed-tshirts}}}}
+ :is-restricted-by
+ {:has-quantity 10000
+  :is-denominated-in-unit {:is-denominated-in-physical-unit :printed-tshirts}}}
+#+end_src
+
+* 4. The sale, and what it fulfils
+
+** Paper: Sale-001 (Entry 15)
+
+#+begin_example
+event
+├── has-identifier = Sale-001
+├── date = 2025-02-20
+├── is-asserted-by = SP
+├── has-counterparty = Customer-A
+├── modifies
+│   └── fulfills = ExpectedSale-001
+├── provides
+│   ├── … printed-t-shirt = Design-001
+│   └── has-quantity = 1
+└── receives
+    ├── … is-denominated-in-monetary-unit = USD
+    └── has-quantity = 25
+#+end_example
+
+** AALP flat, Reporting records since today
+
+A cash sale:
+
+#+begin_src clojure
+{:has-identifier "Sale-001" :has-date {:date "2026-02-14"}
+ :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 60
+            :from-event "Shirts-001"}
+ :fulfills {:action "expects" :event "Shirts-001/expects"}
+ :receives {:unit "monetary-unit" :quantity 540}
+ :has-counterparty {:name "the chess club"}}
+#+end_src
+
+A credit sale, and the collection that keeps its promise:
+
+#+begin_src clojure
+{:has-identifier "Sale-000" :has-date {:date "2025-12-20"}
+ :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 50
+            :from-event "Shirts-001"}
+ :fulfills {:action "expects" :event "Shirts-001/expects"}
+ :requires {:action "receives" :unit "monetary-unit" :quantity 450 :due-date "2026-01-19"}
+ :expects {:action "receives" :unit "monetary-unit" :confidence 90}
+ :has-counterparty {:name "Ridgeway Middle School"}}
+
+{:has-identifier "Collect-000" :has-date {:date "2026-01-15"}
+ :receives {:unit "monetary-unit" :quantity 450}
+ :fulfills {:action "requires" :event "Sale-000/requires"}
+ :has-counterparty {:name "Ridgeway Middle School"}}
+#+end_src
+
+The return, which fulfils nothing:
+
+#+begin_src clojure
+{:has-identifier "Return-001" :has-date {:date "2026-03-10"}
+ :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 10
+            :from-event "Shirts-001"}
+ :receives {:unit "monetary-unit" :quantity 40}
+ :has-counterparty {:name "TextileDirect"}}
+#+end_src
+
+** AALP full form
+
+#+begin_src clojure
+{:event
+ {:has-identifier "Sale-001"
+  :date "2026-02-14"
+  :is-asserted-by "Company"
+  :has-counterparty "the chess club"
+  :provides {:is-denominated-in-unit {:is-denominated-in-physical-unit :blank-tshirts}
+             :has-quantity 60
+             :is-allowed-by "Shirts-001"}
+  :receives {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}
+             :has-quantity 540}
+  :modifies {:fulfills "Shirts-001/expects"}}}
+
+{:event
+ {:has-identifier "Collect-000"
+  :date "2026-01-15"
+  :is-asserted-by "Company"
+  :has-counterparty "Ridgeway Middle School"
+  :receives {:is-denominated-in-unit {:is-denominated-in-monetary-unit :USD}
+             :has-quantity 450}
+  :modifies {:fulfills "Sale-000/requires"}}}
+#+end_src
+
+=modifies → fulfills= is the paper's form, and it comes out the same for
+an expectation kept and a promise kept. The two are told apart by the
+id (=/expects= or =/requires=).
+
+Note the sale's two links to the purchase: its =provides= flow
+=is-allowed-by "Shirts-001"=, and the event =fulfills
+"Shirts-001/expects"=. The first says where the shirts came from; the
+second says the business did what it expected to. The return has the
+first and not the second.
+
+** The lessons and the capstone: no =fulfills= on a sale yet
+
+#+begin_src clojure
+;; lessons, :cash-sale template
+{:has-date {:date :date}
+ :provides {:unit "physical-unit" :physical-item "printed-tshirts" :quantity :quantity}
+ :receives {:unit "monetary-unit" :quantity :amount}
+ :has-counterparty {:name :customer}}
+
+;; capstone, T03
+{:has-date {:date "2026-02-05"} :has-counterparty {:name "the debate team"}
+ :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 60
+            :from-event "Lot-A"}
+ :receives {:unit "monetary-unit" :quantity 540}}
+#+end_src
+
+Students use =fulfills= today only for a =requires=: collections,
+payments, a delivery against an advance, a dividend paid.
+
+* How far an expectation has been kept (decision 8)
+
+** What the engine does today
+
+=compute/fulfillment= reports an expectation as =:fulfilled= as soon as
+/any/ event fulfils it, =:lapsed= if its date has passed, otherwise
+=:open=. Its header speaks of "partially fulfilled" but nothing
+computes it. On Harbor Line that would call =Shirts-001/expects=
+fulfilled on 2025-12-20, when 50 of 200 shirts had gone. That is not
+consistent with decision 8, and nothing in AALP uses it.
+
+** What AALP reads now: =chain/stocks=
+
+One row per stock, over the flat record. Every flow that names the
+batch uses the allowance; the flows of events that also =fulfills= the
+batch's expectation are the part that kept it.
+
+| Stock      | Allowed | Out | Kept | Open | Expected each |
+|------------+---------+-----+------+------+---------------|
+| Shirts-001 |     200 | 120 |  110 |   80 | $9            |
+| Shirts-002 |     150 |  80 |   80 |   70 | $9            |
+| Shirts-003 |     100 |  90 |   90 |   10 | $10           |
+
+(Harbor Line, the whole record.) Shirts-001's ten returned shirts used
+the stock and kept no expectation: out 120, kept 110.
+
+The consistency check, now in the reporting oracle: what the stocks
+still allow, at each batch's cost, is 80 × $4 + 70 × $5 + 10 × $6 =
+$730, the ending inventory the two to-date reports come to. The same
+figure, read off the allowances.
+
+** Not settled
+
+- Whether this report belongs in the engine (replacing the
+  all-or-nothing status there, which the daybook also uses) or stays
+  an AALP reading.
+- It follows the flat =:from-event= link. In the full form that link
+  is the flow's =is-allowed-by=, which still names the purchase event
+  (see "Still open").
+- An expectation is "wholly kept" when kept equals allowed; with
+  returns it never will be. Whether the returned ten reduce what was
+  expected (the expectation is withdrawn for them) is not said by any
+  event today.
+
+* Sale prices in the lessons (decision 10's source)
+
+A practice sale's price is not drawn at random. =physical-items= in
+=classification.clj= is the catalog: blank shirts sell for $9, printed
+shirts for $25 (the paper's price). When a sale problem is generated,
+its amount is the quantity times that catalog price for the goods the
+practice company actually sells (=record-variables=); the template's
+own amount list is only a fallback.
+
+So the firm's "policy" already exists and is one price per kind of
+goods. A printed batch's expectation can take $25 from the same place,
+and a generated sale will then keep it without a variance.
+
+* 5. The rate pattern as built in the morning, against the framing
+
+/Superseded the same afternoon; kept as the record of why it changed./
+
+As built: the *expectation* is "provide 1 shirt, receive $9", and the
+expectation is restricted to 200.
+
+| Point in the framing                                   | As built today                                   |
+|--------------------------------------------------------+--------------------------------------------------|
+| The stock is an allowance: buying =allows= providing   | No =allows= on the purchase                      |
+| Quantities in the allowance are unspecified            | (nothing to compare)                             |
+| The expectation makes use of that allowance            | The expectation stands alone                     |
+| The ratio is specified, the quantities are not         | Quantities given as 1 and 9, read as a ratio     |
+| The limit on how much can go out belongs to the stock  | The 200 is on the expectation                    |
+| A free expectation is restricted by a deadline         | No date on it                                    |
+| An earmarked batch's expected event fulfils a =requires= | Not expressible yet                              |
+
+And two faults whatever the framing:
+
+- The full form drops the $9 and the 200 (section 3).
+- The "1" is literal in the paper's uses of it (one shirt printed, one
+  shirt sold). Read as a rate here, it says something the business does
+  not expect: sales of one shirt.
+
+The paper's own placement agrees with the framing on the limit:
+=is-restricted-by 10000= sits on the printer's =allows=, not on an
+expectation.
+
+* 6. The chains under "a stock is a capacity"
+
+Matt, 2026-12-03: "I think the draft in Section 6 is right." The
+reseller's purchase is built as drafted, less the deadline (decision 6);
+its full form is in section 3. The ratio is form B (decision 5). The
+earmarked batch and the printer's stock are not built.
+
+** The purchase (reseller)
+
+#+begin_example
+event
+├── has-identifier = Shirts-001
+├── date = 2025-12-03
+├── has-counterparty = TextileDirect
+├── provides   800 USD
+├── receives   200 blank-tshirt
+├── allows                                    ← the stock
+│   ├── event  (Shirts-001/allows)
+│   │   └── includes
+│   │       ├── provides
+│   │       │   └── … is-denominated-in-physical-unit = blank-tshirt
+│   │       │       (no has-quantity)
+│   │       └── receives
+│   │           └── … is-denominated-in-monetary-unit = USD
+│   │               (no has-quantity)
+│   └── is-restricted-by
+│       └── has-quantity = 200                ← what can ever go out
+└── expects                                   ← the intent to use it
+    ├── has-confidence-level = 0.95
+    ├── has-identifier = Shirts-001/expects
+    ├── event
+    │   ├── is-allowed-by = Shirts-001/allows
+    │   └── includes
+    │       ├── provides
+    │       │   ├── … is-denominated-in-physical-unit = blank-tshirt
+    │       │   └── has-quantity = (see "the ratio" below)
+    │       └── receives
+    │           ├── … is-denominated-in-monetary-unit = USD
+    │           └── has-quantity = (see "the ratio" below)
+    └── is-restricted-by
+        └── date = 2026-12-31                 ← the deadline (omitted: decision 6)
+#+end_example
+
+What this buys:
+
+- *On hand* is the open remainder of the allowance: 200, less every
+  flow that =is-allowed-by= Shirts-001, sold or returned. This is the
+  reading ending inventory already uses (received less gone out), now
+  stated in the chain.
+- *A sale* is a provision allowed by the stock that also keeps the
+  expectation. *A return* is allowed by the stock and keeps nothing.
+  The full form already draws exactly that distinction (section 4).
+- *Unsold at the deadline* is an expectation that ran out: what a
+  write-down or a shrinkage report would collect.
+
+** The ratio, with quantities unspecified
+
+Two ways to write "any number of shirts, at $9 each":
+
+*A. Unit quantities, read as a ratio* (what was built today).
+
+#+begin_example
+├── provides … blank-tshirt, has-quantity = 1
+└── receives … USD,          has-quantity = 9
+#+end_example
+
+Simple, and the paper's ExpectedSale-001 looks like this. But there the
+1 is literal, and you have said the generic 1 is wrong for a provision.
+
+*B. A named quantity and =multiplies=* (the reporting vocabulary, inside
+an event pattern).
+
+#+begin_example
+├── provides
+│   ├── … blank-tshirt
+│   └── has-quantity = shirts               ← named, not bound
+└── receives
+    ├── … USD
+    └── has-quantity
+        └── multiplies
+            ├── shirts
+            └── 9
+#+end_example
+
+The paper already names quantities this way inside a pattern
+(=has-quantity = unit-kWh= in EmissionsPerShirt, Entry 22) and combines
+them with =multiplies=. It says what is expected and nothing more: some
+number of shirts, and nine times that many dollars. A sale binds
+=shirts= when it fulfils the expectation; a different price is a
+variance against the product. The cost is a variable in an event
+pattern, which until now only reports have had.
+
+*Decided: B* (decision 5). A is B with the variable fixed at 1, which
+is honest for the machine and not for the stock. The engine was already
+there: its matcher binds a symbol in a pattern, and "report in patterns,
+bind in patterns" was settled for the daybook on 2026-11-04.
+
+** The sale
+
+#+begin_example
+event
+├── has-identifier = Sale-001
+├── date = 2026-02-14
+├── has-counterparty = the chess club
+├── modifies
+│   └── fulfills = Shirts-001/expects
+├── provides
+│   ├── … blank-tshirt
+│   ├── has-quantity = 60
+│   └── is-allowed-by = Shirts-001/allows     (today: = Shirts-001)
+└── receives   540 USD
+#+end_example
+
+Only the target of =is-allowed-by= changes: the allowance, where today
+it is the purchase event. /Not changed yet: see "Still open"./
+
+** Earmarked for a contract
+
+The paper's SalesAgreement-001 (Entry 16) =requires= AgreedSale-001: 50
+shirts of each design on 2025-04-01, with an expected receipt of $3,750
+at 0.7. A batch bought or printed for it would say so in its expected
+event:
+
+#+begin_example
+└── expects
+    ├── has-confidence-level = 0.95
+    ├── has-identifier = Shirts-004/expects
+    └── event
+        ├── date = 2025-04-01
+        ├── is-allowed-by = Shirts-004/allows
+        ├── modifies
+        │   └── fulfills = AgreedSale-001       ← the expected event keeps the promise
+        └── includes
+            ├── provides … has-quantity = 50
+            └── receives … has-quantity = 1250
+#+end_example
+
+Here the quantities are specified, because the contract specifies them.
+The delivery then fulfils both: the promise (=AgreedSale-001=) and the
+expectation (=Shirts-004/expects=). That is the case that needs
+=fulfills= to hold more than one thing, which the chain helpers accept
+since today and no record yet uses.
+
+** The printer
+
+The same shape one step back. The printing event is allowed by the
+press, uses up stock its inputs allowed, and creates a new stock with
+its own allowance and expectation:
+
+#+begin_example
+event
+├── has-identifier = Printing-001
+├── is-allowed-by = Printer-001/allows
+├── consumes   40 blank-tshirt     is-allowed-by = Shirts-001/allows
+├── consumes    2 ink-cartridge    is-allowed-by = Ink-001/allows
+├── creates    40 printed-tshirt
+├── allows
+│   ├── event  (Printing-001/allows)
+│   │   └── includes  provides printed-tshirt ; receives USD
+│   └── is-restricted-by  has-quantity = 40
+└── expects
+    ├── has-confidence-level = …
+    ├── has-identifier = Printing-001/expects
+    ├── event  is-allowed-by = Printing-001/allows ; provides shirts ; receives shirts × 25
+    └── is-restricted-by  date = …
+#+end_example
+
+For this to hold, the blank shirts' purchase =allows= consuming them
+(where a reseller's allows providing them), and its =expects= is the
+existing "consumes, to create printed shirts". The allowance says what
+the firm intends and no more (decision 7).
+
+* Answered
+
+- [X] A purchase and a printing assert =allows= for their stock (decision 1).
+- [X] Quantities in that =allows= are left open (decision 3).
+- [X] The batch count goes on the =allows= (decision 4).
+- [X] The ratio is a named quantity with =multiplies= (decision 5).
+- [X] No deadline on a free expectation (decision 6).
+- [X] The stock's =allows= is no wider than what is intended (decision 7).
+- [X] Printed shirts get an =expects=, priced from policy or history (decision 10).
+- [X] The adapter may be changed; landed in the engine as =1ede90f=.
+- [X] The machine's restriction is a date, its useful life (decision 14).
+- [X] Salvage is a separate expectation (decision 15).
+- [X] A count restriction is bare; the allowed event is the unit (decision 16).
+- [X] =requires= is under =includes= as well (decision 17).
+- [X] The stock's count bounds the sum across events (decision 19).
+- [X] A batch press: quantities open, 40 shirts one event (decision 20).
+- [X] Inventory or capital read from what is allowed (decisions 13, 18).
+- [X] The variable is =has-quantity= unbound (decision 22).
+- [X] Salvage told apart from held-for-sale by the allowance (decision 23).
+- [X] Test events deferred (decision 25).
+- [X] AALP's changes committed; =HANDOFF.md= brought up to date.
+
+* Still open
+
+- [ ] *The sale's flow =is-allowed-by=* the purchase event today
+      (=Shirts-001=); under decision 21 it is the stock the purchase
+      created (=Shirts-001/allows=). The adapter translates one event
+      at a time and cannot tell whether the batch asserted a stock, and
+      the lessons' and capstone's purchases do not yet. Changing it now
+      would leave their sales pointing at an allowance that is not
+      there. To change once every purchase asserts its =allows=.
+- [ ] *The printer's blanks*: their purchase should =allow= the later
+      =consumes= (decision 21). Practice-record and lesson work; with
+      decision 24.
+- [ ] *How students write =allows= beside =expects=* (decision 12).
+      Claude's recommendation, 2026-12-03, not yet decided:
+      - Two assertions, not one combined sentence. Students already
+        write =allows= at Level 0 for the press ("to print designs on
+        blank t-shirts with ink"). A purchase of goods gets the same
+        assertion with a different object: these allow selling them, or
+        using them up to make printed shirts.
+      - =allows= then does the job =expects= does today: it is what
+        names the account (Merchandise, Raw Materials, Equipment). One
+        rule for every purchase: say what the thing allows.
+      - =expects= becomes only what it is, a forecast: a price and a
+        confidence. It can leave Level 0 and arrive with the other
+        expectations, where a probability is already being taught.
+      - Net cost at Level 0 is zero: one assertion (=allows=) replaces
+        one (=expects=). The builder fills in the item from =receives=.
+- [ ] *Where the report of how far an expectation is kept lives*, and
+      what a return does to the expectation (section above).
+- [ ] *Printed shirts' =allows= and =expects=* in the practice record,
+      at the catalog's $25; and =fulfills= on the lessons' and
+      capstone's sales, made by the record from the batch picked
+      (decision 9).
+- [ ] *Lesson text* (decision 24): Lesson 9 still teaches "goods
+      provided to customers" for cost of goods sold and does not
+      explain the new chip or the two new phrases on a purchase's
+      line; Level 5 still speaks of a useful life as a term of the
+      purchase.

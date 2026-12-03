@@ -81,7 +81,7 @@
   (when (and (map? assertions) (seq assertions))
     (try
       (pr-str (aalp/aalp->canonical
-                (cond-> {:assertions (with-varieties (walk/keywordize-keys assertions))}
+                (cond-> {:assertions (chain/complete-stock (with-varieties (walk/keywordize-keys assertions)))}
                   event-id     (assoc :event-id (str event-id))
                   asserted-by  (assoc :asserted-by asserted-by)
                   template-key (assoc :template-key (keyword template-key)))))
@@ -103,7 +103,7 @@
         stocks (chain/stock-ids (map (fn [e] (assoc (:assertions e) :has-identifier (:event-id e))) events))]
     (doseq [e events]
       (try
-        (aalp/store-classified-event! (assoc (update e :assertions #(if (map? %) (chain/link-stocks stocks %) %)) :store s))
+        (aalp/store-classified-event! (assoc (update e :assertions #(if (map? %) (chain/link-stocks stocks (chain/complete-stock %)) %)) :store s))
         (catch Exception ex
           ;; One unreadable row should not cost the student the rest of
           ;; their record.

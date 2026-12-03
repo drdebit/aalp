@@ -7,6 +7,8 @@
        \"(require 'assertive-app.reporting-check) (assertive-app.reporting-check/report)\""
   (:require [assertive-app.reporting :as r]
             [assertive-app.balance-conformance :as bc]
+            [assertive-app.capstone :as cap]
+            [assertive-app.readings]
             [assertive-engine.compute.fulfillment :as ful]
             [assertive-engine.store.protocol :as store]))
 
@@ -146,6 +148,26 @@
                        (= {:status :partial :expected 100 :kept 90 :withdrawn 0 :remaining 10} (sts "Shirts-003/expects"))
                        (= "Shirts-001/allows"
                           (some #(when (= :provides (:type %)) (:target-event %)) (:assertions sale))))))
+         ;; The capstone's year reports through the same compositions.
+         ;; Its sales name a batch and nothing more, so the record makes
+         ;; the link; on 2026-12-03 these three collected nothing for a
+         ;; day because no oracle looked.
+         (check "the capstone's right books come to their figures"
+                (let [fig (fn [k] (some-> (:figure (r/collect cap/correct-context (get r/canonical k))) double Math/round))
+                      got (into {} (map (juxt identity fig)) [:accrual-revenue :cash-revenue :accrual-cogs :cash-cogs])]
+                  (println "      " (pr-str got))
+                  (= got {:accrual-revenue 2870 :cash-revenue 2350 :accrual-cogs 1420 :cash-cogs 940})))
+         ;; Where no expectation was written, the chip speaks of the
+         ;; ability to provide the goods instead (Matt, 2026-12-03).
+         (check "a sale with no expectation to keep is said to use what its batch allows"
+                (let [rs  (assertive-app.readings/readings-of cap/correct-books)
+                      used (keep (fn [[id r]] (when (:uses-stock r) [id (:uses-stock r)])) rs)
+                      hl  (assertive-app.readings/readings-of (:events (r/visible-record :harbor-line)))]
+                  (println "      " (pr-str (take 3 (sort used))))
+                  (and (seq used)
+                       (every? (fn [[_ r]] (or (not (:uses-stock r)) (:keeps-expectation r))) rs)
+                       ;; Harbor Line's sales say which expectation they keep
+                       (not-any? :uses-stock (vals hl)))))
          (check "hidden records cannot be previewed"
                 (nil? (r/preview :westbrook (get r/canonical :accrual-cogs))))]]
     (println (if (and figures (every? identity cases)) "ALL AGREE" "DISAGREEMENTS -- see above"))

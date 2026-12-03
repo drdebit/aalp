@@ -41,7 +41,9 @@
 (def blurb "Campus Threads buys plain blank t-shirts wholesale and sells them on to clubs and teams, as they are. It prints nothing and owns no press. This is its 2026, and you are keeping its books.")
 
 (def ^:private merchandise
-  {:action "provides" :unit "physical-unit" :physical-item "blank-tshirts" :confidence 95})
+  "What a lot of shirts is for, as the student says it: having them
+   allows selling them on. (Until 2026-12-03 this was an `expects`.)"
+  {:action "provides"})
 
 (def opening
   "What the books already hold when the student starts: given, not recorded."
@@ -52,7 +54,7 @@
    {:has-identifier "Lot-A" :has-date {:date "2025-11-10"}
     :provides {:unit "monetary-unit" :quantity 600}
     :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 150}
-    :expects merchandise
+    :allows merchandise
     :has-counterparty {:name "TextileDirect"}}
    {:has-identifier "Sale-P" :has-date {:date "2025-12-12"}
     :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 40 :from-event "Lot-A"}
@@ -72,7 +74,7 @@
     :answer {:has-date {:date "2026-01-20"} :has-counterparty {:name "PrintSupplyCo"}
              :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 200}
              :requires {:action "provides" :unit "monetary-unit" :quantity 1000 :due-date "2026-02-19"}
-             :expects merchandise}}
+             :allows merchandise}}
    {:id "T03" :date "2026-02-05" :classification :cash-sale
     :narrative "On February 5, Campus Threads sells 60 blank t-shirts from the November batch (Lot-A) to the debate team for $540 cash."
     :answer {:has-date {:date "2026-02-05"} :has-counterparty {:name "the debate team"}
@@ -104,7 +106,7 @@
     :answer {:has-date {:date "2026-08-03"} :has-counterparty {:name "TextileDirect"}
              :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 120}
              :requires {:action "provides" :unit "monetary-unit" :quantity 720 :due-date "2027-01-31"}
-             :expects merchandise}}
+             :allows merchandise}}
    {:id "T09" :date "2026-09-12" :classification :cash-sale
     :narrative "On September 12, Campus Threads sells the last 50 shirts of the November batch (Lot-A) to the art club for $500 cash."
     :answer {:has-date {:date "2026-09-12"} :has-counterparty {:name "the art club"}

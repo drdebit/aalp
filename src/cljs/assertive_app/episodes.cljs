@@ -134,7 +134,7 @@
      {:say "Here's the interesting part. A printer isn't automatically equipment. A shop that resells printers would call the very same machine inventory. So the record has to say what this one is for."
       :then "Nothing to do yet — just worth knowing before the next step."}
 
-     {:say "SP bought it to turn blank t-shirts and ink into printed ones. Say that — both inputs."
+     {:say "SP bought it to turn blank t-shirts and ink into printed ones. Say that: add Allows, choose *make things with it, and still have it*, then both inputs and what comes out."
       :do {:kind :assert :code :allows}
       :then "There it is. Equipment. Not because printers are equipment — because you said this one is productive."}
 
@@ -146,7 +146,7 @@
       :do {:kind :remove :code :allows}
       :then "Equipment disappears. The record stopped saying what the machine is for, so it stopped knowing what to call it. Leave it off; the next step puts it back."}
 
-     {:say "Now put it back: + Add Assertion, Allows, the same two inputs and output."
+     {:say "Now put it back: + Add Assertion, Allows, *make things with it, and still have it*, the same two inputs and output."
       :do {:kind :assert :code :allows}
       :then "And it's back. Nothing about the printer changed; what the record says about it did. That is the whole trick, and you will see it again."}
 
@@ -178,7 +178,7 @@
       :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
       :then "Not yet classified, again. A design isn't automatically anything. A design studio would sell it on; the record has to hear what SP will do with it."}
 
-     {:say "SP bought it to print on blank shirts, with ink, making printed ones. Same as the printer: say what it allows."
+     {:say "SP bought it to print on blank shirts, with ink, making printed ones. Same as the printer: say what it allows — making things with it, and still having it."
       :do {:kind :assert :code :allows}
       :then "Design (Intangible Asset). Nothing you can drop on your foot — and an asset for exactly the reason the printer was: it makes printed shirts possible, and it is still there after every shirt. Kept for a future use, not used up by it. That is what \"asset\" means."}
 
@@ -207,7 +207,7 @@
     ;; and this is what lets one renderer serve both.
     :level 0
     :title "SP buys shirts and ink"
-    :palette #{:has-date :provides :receives :has-counterparty}
+    :palette #{:has-date :provides :receives :has-counterparty :allows}
     :steps
     [{:say "January 4th. Blank t-shirts, $100 for twenty. Same shape as before: when, what went out, what came in, and who."
       :do {:kind :set-date}}
@@ -224,11 +224,15 @@
       ;; either is the right answer, and the printer came first.
       :do {:kind :pick-event :event-ids #{:printer :design}}
       :miss "Not that one. Look for an event that says what blank t-shirts are for."
-      :then "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The reason for today's account was written down days ago, and you have just put your finger on it. Every account name works like this: the record says what a thing is for, and everything that comes in afterward is read against that."}
+      :then "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The record read today's account off what was written down days ago, and you have just put your finger on it."}
+
+     {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *use them up making something*: printed t-shirts."
+      :do {:kind :assert :code :allows :params {:action "consumes"}}
+      :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows using up twenty and no more, and each printing will draw on that. Had you chosen *sell them on as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
 
      {:say "Finish it off: who sold them? TextileDirect."
       :do {:kind :assert :code :has-counterparty}
-      :then "Done. And you learned no new assertions today — the same four you already had produced an account you hadn't seen."}]}
+      :then "Done. And you learned no new assertions today — the same five you already had produced an account you hadn't seen."}]}
 
    ;; Ink gets its own entry because an episode builds one event, and the
    ;; printing that follows consumes ink as well as shirts. Without this
@@ -241,7 +245,7 @@
     ;; and this is what lets one renderer serve both.
     :level 0
     :title "SP buys ink"
-    :palette #{:has-date :provides :receives :has-counterparty}
+    :palette #{:has-date :provides :receives :has-counterparty :allows}
     :steps
     [{:say "Same day, January 4th. Ink next — two cartridges for $20. You know the shape by now: when, what went out, what came in, who."
       :do {:kind :set-date}}
@@ -252,6 +256,10 @@
      {:say "And received two ink cartridges."
       :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
       :then "Raw Materials Inventory again. Not because ink is like a shirt — because when you bought the printer you said it takes ink as well as shirts. Open the line: the same two-day-old decision that classified the shirts."}
+
+     {:say "Now let the ink say it for itself, as the shirts did: add Allows, *use them up making something*, printed t-shirts."
+      :do {:kind :assert :code :allows :params {:action "consumes"}}
+      :then "Two cartridges, a stock of two. The printer says what it takes; each thing it takes says what having it allows. The two agree, and the record holds both."}
 
      {:say "And who sold it — InkMasters."
       :do {:kind :assert :code :has-counterparty}

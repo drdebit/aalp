@@ -7,7 +7,43 @@ sections follow, newest first.
 
 ## Start here (next session)
 
-### Session of 2026-12-03, night — everything the records supply is linked (read this first)
+### Session of 2026-12-03, late — the lesson revision, first two passes (read this first)
+
+`STOCK-AS-CAPACITY.org`, "The lesson revision", has the flat forms and
+decisions 32-34. Lesson text in Levels 0, 1, 2, 8 and 9 and the
+walkthrough was rewritten by Claude and **Matt has not yet read it**;
+more revisions are expected.
+
+- **A purchase of goods carries `allows`** where it carried `expects`.
+  Builder (`views.cljs`, `render-allows-section`): "Having these allows
+  the business to" sell them on as they are (Merchandise) / use them up
+  making something (Raw Materials) / make things with it, and still
+  have it (Equipment). `chain/complete-stock` fills the item and the
+  count from what was received. The four purchase classifications
+  require `:allows`; `:expects` is permitted, never required.
+- **The forecast is first met in the Reporting lesson** (decision 32).
+  `expects` is Level 1 again; the builder offers "sell them for $__
+  each" only once Reporting is reached (`forecast-met?`). Lesson 9 has
+  a section on the forecast, `fulfills` on a sale, and the return.
+- **The chip** (decision 33): "it keeps an expectation to provide the
+  goods, or with none made, uses the ability to provide them".
+  `readings.clj` gives a sale that names no expectation `:uses-stock
+  <batch>`; `:keeps-expectation` is true of both. This inference is
+  also what repaired the capstone, whose reports collected nothing
+  between `d6d9fe6` and this commit because its sales carry no
+  `fulfills`; `reporting-check` now checks the capstone's four figures
+  (2,870 / 2,350 / 1,420 / 940).
+- **Walkthrough** (decision 34): the shirts and the ink say their own
+  `allows`.
+- All four oracles pass; JE conformance output is unchanged.
+- **Not done**: no graded submission was made in a browser; the
+  forecast pane and the walkthrough's new steps have not been clicked
+  through; `study/content/content.json` is not regenerated; Level 5's
+  useful-life text; whether the capstone's student writes a forecast
+  and `fulfills`; the purpose `expects consumes` still in the printer's
+  practice record.
+
+### Session of 2026-12-03, night — everything the records supply is linked
 
 Continues the section below; `STOCK-AS-CAPACITY.org` has decisions
 26-31, the paper findings and the chains.

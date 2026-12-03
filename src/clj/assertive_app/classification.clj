@@ -655,11 +655,11 @@
     {:code :expects
      :label "Expects"
      :description "Records uncertainty about a future event, with how likely it is"
-         ;; Level 0, not 1. A purchase says what the goods are FOR -- printed
-     ;; on, or sold as they stand -- and that is an expectation about a
-     ;; future event, which is what this assertion is. Level 1 then
-     ;; points the same assertion at somebody else's action.
-     :level 0
+     ;; Level 1 again (2026-12-03). It was 0 while a purchase said what
+     ;; the goods were FOR with it; `allows` says that now, and the
+     ;; forecast of what goods will sell for is first met in the
+     ;; Reporting lesson.
+     :level 1
      :domain :forward-looking
      :parameterized true
      ;; Sentence: section break, then "SP expects this with [confidence]% confidence"
@@ -1549,15 +1549,18 @@
    (cash-exchange
      "Cash purchase of raw materials (provide cash, receive materials for production)"
      [{:debit "Raw Materials Inventory" :credit "Cash"}]
-     :note "The business provided cash and received materials, and said what it expects to do with them: use them up making something. That purpose is what makes them Raw Materials Inventory, an input. The same goods bought to sell on as they are would be Finished Goods Inventory."
+     :note "The business provided cash and received materials, and said what having them allows: using them up to make something. That is what makes them Raw Materials Inventory, an input. The same goods held to sell on as they are would be Merchandise Inventory."
      ;; What the goods are FOR, said by the buyer as they buy. Until
      ;; 2026-09-19 this was left to the press's `allows`, in a different
      ;; event, or to the first sale -- so a shop's first crate of shirts
      ;; had no position at all until one was sold. The intent is a fact
      ;; about the purchase and the purchaser is the one who holds it.
-     :permits #{:expects}
-     :also-required #{:expects}
-     :also-params {:expects {:action "consumes" :creates-item :any :confidence :any}}
+     ;; Since 2026-12-03 the purpose is an `allows`, not an `expects`:
+     ;; having the goods allows using them up, and that capacity is what
+     ;; the account names. A forecast (`expects`) may sit beside it.
+     :permits #{:allows :expects}
+     :also-required #{:allows}
+     :also-params {:allows {:action "consumes" :creates-item :any}}
      :provides-unit "monetary-unit"
      :receives-unit "physical-unit"
      ;; What makes this inventory is that SP holds a capacity which
@@ -1626,14 +1629,14 @@
    (cash-exchange
      "Cash purchase of goods to sell on (provide cash, receive merchandise for sale)"
      [{:debit "Merchandise Inventory" :credit "Cash"}]
-     :note "The business provided cash and received goods, and said what it expects to do with them: sell them on as they are. That purpose is what makes them Merchandise Inventory, stock waiting for a buyer. The same goods bought to use up making something would be Raw Materials Inventory."
+     :note "The business provided cash and received goods, and said what having them allows: selling them on as they are. That is what makes them Merchandise Inventory, stock waiting for a buyer. The same goods held to use up making something would be Raw Materials Inventory."
      ;; And here the purpose is the whole difference. Same shirts, same
      ;; money, same vendor as the purchase above; what separates
      ;; merchandise from raw materials is what the buyer says they are
      ;; for, and nothing else in the event does.
-     :permits #{:expects}
-     :also-required #{:expects}
-     :also-params {:expects {:action "provides" :confidence :any}}
+     :permits #{:allows :expects}
+     :also-required #{:allows}
+     :also-params {:allows {:action "provides"}}
      :provides-unit "monetary-unit"
      :receives-unit "physical-unit"
      ;; The same blank shirts a printer holds as raw materials: what makes
@@ -1645,15 +1648,15 @@
    ;; Two forward-looking assertions doing different jobs: `requires` is
    ;; the promise to pay, `expects` is what the goods are for. Buying on
    ;; credit does not change what you bought them for.
-   {:required #{:has-date :receives :has-counterparty :requires :expects}
-    :optional #{}
+   {:required #{:has-date :receives :has-counterparty :requires :allows}
+    :optional #{:expects}
     :prohibited #{:provides}
     :required-parameters {:receives {:unit "physical-unit"}
                           ;; physical-item will be specified in templates (blank-tshirts, ink-cartridges)
                           :requires {:action "provides" :unit "monetary-unit"}
-                          ;; To be put through the press, and the student
-                          ;; says what comes out.
-                          :expects {:action "consumes" :creates-item :any :confidence :any}}
+                          ;; Having them allows putting them through the
+                          ;; press, and the student says what comes out.
+                          :allows {:action "consumes" :creates-item :any}}
     ;; Materials because the chain says they are an input; a shop that
     ;; sells them on is buying merchandise, below.
     :requires-position {:receives :raw-materials}
@@ -1665,13 +1668,13 @@
     :level 1}
 
    :merchandise-purchase-on-credit
-   {:required #{:has-date :receives :has-counterparty :requires :expects}
-    :optional #{}
+   {:required #{:has-date :receives :has-counterparty :requires :allows}
+    :optional #{:expects}
     :prohibited #{:provides}
     :required-parameters {:receives {:unit "physical-unit"}
                           :requires {:action "provides" :unit "monetary-unit"}
-                          ;; To be sold as they stand.
-                          :expects {:action "provides" :confidence :any}}
+                          ;; Having them allows selling them as they stand.
+                          :allows {:action "provides"}}
     :requires-position {:receives :finished-goods}
     :description "Credit purchase of goods to sell on (receive merchandise now, obligation to pay later)"
     :journal-entry [{:debit "Merchandise Inventory" :credit "Accounts Payable"}]
@@ -2527,6 +2530,7 @@
      :missing-parameters missing-parameters
      ;; Which expectation the answer wants, so a hint can name it.
      :expects-spec (get required-parameters :expects)
+     :allows-spec (get required-parameters :allows)
      :fulfills-unmet (let [kinds (:fulfills-kind classification)]
                        (when (and kinds context (contains? assertion-keys :fulfills)
                                   (not (fulfills-requirement-met? assertions-map kinds context)))
@@ -2678,6 +2682,9 @@
       (conj (str "Missing: "
                 (clojure.string/join " · " (map #(cond
                                                    (= :expects %) (expects-hint-label (:expects-spec hint-data))
+                                                   ;; a stock: what having the goods makes possible
+                                                   (and (= :allows %) (:action (:allows-spec hint-data)))
+                                                   "What does having these goods allow: selling them, or using them up? (allows)"
                                                    (missing-questions %) (missing-questions %)
                                                    :else (get assertion-labels % (name %)))
                                                 missing-assertions))))
@@ -3091,8 +3098,7 @@
                           :has-counterparty {:name :vendor}
                           ;; What they are for. Rewritten for a shop that
                           ;; sells them on -- see generate-problem.
-                          :expects {:action "consumes" :physical-item :physical-item
-                                    :creates-item "printed-tshirts" :confidence :confidence}}
+                          :allows {:action "consumes" :creates-item "printed-tshirts"}}
     :correct-classification :cash-inventory-purchase
     :level 0
     :variables {:date ["2026-01-08" "2026-02-03" "2026-03-10" "2026-04-22" "2026-05-14" "2026-06-05" "2026-07-17" "2026-08-11" "2026-09-23" "2026-10-07" "2026-11-18" "2026-12-02"]
@@ -3192,8 +3198,7 @@
                           :requires {:action "provides" :unit "monetary-unit" :quantity :amount :due-date :due-date}
                           ;; And says what the goods are for, which buying
                           ;; on credit does not change.
-                          :expects {:action "consumes" :physical-item :physical-item
-                                    :creates-item "printed-tshirts" :confidence :confidence}}
+                          :allows {:action "consumes" :creates-item "printed-tshirts"}}
     :correct-classification :inventory-purchase-on-credit
     :level 1
     :variables {:date ["2026-01-08" "2026-02-03" "2026-03-10" "2026-04-22" "2026-05-14" "2026-06-05" "2026-07-17" "2026-08-11" "2026-09-23" "2026-10-07" "2026-11-18" "2026-12-02"]
@@ -4100,7 +4105,9 @@ The printed t-shirts are now finished goods ready for sale."
   [action item n]
   (cond-> {:action action :unit "physical-unit" :physical-item item
            :is-restricted-by {:quantity n}}
-    (= "provides" action) (assoc :receives {:unit "monetary-unit"})))
+    (= "provides" action) (assoc :receives {:unit "monetary-unit"})
+    ;; materials say what they are to be made into, as a student's do
+    (= "consumes" action) (assoc :creates-item "printed-tshirts")))
 
 (defn- forecast
   "The expectation to sell a batch: a forecast only, at the catalog's
@@ -4754,9 +4761,7 @@ The printed t-shirts are now finished goods ready for sale."
                    ;; from raw materials.
                    (and (= kind :reseller)
                         (contains? #{:cash-inventory-purchase :credit-inventory-purchase} template-key))
-                   (assoc-in [:required-assertions :expects]
-                             {:action "provides" :unit "physical-unit"
-                              :physical-item "blank-tshirts" :confidence :confidence})
+                   (assoc-in [:required-assertions :allows] {:action "provides"})
                    ;; A practice production points at the company's printer event
                    ;; -- unless the template already names its events (a
                    ;; design's variety cites the printer AND the design).

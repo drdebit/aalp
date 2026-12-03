@@ -12,6 +12,8 @@
                          Read from what the event does, and from the
                          promise it makes or keeps -- never from a name.
      :makes / :keeps     the kind of promise the event makes, or keeps
+     :uses-stock         on a sale that names no expectation: the batch
+                         whose ability to provide the goods it uses
      :keeps-expectation  on an event that provides goods: whether it
                          keeps an expectation to provide them, made when
                          they were bought or made. A sale does; a return
@@ -78,16 +80,42 @@
                      (= cp (get-in b [:has-counterparty :name]))))
                  (flows (:provides e)))))))
 
+(defn- says-it-keeps?
+  "The event names an expectation to provide goods, and keeps it."
+  [e by-id]
+  (boolean
+    (when-let [x (some-> (chain/kept-expectation e) chain/expectation-event-id by-id)]
+      (= "provides" (some-> (get-in x [:expects :action]) name)))))
+
+(defn- stock-used
+  "Where the event names no expectation, the record makes the link
+   (Matt, 2026-12-03): the goods came out of a batch held to be sold --
+   its event allows providing them, or an older one expects to -- and
+   went to someone other than the batch's supplier, in an event that
+   does not itself withdraw them from what was expected. A student's
+   sale names its batch and nothing more. -> the batch's id, or nil."
+  [e by-id]
+  (when (and (:has-counterparty e)
+             (not (:modifies e))
+             (not (return-to-supplier? e by-id)))
+    (some (fn [f]
+            (when-let [b (some-> (:from-event f) name by-id)]
+              (when (or (= :sellable (second (chain/stock-role b)))
+                        (= "provides" (some-> (get-in b [:expects :action]) name)))
+                (id-of b))))
+          (flows (:provides e)))))
+
 (defn- keeps-expectation?
   "Does this event provide goods and keep an expectation to provide
    them -- one the record holds, made when the goods were bought or made
    to be sold? That is a sale in the ordinary course: what the business
-   said it expected to do with these goods, done."
+   said it expected to do with these goods, done. Where no expectation
+   was written, using the ability to provide them that holding the
+   stock gave stands for it."
   [e by-id]
   (boolean
     (and (goods-out? e)
-         (when-let [x (some-> (chain/kept-expectation e) chain/expectation-event-id by-id)]
-           (= "provides" (some-> (get-in x [:expects :action]) name))))))
+         (or (says-it-keeps? e by-id) (stock-used e by-id)))))
 
 (defn- counterparty-role
   [e makes keeps by-id]
@@ -180,6 +208,8 @@
                           (counterparty-role e makes keeps by-id)
                           (assoc :counterparty-role (counterparty-role e makes keeps by-id))
                           (goods-out? e) (assoc :keeps-expectation (keeps-expectation? e by-id))
+                          (and (goods-out? e) (not (says-it-keeps? e by-id)) (stock-used e by-id))
+                          (assoc :uses-stock (stock-used e by-id))
                           (consideration e) (assoc :consideration (consideration e))
                           (goods-cost e events basis) (assoc :goods-cost (goods-cost e events basis))
                           (goods-received-cost e) (assoc :goods-received-cost (goods-received-cost e))

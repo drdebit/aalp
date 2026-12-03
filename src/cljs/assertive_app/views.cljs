@@ -390,7 +390,10 @@
     (when item
       (when-let [e (last (filter #(and (= item (item-of %)) (map? (get % code)))
                                  (history-events)))]
-        {:params (apply dissoc (get e code) event-specific-params)
+        ;; A stock in the record says its own item, count and unit; what
+        ;; recurs is only what having the goods allows.
+        {:params (apply dissoc (get e code)
+                        (into event-specific-params [:is-restricted-by :unit :physical-item :receives]))
          :item   item
          :id     (some-> (:has-identifier e) name)
          :date   (get-in e [:has-date :date])}))))
@@ -1099,56 +1102,112 @@
        (str "+ another " (if (= code :consumes) "input" "output"))]
       [remove-assertion-button code]]]))
 
-(defn- render-allows-section
-  "What acquiring this thing makes possible.
-
-   This is the assertion that decides whether a printer is equipment or
-   stock to resell, and it is the one the next episode's inventory
-   depends on -- so the pair it names has to be sayable, not merely
-   present."
+(defn- render-capability
+  "A capacity to produce: what the thing turns into what, itself still
+   there afterward. A capability may take several inputs -- printing a
+   shirt takes a blank shirt AND ink, and the research example's `allows`
+   consumes a list. One select per input, plus a way to add another."
   [params]
-  ;; A capability may take several inputs -- printing a shirt takes a
-  ;; blank shirt AND ink, and the research example's `allows` consumes
-  ;; a list. One select per input, plus a way to add another.
   (let [inputs (let [v (:consumes-items params)]
                  (cond (seq v) (vec v)
                        (:consumes-item params) [(:consumes-item params)]
                        :else [""]))
         set-inputs! #(state/update-assertion-parameter! :allows :consumes-items %)]
+    [:span
+     [:span " — turning "]
+     (doall
+       (for [[i item] (map-indexed vector inputs)]
+         ^{:key (str "allows-in-" i)}
+         [:span
+          (when (pos? i) [:span " and "])
+          [:select.inline-select
+           {:value (or item "")
+            :on-change #(set-inputs! (assoc inputs i (.. % -target -value)))}
+           [:option {:value ""} "item"]
+           (for [opt (assertion-param-options :allows :consumes-items)]
+             ^{:key (str "allows-in-" i "-" (:value opt))}
+             [:option {:value (:value opt)} (:label opt)])]
+          (when (> (count inputs) 1)
+            [:button.remove-flow
+             {:title "Remove this one"
+              :on-click #(set-inputs! (vec (keep-indexed (fn [j x] (when (not= i j) x)) inputs)))} "×"])]))
+     [:button.add-flow
+      {:on-click #(set-inputs! (conj inputs ""))}
+      "+ another input"]
+     [:span " into "]
+     [item-select :allows :creates-item (:creates-item params)]
+     ;; A design allows printing ITS variety. Asked only where this
+     ;; event acquires or makes a design.
+     (when (and (= "printed-tshirts" (:creates-item params))
+                (some #(= "logo-design" (:physical-item %))
+                      (concat (state/flows :receives) (state/flows :creates))))
+       [:span [:span.connector " of the "]
+        [design-select (:creates-variety params)
+         #(state/update-assertion-parameter! :allows :creates-variety %)]
+        [:span " design"]])]))
+
+(defn- render-allows-section
+  "What having this thing makes possible.
+
+   Everything a business acquires to hold is a capacity, and which kind
+   decides its account (Matt, 2026-12-03). Goods that allow their own
+   sale are merchandise; goods that allow their own use are raw
+   materials; a thing that allows turning other things into something,
+   and is still there afterward, is equipment. One assertion, and the
+   student says which. Nothing about the thing received answers for
+   them: a printer in a shop that resells printers is merchandise.
+
+   The stock forms carry :action (\"provides\", \"consumes\"); the
+   capacity to produce carries what it turns into what and no :action,
+   as it always has."
+  [params]
+  ;; No default: which of the three this is IS the question.
+  (let [action (some-> (:action params) name)
+        mode   (cond action action
+                     (or (some? (:consumes-items params)) (:consumes-item params)) "transforms"
+                     :else "")
+        ;; "it" for a printer, "them" for a crate of shirts
+        many?  (some (fn [f] (let [q (js/parseFloat (:quantity f))] (and (not (js/isNaN q)) (> q 1))))
+                     (concat (state/flows :receives) (state/flows :creates)))
+        put!   (fn [k v] (state/update-assertion-parameter! :allows k v))
+        choose! (fn [v]
+                  (case v
+                    "provides"   (do (put! :action "provides") (put! :consumes-items nil)
+                                     (put! :creates-item nil) (put! :creates-variety nil))
+                    "consumes"   (do (put! :action "consumes") (put! :consumes-items nil)
+                                     (put! :creates-variety nil))
+                    "transforms" (do (put! :action nil) (put! :creates-item nil)
+                                     (put! :consumes-items [""]))
+                    (do (put! :action nil) (put! :consumes-items nil) (put! :creates-item nil))))]
     [sentence-section :capability "This makes possible:"
      [:div.allows-content
-      [:span "which allows the business to turn "]
-      (doall
-        (for [[i item] (map-indexed vector inputs)]
-          ^{:key (str "allows-in-" i)}
-          [:span
-           (when (pos? i) [:span " and "])
-           [:select.inline-select
-            {:value (or item "")
-             :on-change #(set-inputs! (assoc inputs i (.. % -target -value)))}
-            [:option {:value ""} "item"]
-            (for [opt (assertion-param-options :allows :consumes-items)]
-              ^{:key (str "allows-in-" i "-" (:value opt))}
-              [:option {:value (:value opt)} (:label opt)])]
-           (when (> (count inputs) 1)
-             [:button.remove-flow
-              {:title "Remove this one"
-               :on-click #(set-inputs! (vec (keep-indexed (fn [j x] (when (not= i j) x)) inputs)))} "×"])]))
-      [:button.add-flow
-       {:on-click #(set-inputs! (conj inputs ""))}
-       "+ another input"]
-      [:span " into "]
-      [item-select :allows :creates-item (:creates-item params)]
-      ;; A design allows printing ITS variety. Asked only where this
-      ;; event acquires or makes a design.
-      (when (and (= "printed-tshirts" (:creates-item params))
-                 (some #(= "logo-design" (:physical-item %))
-                       (concat (state/flows :receives) (state/flows :creates))))
-        [:span [:span.connector " of the "]
-         [design-select (:creates-variety params)
-          #(state/update-assertion-parameter! :allows :creates-variety %)]
-         [:span " design"]])
-      [remove-assertion-button :allows]
+      [:div.purpose-intent
+       [:span (if many? "Having these allows the business to " "Having this allows the business to ")]
+       [:select.inline-select
+        {:value mode
+         :class (when (= "" mode) "unset")
+         :on-change #(choose! (.. % -target -value))}
+        [:option {:value ""} "do what?"]
+        [:option {:value "provides"} (if many? "sell them on as they are" "sell it on as it is")]
+        [:option {:value "consumes"} (if many? "use them up making something" "use it up making something")]
+        [:option {:value "transforms"} (if many? "make things with them, and still have them" "make things with it, and still have it")]]
+       (when (= "consumes" mode)
+         [:span
+          [:span " — making "]
+          [inline-dropdown :allows :creates-item
+           [{:value "printed-tshirts" :label "Printed T-Shirts"}
+            {:value "blank-tshirts" :label "Blank T-Shirts"}]
+           (:creates-item params) "what?"]])
+       (when (= "transforms" mode)
+         [render-capability params])
+       [remove-assertion-button :allows]]
+      (when-not (= "" mode)
+        [:div.obligation-gloss.purpose-gloss
+         (case mode
+           "provides"   "Held to be sold: merchandise."
+           "consumes"   "Held to be used up making something else: raw materials."
+           "transforms" "Held to produce with, and not used up by it: equipment."
+           nil)])
       [pattern-note :allows params]]]))
 
 (defn- chain-capabilities
@@ -1306,6 +1365,16 @@
          " — the business had no choice about this one.")]
       [remove-assertion-button assertion-code]]]))
 
+(defn- forecast-met?
+  "Has the student reached the Reporting lesson, where a purchase's
+   forecast -- what the goods are expected to sell for -- is first read?"
+  []
+  (let [order (vec tutorials/lesson-sequence)
+        at    #(.indexOf order %)]
+    (or (contains? (set (state/unlocked-levels)) 9)
+        (and (<= 0 (at (state/current-level)))
+             (>= (at (state/current-level)) (at 9))))))
+
 (defn- render-purpose-section
   "What the goods that just came in are FOR.
 
@@ -1330,16 +1399,14 @@
   ;; unanswered rather than showing a choice the student never made.
   ;; (The confidence slider taught this lesson the expensive way: it read
   ;; 85% before anyone touched it and graded as unset.)
-  (let [item (:physical-item params)
-        chosen (some-> (:action params) name)
-        sell? (= "provides" chosen)]
-    [sentence-section :expectation "What the business means to do with them:"
+  ;; Since 2026-12-03 what the goods are FOR is said by `allows`, and
+  ;; this is a forecast only: what the business expects them to sell
+  ;; for, and how sure it is. It names no account. (An older record's
+  ;; "use them up" purpose still reads; it is no longer offered.)
+  (let [chosen (some-> (:action params) name)
+        each   (get-in params [:receives :each])]
+    [sentence-section :expectation "What the business expects of them:"
      [:div.purpose-content
-      ;; The intent is one sentence and the confidence is another
-      ;; question. Strung together they broke across four lines --
-      ;; "with" stranded at the end of one, "confidence." starting the
-      ;; next, the gloss wrapping after that -- and read as a form with
-      ;; sentence fragments scattered through it.
       [:div.purpose-intent
       [:span "The business expects to "]
       [:select.inline-select
@@ -1352,30 +1419,34 @@
                         (do (state/update-assertion-parameter! :expects :action "provides")
                             (state/update-assertion-parameter! :expects :unit "monetary-unit")
                             (state/update-assertion-parameter! :expects :physical-item nil)
-                            (state/update-assertion-parameter! :expects :creates-item nil))
-                        (do (state/update-assertion-parameter! :expects :action v)
-                            (state/update-assertion-parameter!
-                              :expects :unit (when (= v "provides") "physical-unit"))
-                            (when (= v "provides")
-                              (state/update-assertion-parameter! :expects :creates-item nil)))))}
-       [:option {:value ""} "do what with them?"]
-       [:option {:value "consumes"} "use them up making something"]
-       [:option {:value "provides"} "sell them on as they are"]
+                            (state/update-assertion-parameter! :expects :creates-item nil)
+                            (state/update-assertion-parameter! :expects :receives nil))
+                        (do (state/update-assertion-parameter! :expects :action (not-empty v))
+                            (state/update-assertion-parameter! :expects :unit (when (= v "provides") "physical-unit"))
+                            (state/update-assertion-parameter! :expects :creates-item nil))))}
+       [:option {:value ""} "do what?"]
+       (when (or (forecast-met?) (= "provides" chosen))
+         [:option {:value "provides"} "sell them"])
        (when owes?
          [:option {:value "pay"} "pay what it owes for them"])]
-      (when (= "consumes" chosen)
+      (when (= "provides" chosen)
         [:span
-         [:span " — making "]
-         [inline-dropdown :expects :creates-item
-          [{:value "printed-tshirts" :label "Printed T-Shirts"}
-           {:value "blank-tshirts" :label "Blank T-Shirts"}]
-          (:creates-item params) "what?"]])
+         [:span " for $"]
+         [:input.inline-input.inline-number
+          {:type "number" :min 0 :step "any"
+           :value (if (some? each) each "")
+           :placeholder "price"
+           :on-change #(let [n (js/parseFloat (.. % -target -value))]
+                         (state/update-assertion-parameter!
+                           :expects :receives
+                           (if (js/isNaN n)
+                             {:unit "monetary-unit"}
+                             {:unit "monetary-unit" :each n})))}]
+         [:span " each"]])
       [remove-assertion-button :expects]]
-      (when chosen
+      (when (= "provides" chosen)
         [:div.obligation-gloss.purpose-gloss
-         (if sell?
-           "Stock held to sell: merchandise."
-           "An input to something else: raw materials.")])
+         "A forecast. It moves nothing and names no account; the record keeps it to compare with what the goods do sell for."])
       [:div.purpose-confidence
        [:span "How sure? "]
        [confidence-slider :expects (:confidence params) "not set"]]
@@ -1423,7 +1494,11 @@
    else's future action is. One assertion, two sentences, because a
    student reading either should recognize what it says."
   [params counterparty-name customer-profiles vendor-profiles is-prepaid? buying-goods? owes?]
-  (if buying-goods?
+  (if (and buying-goods?
+           ;; The forecast is first met in the Reporting lesson (Matt,
+           ;; 2026-12-03). Before it, goods bought leave only the
+           ;; payment to be sure or unsure of.
+           (or owes? (forecast-met?) (= "physical-unit" (:unit params))))
     [render-purpose-section params owes?]
     [render-money-expectation params counterparty-name customer-profiles vendor-profiles is-prepaid? owes?]))
 
@@ -2345,7 +2420,10 @@
                                         ;; do with what it printed (Matt, 2026-10-08).
                                         (and (contains? selected :creates)
                                              (not (contains? selected :receives))))
-                                    (not (contains? selected :allows))
+                                    ;; a machine's `allows` leaves nothing to
+                                    ;; forecast; a stock's does not displace it
+                                    (or (not (contains? selected :allows))
+                                        (get-in selected [:allows :action]))
                                     (not= "monetary-unit" (get-in selected [:expects :unit])))
                                ;; Bought on credit: the business owes for them.
                                (= "provides" (get-in selected [:requires :action]))]

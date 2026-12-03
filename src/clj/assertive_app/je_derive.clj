@@ -1217,7 +1217,11 @@
                             ;; not listed below as recorded but not reflected.
                             placed-by (when (and (= :receives matched) (= :position (:account line)))
                                         (case (resolve-position matched-params context)
-                                          (:raw-materials :finished-goods) (when (contains? selections :expects) [:expects])
+                                          (:raw-materials :finished-goods) (cond
+                                                                             ;; what having them allows (2026-12-03)
+                                                                             (get-in selections [:allows :action]) [:allows]
+                                                                             ;; an older record's purpose
+                                                                             (contains? selections :expects) [:expects])
                                           :capital (when (contains? selections :allows) [:allows])
                                           nil))
                             prov (vec (distinct
@@ -1368,6 +1372,13 @@
                                                    (= "receives" (get-in selections [:requires :action]))
                                                    (not= "monetary-unit" (get-in selections [:requires :unit])))
                                               "A probability is not a money amount, so nothing is posted here. `requires` does the work in this entry — the vendor's promise is what the business paid for, and it is what sits on the books as a prepaid asset. What this number does is later: as the term runs the asset is used up and expensed, and if the vendor fails to deliver the business will have recorded, in advance, how sure it was."
+
+                                              ;; A forecast beside the allowance that
+                                              ;; placed the goods: recorded, no line.
+                                              (and (= :expects code)
+                                                   (get-in selections [:allows :action])
+                                                   (contains? #{"consumes" "provides"} (get-in selections [:expects :action])))
+                                              "A forecast is not a money amount, so nothing is posted here. What decided the account is `allows`: what having the goods makes possible. This expectation says how the business thinks that will go, and the record keeps it to compare against what happens."
 
                                               ;; A purpose for goods the business MADE:
                                               ;; they are finished goods because they were

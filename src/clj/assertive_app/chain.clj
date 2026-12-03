@@ -106,7 +106,7 @@
                          [id it]))]
     (get by-id cap cap)))
 
-(declare helds)
+(declare helds num-qty)
 
 (defn stock-allowance?
   "Does this event's `allows` make a stock rather than a productive
@@ -141,6 +141,34 @@
                    (:item (first (concat (helds (:receives event)) (helds (:creates event))))))
           role ({"provides" :sellable "consumes" :consumable} (some-> (:action a) name))]
       (when (and item role) [item role]))))
+
+(defn- stock-makes
+  "What a stock of materials is to be made into, when its allowance says."
+  [event]
+  (when (stock-allowance? event)
+    (some-> (get-in event [:allows :creates-item]) name not-empty)))
+
+(defn complete-stock
+  "An event whose stock allowance says only what a student says -- the
+   action, and for goods to be used up what they make -- filled out from
+   the goods the event brought in: their unit and item, and the batch's
+   count as the restriction on the sum. A stock that already says these
+   is left as written."
+  [event]
+  (if-not (stock-allowance? event)
+    event
+    (let [a    (:allows event)
+          flow (first (filter #(= "physical-unit" (some-> (:unit %) name))
+                              (let [fs (fn [v] (cond (map? v) [v] (sequential? v) v :else []))]
+                                (concat (fs (:receives event)) (fs (:creates event))))))
+          n    (when flow (num-qty (:quantity flow)))]
+      (assoc event :allows
+             (cond-> a
+               (nil? (:unit a)) (assoc :unit "physical-unit")
+               (and (nil? (:physical-item a)) (:physical-item flow)) (assoc :physical-item (:physical-item flow))
+               (and (nil? (:is-restricted-by a)) n) (assoc :is-restricted-by {:quantity n})
+               (and (= "provides" (some-> (:action a) name)) (nil? (:receives a)))
+               (assoc :receives {:unit "monetary-unit"}))))))
 
 (defn stock-ids
   "The ids of the events in a record that make a stock."
@@ -268,7 +296,10 @@
                   ;; student's own words places nothing. Only a purpose --
                   ;; an expectation in money or services is about somebody
                   ;; paying or performing, not about these goods.
-                  expects (let [e    (:expects assertions)
+                  ;; ...and only where the event says no `allows` of its
+                  ;; own goods: beside a stock, an `expects` is a forecast
+                  ;; and places nothing (Matt, 2026-12-03).
+                  expects (let [e    (when-not (stock-allowance? assertions) (:expects assertions))
                                 recd (held (:receives assertions))]
                             (if (and (map? e)
                                      (#{"consumes" "provides"} (some-> (:action e) name))
@@ -284,6 +315,9 @@
                   ;; consumption are for use (Matt, 2026-12-03).
                   acc (if-let [[i role] (stock-role assertions)]
                         (update acc i (fnil conj #{}) role)
+                        acc)
+                  acc (if-let [i (stock-makes assertions)]
+                        (update acc i (fnil conj #{}) :producible)
                         acc)
                   acc (reduce (fn [acc i] (update acc i (fnil conj #{}) :consumable))
                               acc (expects-inputs expects))
@@ -1093,7 +1127,8 @@
             acc (reduce (fn [acc i] (add acc i :consumable)) acc (allows-inputs allows))
             acc (if-let [i (:creates-item allows)]  (add acc (name i) :producible) acc)
             acc (if-let [[i role] (stock-role assertions)] (add acc i role) acc)
-            expects (:expects assertions)
+            acc (if-let [i (stock-makes assertions)] (add acc i :producible) acc)
+            expects (when-not (stock-allowance? assertions) (:expects assertions))
             acc (reduce (fn [acc i] (add acc i :consumable)) acc (expects-inputs expects))
             acc (if-let [i (:creates-item expects)] (add acc (name i) :producible) acc)
             acc (if-let [i (and (not (capability assertions))

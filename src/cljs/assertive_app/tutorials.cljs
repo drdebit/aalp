@@ -10,8 +10,9 @@
 
    Tutorial content matches the backend grading templates in classification.clj:
    - L0: Cash purchases and cash sales (provides, receives,
-         has-counterparty; expects/allows for what a purchase is for;
-         revenue and cost of goods sold)
+         has-counterparty; allows for what having the thing bought makes
+         possible, which names its account; revenue and cost of goods
+         sold). Until 2026-12-03 goods said this with expects.
    - L1: Credit transactions (requires, expects — including credit sales)
    - L2: Production (consumes, creates, is-allowed-by)
    - L4: Legal and regulatory context
@@ -63,29 +64,29 @@ Simple events take a few assertions. Complicated ones take more. Assertions are 
                 "What came in? — **receives**"
                 "Who was on the other side? — **has-counterparty**"
                 "When? — **has-date**"
-                "And if something came in: what is it FOR? — **expects**, or **allows** when the thing is a machine"]
+                "And if something came in to keep: what does having it make possible? — **allows**"]
      :example
      {:narrative "On January 8, SP purchases 50 blank t-shirts from TextileDirect for $150 cash, to print on."
       :assertions ["has-date: January 8"
                    "has-counterparty: TextileDirect"
                    "provides: $150 (cash)"
                    "receives: 50 blank t-shirts (physical units)"
-                   "expects: to use them up making printed t-shirts — 95% sure"]
+                   "allows: using them up to make printed t-shirts"]
       :entry ["DR Raw Materials Inventory $150" "CR Cash $150"]}
      :pair
      {:same "SP **provides** money and **receives** something, from a counterparty."
       ;; Equipment first, so the point below follows the two shirt rows
       ;; it is about.
-      :a {:when "Receives a t-shirt printer, allows it to print blank shirts into printed ones"
+      :a {:when "Receives a t-shirt printer, which allows turning blank shirts and ink into printed ones"
           :becomes "Equipment"}
-      :b {:when "Receives 50 blank t-shirts, expects to print on them"
+      :b {:when "Receives 50 blank t-shirts, which allow using them up to make printed ones"
           :becomes "Raw Materials Inventory"}
-      :c {:when "Receives 50 blank t-shirts, expects to sell them on as they are"
+      :c {:when "Receives 50 blank t-shirts, which allow selling them on as they are"
           :becomes "Merchandise Inventory"}
-      :point "Same shirts, same money, same vendor: a different account classification. Asset accounts are chosen according to their anticipated future use."}
+      :point "Same shirts, same money, same vendor: a different account classification. An asset's account is chosen according to the future use that having it allows."}
      :effect
      {:holds "Before: $10,000 cash. After: $9,850 cash and 50 shirts. The business is no poorer — it swapped one asset for another."
-      :may-or-must "Before: nothing. After: the shirts are committed to printing. Nothing in the journal entry records that, and it is the reason they are raw materials rather than stock for sale."}
+      :may-or-must "Before: nothing. After: the business may print on 50 shirts, which it could not do yesterday. Nothing in the journal entry records that, and it is the reason they are raw materials rather than stock for sale."}
      :reminder "An account is not a name you look up. It is what falls out of what you said."}
     :sections
     [{:heading "The Story: A T-Shirt Company"
@@ -138,7 +139,7 @@ receives: 1 latte (a thing coming in)
 
 Every cash purchase you record in this lesson uses these four. When in doubt, ask the friend-telling-the-story questions: when? who? what went out? what came in?
 
-Those four describe the exchange itself. A business usually wants to record more: what the thing is *for*, and what the transaction implies about the *future*. Two more assertions carry that. **allows** states a purpose. A t-shirt printer turns blank shirts into printed ones, and without **allows** the record cannot tell whether the printer is equipment or stock to resell. **expects** states an implication for the future, and it can carry a purpose too: you bought these shirts expecting to print on them. There is no limit on how much an event may assert. A simple transaction just needs fewer assertions than a complicated one."}
+Those four describe the exchange itself. A business usually wants to record more: what it can do now that it could not do before. One more assertion carries that. **allows** states what having the thing makes possible. A t-shirt printer allows turning blank shirts into printed ones, and without **allows** the record cannot tell whether the printer is equipment or stock to resell. Blank shirts allow printing on them, and they also allow selling them as they are; the record cannot tell which this business is set up to do unless you say. There is no limit on how much an event may assert. A simple transaction just needs fewer assertions than a complicated one."}
 
      {:heading "Two Kinds of Stuff: Money and Things"
       :content "When you fill in **provides** and **receives**, the platform asks what *kind* of thing moved. In this lesson there are three kinds:
@@ -155,7 +156,7 @@ Your company **provides** money (cash), and
 
 You'll also enter *quantities*: the dollar amount for the money, and the quantity of the things."}
 
-     {:heading "What Did You Buy Them For?"
+     {:heading "What Does Having Them Allow?"
       :content "One more thing, and it is the one that does the most work.
 
 *You buy 100 blank t-shirts for $500.* So does the shop across the road. Same shirts, same money, same supplier — and the two purchases are not the same transaction, because you are going to print on yours and they are going to sell theirs exactly as they are.
@@ -167,20 +168,23 @@ has-date: the purchase date
 has-counterparty: TextileDirect
 provides: $500 (cash)
 receives: 100 blank t-shirts (physical units)
-expects: to use them up making printed t-shirts — 95% sure
+allows: using them up to make printed t-shirts
 ::
 
-That last one is **expects**: a future event, and how sure you are of it. Here it is your own plan, and the plan is what decides the account:
+That last one is **allows**: what the business can do now that it holds the shirts. It is the same assertion you make about a printer, and it decides the account in the same way:
 
-- Going to use them up making something → they are **raw materials**, an input.
-- Going to sell them as they are → they are **merchandise**, stock waiting for a buyer.
+- Having them allows using them up to make something → they are **raw materials**, an input.
+- Having them allows selling them as they are → they are **merchandise**, stock waiting for a buyer.
+- Having it allows making things, and it is still there afterward → it is **equipment**. That one is the printer.
 
 ::journal
 DR Raw Materials Inventory $500
 CR Cash $500
 ::
 
-Why 95% and not 100%? Because you might not. The press could break, the order could fall through, you might end up selling the blanks on. Recording how sure you are is recording something true — and you will meet this assertion again in the next lesson, pointed at things other people do."}
+Every asset is something the business holds because of what holding it allows. That is what an asset is, and it is why the account follows from this one assertion.
+
+**allows** says what is possible. It does not say what will happen, or how sure anyone is. How sure anyone is of an outcome is a different assertion, **expects**, and you will meet it in the next lesson."}
 
      {:heading "Worked Example, Step by Step"
       :content "Let's record one together. Suppose you see this transaction:
@@ -199,7 +203,7 @@ Here is exactly what you'd do, click by click:
 
 **Step 5.** Click **Has Counterparty** and enter who: TextileDirect.
 
-**Step 6.** Click **Expects** and say what the shirts are for. You print on shirts, so: *use them up making something* → printed t-shirts. Then set how sure you are — 95% is honest for a plan you fully intend but do not entirely control.
+**Step 6.** Click **Allows** and say what having the shirts makes possible. You print on shirts, so: *use them up making something* → printed t-shirts.
 
 **Step 7.** Read your sentence back at the top of the panel — it should retell the story. Then click **Submit**.
 
@@ -208,10 +212,10 @@ has-date: January 8
 has-counterparty: TextileDirect
 provides: $150 (cash)
 receives: 50 blank t-shirts (physical units)
-expects: to use them up making printed t-shirts — 95% sure
+allows: using them up to make printed t-shirts
 ::
 
-Four of those say what moved. The fifth says what it was for, and it is the one that decides whether the shirts land in Raw Materials or in Merchandise Inventory. Every purchase in this lesson is this same pattern with different details — and where nothing came in, there is nothing to say a purpose for, so **expects** sits out."}
+Four of those say what moved. The fifth says what having the shirts allows, and it is the one that decides whether they land in Raw Materials or in Merchandise Inventory. Every purchase in this lesson is this same pattern with different details. Where nothing came in to keep (a service, say), there is nothing to say this about, so **allows** sits out."}
 
      {:heading "Where the Journal Entry Comes From"
       :content "Double-entry accountants record a transaction in a **journal entry** consisting of **debits** (DR) and **credits** (CR). For the purposes of this platform, you do NOT need to build these journal entries yourself: the platform builds them *from your assertions* and shows you the result. 
@@ -231,7 +235,7 @@ That is where your assertions come in. The system can only choose the accounts f
 
 | What you assert | What it lands in |
 |-----------------|------------------|
-| provides money, receives shirts | the shirts, in Raw Materials or Merchandise Inventory — your **expects** picks which |
+| provides money, receives shirts | the shirts, in Raw Materials or Merchandise Inventory — your **allows** picks which |
 | provides shirts, receives money | Revenue, and the cost of those shirts in Cost of Goods Sold |
 
 Same four assertions. Swap which side the shirts are on and every account changes, because a business that hands over shirts and takes money has done something different from one that hands over money and takes shirts.
@@ -250,7 +254,7 @@ provides: 10 printed t-shirts (physical units)
 receives: $250 (cash)
 ::
 
-No **expects** here: what came in is money, and money does not need a purpose to be money.
+No **allows** here: what came in is money, and money can be put to any use without anyone saying so.
 
 **Revenue itself is not an assertion.** There is nothing to classify a sale as  *revenue*. Assertions record what happened: goods went to a customer, money came in. The revenue rules applied by this platform are GAAP's, the ones taught in ACCT 2101. Under those rules this event qualifies as revenue, recognized when the goods are provided. A different set of revenue recognition rules could recognize this pattern differently.
 
@@ -292,7 +296,7 @@ Practice problems are a sandbox: nothing carries over from one to the next, and 
 
      {:id :l0-q1
       :question "When SP buys blank t-shirts for $500 cash, which assertion describes what SP gives up?"
-      :choices ["receives (cash)" "provides (cash)" "requires (cash)" "expects (cash)"]
+      :choices ["receives (cash)" "provides (cash)" "requires (cash)" "allows (cash)"]
       :correct 1
       :explanation "SP **provides** cash to the supplier. 'Provides' always describes what your company gives up in an exchange."}
 
@@ -398,7 +402,7 @@ Cartridges came in (debit, same as always). But instead of cash going out, a **d
      {:heading "Promises and Probabilities"
       :content "**requires** records a promise. **expects** records a probability. They are different kinds of statements, not two halves of one choice: a transaction may carry one, the other, both, or neither.
 
-You have used **expects** already. Every time you bought materials you said what they were for — *we expect to use these up making printed t-shirts* — and that is an expectation about a future event with a number on how sure you are. What changes here is only where it points: at somebody else's action instead of your own plan.
+**expects** is new in this lesson. In the first lesson **allows** said what having the shirts makes possible, and said nothing about what will happen. **expects** is the assertion for that: a future event, with a number on how sure the business is of it. Here it points at somebody else's action. A business can also point it at its own plans, such as the price it expects a batch of shirts to sell for. That is a forecast, and you will meet it in the Reporting lesson.
 
 **requires** — a named party must do a specific thing by a specific date. Either direction: SP owes, or SP is owed.
 
@@ -513,9 +517,9 @@ If you get stuck during practice, the **Review Tutorial** button brings you back
     :quiz
     [{:id :l1-q1
       :question "When SP buys materials on credit, which assertions apply?"
-      :choices ["receives, requires, expects, has-counterparty" "receives, requires, has-counterparty" "provides, requires, has-counterparty" "receives, expects, has-counterparty"]
+      :choices ["receives, requires, expects, has-counterparty" "receives, requires, allows, has-counterparty" "provides, requires, allows, has-counterparty" "receives, expects, has-counterparty"]
       :correct 1
-      :explanation "Credit purchases need **receives** (the goods), **requires** (obligation to pay), and **has-counterparty**. **expects** is optional here — paying is SP's own decision, so there is usually nothing to estimate, though nothing stops you."}
+      :explanation "Credit purchases need **receives** (the goods), **requires** (obligation to pay), **allows** (what having the goods makes possible, as on any purchase), and **has-counterparty**. **expects** is optional here — paying is SP's own decision, so there is usually nothing to estimate, though nothing stops you."}
 
      {:id :l1-q2
       :question "Why does a credit sale need BOTH 'requires' and 'expects'?"
@@ -570,7 +574,7 @@ If you get stuck during practice, the **Review Tutorial** button brings you back
       :point "The shirts leave the shelf either way. Whether anything crossed the business's boundary is what decides between moving value inside the business and making a profit."}
      :effect
      {:holds "Before: 10 blank shirts. After: 10 printed ones. Nothing was gained or lost — value changed form."
-      :may-or-must "Before: the shirts were committed to printing. After: that commitment is discharged, and the printer's **allows** has been drawn on once more."}
+      :may-or-must "Before: the blank shirts allowed being used up in printing. After: that has been done for these shirts, and the printer's **allows** has been drawn on once more."}
      :reminder "No counterparty is not a missing assertion because a transformation has no counterparty."}
     :sections
     [{:heading "Internal Transformations"
@@ -1079,18 +1083,19 @@ You will meet **fulfills** again whenever a promise is kept: a declared dividend
     ;; how each report is composed. LESSON-REPORTING-DESIGN.org.
     :kind :reporting
     :orientation
-    {:words-note "No new words to write in this lesson. One appears in the record for the first time: **reports**, what a company says when it states a figure it has worked out from its events. Here you read it and compose what it says; you will write it yourself in the next lesson."
+    {:words-note "No new words to write in this lesson. Two things appear in the record for the first time. One is **reports**, what a company says when it states a figure it has worked out from its events. Here you read it and compose what it says; you will write it yourself in the next lesson. The other is **expects** in a new place: on a purchase, as a forecast of what the goods will sell for, which each sale then **fulfills**."
      :framing "Everything so far recorded one event at a time. A report reads many: it collects the events that answer a question, and totals something about them. This lesson asks two questions of one company's year — what did it earn from selling goods, and what did those goods cost — on two different bases."
      :protocol-heading "How to read a report"
      :protocol ["**Which events?** Goods going out, money coming in, money going out, goods coming in."
                 "**Whose?** Who the other party is to the business: a customer, a supplier, an owner, a lender. The record reads it from what each event does."
+                "**Kept, or used?** For goods going out: does the event keep an expectation to provide them, or, where none was made, use the ability to provide them that having the goods gave? That is what makes goods going out a sale."
                 "**Any condition?** For the tax cash basis, only goods from batches that had been paid for."
                 "**When?** The reporting year — or everything up to the report date, for a balance."
                 "**Total what?** What was received or promised for the goods, the money received, or what the goods cost."]
      :pair-heading "The same events, a different report"
      :pair
      {:same "Harbor Line Shirts' 2026, asked **what did you earn from selling goods?**"
-      :a {:when "…collect goods provided to customers, and total what was received or promised for them"
+      :a {:when "…collect goods going out that keep an expectation to provide them, and total what was received or promised for them"
           :becomes "Accrual revenue, $2,160"}
       :b {:when "…collect money received from customers"
           :becomes "Cash revenue, $2,110"}
@@ -1123,6 +1128,24 @@ The record knows which is which, and not from a name. It reads **who the other p
 
 So a report asks for, say, *money received from customers*, and the owner's investment stays out without anyone having to remember it."}
 
+     {:heading "What Makes Goods Out a Sale? The Forecast"
+      :content "Goods leave a business for more than one reason. Harbor Line sells shirts to its customers, and once in the year it sends ten back to the supplier they came from. Both events provide shirts. Only one is a sale.
+
+The record tells them apart by what the business said when the shirts came in. Each of Harbor Line's purchases says two things about the shirts, beyond the exchange itself:
+
+- **allows** — having the shirts makes it possible to provide them for money, up to the number bought. You have written this on every purchase since the first lesson. It is what makes the shirts a stock.
+- **expects** — the business expects to provide them, at a price: $9 each for the first batch. This is a **forecast**. It moves nothing and names no account on the day it is made. It is the same **expects** you used for a customer's payment, pointed at the business's own plans.
+
+A sale then says which expectation it keeps. It **fulfills** the forecast made when those shirts were bought, just as a payment fulfills a promise. The sixty shirts sold in February keep sixty of the two hundred the first purchase expected to sell.
+
+The return keeps nothing. Nobody expected to send shirts back. It takes its ten out of what was expected instead, so that forecast now stands at 190.
+
+So a report of sales asks for goods going out that **keep an expectation to provide them**, and the return stays out because of what it says, as the owner's investment stayed out of revenue.
+
+Not every record carries a forecast. Where a purchase said only what the goods **allow**, a sale has no expectation to keep. It uses the ability to provide the goods that having them gave, and the record reads it as a sale on that ground. The one condition in a report covers both.
+
+Because each sale names the forecast it keeps, the record can also say how the forecast is coming along: how many were expected, how many have been sold, and how many are left."}
+
      {:heading "Two Bases for the Same Year"
       :content "**Accrual basis.** Revenue is earned when the goods go out, whether the customer paid on the spot or promised to pay later — the rule from the credit lesson. The **cost of goods sold** is what the goods that went out cost, taken from the batch they came out of.
 
@@ -1130,7 +1153,7 @@ So a report asks for, say, *money received from customers*, and the owner's inve
 
 | | Accrual | Tax cash |
 |---|---|---|
-| Revenue | goods provided to customers, paid or promised | money received from customers |
+| Revenue | goods provided in sales, paid or promised | money received from customers |
 | Cost of goods sold | cost of goods that went out | the same, only from batches paid for |
 
 Neither is wrong. They answer different questions, and a business may have to answer both."}
@@ -1150,7 +1173,7 @@ Mixing the bases gives a number that does not meet either set of criteria."}
 
 **Ending inventory** is what came in and has not gone out: the goods received, at what they cost, less the goods that went out, at what they cost — both to the same date, this year's events and last year's alike. The shirts bought in December 2025 and still on the shelf are in it; the cost of the shirts sold in 2025 is out of it. It is the Merchandise Inventory the balance sheet shows, and it is the same batches, priced the same way, that each sale drew on.
 
-**Gone out** is wider than **sold**. A sale provides goods to a customer, and only that is a cost of goods sold. A return provides goods back to a supplier: not a sale, so not in the cost of goods sold, but the shirts have left the shelf all the same. Textbooks often take returns off purchases and call what is left *net purchases*; the record keeps the return as an event of its own, and ending inventory comes out the same.
+**Gone out** is wider than **sold**. A sale keeps the expectation to provide the goods, and only that is a cost of goods sold. A return provides goods back to a supplier and keeps no expectation: not a sale, so not in the cost of goods sold, but the shirts have left the shelf all the same. Textbooks often take returns off purchases and call what is left *net purchases*; the record keeps the return as an event of its own, and ending inventory comes out the same.
 
 Like gross profit, it is arithmetic over two reports: goods received to date, less goods out to date."}
 
@@ -1414,7 +1437,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
     {:framing "Nothing new to learn: every word is already yours. The practice round mixes every lesson, so each event has to be read from the beginning, not recognized."
      :protocol ["What moved today, and which way? — **provides**, **receives**"
                 "Who was on the other side? — **has-counterparty**. If nobody, it is a transformation or an adjustment."
-                "If something came in: what is it for? — **expects**, or **allows** for a machine"
+                "If something came in to keep: what does having it make possible? — **allows**"
                 "Was a promise made, or kept? — **requires**, **fulfills**. If it is owed to the business, how sure? — **expects**"
                 "Did goods change form? — **consumes**, **creates**, **is-allowed-by**"
                 "Did time pass rather than anything happen? — **reports**, and how it was worked out"
@@ -1457,8 +1480,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 | Assertion | Used For | Journal Entry Effect |
 |-----------|----------|---------------------|
-| **expects** (on goods bought) | What the business means to do with them | Picks the account: Raw Materials if they will be used up making something, Merchandise Inventory if they will be sold as they are |
-| **allows** (on a machine bought) | What it makes possible | Places it as Equipment: it produces, and is still there afterward |
+| **allows** (on something bought) | What having it makes possible | Picks the account: Raw Materials if the goods allow being used up making something, Merchandise Inventory if they allow being sold as they are, Equipment if the thing allows making other things and is still there afterward |
 | **expects** (on a promise owed to the business) | How likely it is to be kept | No line now — at period end it becomes the allowance for doubtful accounts, and Bad Debt Expense |
 
 **Legal Context:**
@@ -1491,7 +1513,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 - Use provides/receives for what moves now
 - Use requires for promises, and expects for how likely one owed to the business is to be kept
 - Use fulfills when an earlier promise is kept
-- On goods bought, say what they are for: expects, or allows for a machine
+- On anything bought to keep, say what having it makes possible: allows
 - Revenue emerges from the sale pattern — no separate assertion needed
 
 **Internal Transformations** — production:
@@ -1536,7 +1558,7 @@ Expense**, matched against the sales that produced the debts. Revenue
 is never reduced.
 
 **The requires/expects asymmetry:**
-- Credit purchase: **requires** (SP's own promise — a probability is optional) + **expects** saying what the goods are for
+- Credit purchase: **requires** (SP's own promise — a probability is optional) + **allows** saying what having the goods makes possible
 - Credit sale: **requires** + **expects** (will the customer pay? a probability worth recording)
 - Deferred revenue: **requires** (SP's own promise to deliver — a probability is optional)
 - Prepaid expense: **requires** + **expects** (the contract binds the vendor; delivering is still the vendor's doing)

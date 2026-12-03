@@ -1056,20 +1056,117 @@ the firm intends and no more (decision 7).
 - [X] Returns reduce what is expected (decision 31).
 - [X] Printed batches carry =allows= and =expects= at $25 (decision 29).
 
+* The lesson revision (begun 2026-12-03, night)
+
+Live on choochoo, *uncommitted*, for you to look at in the app and in
+=git diff=.
+
+** What a student now writes
+
+A purchase of goods carries =allows= where it carried =expects=:
+
+#+begin_src clojure
+;; a printer's blanks                          ;; a reseller's
+{:has-date {:date "2026-01-08"}                {...
+ :provides {:unit "monetary-unit" :quantity 150}
+ :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 50}
+ :has-counterparty {:name "TextileDirect"}
+ :allows {:action "consumes"                    :allows {:action "provides"}}
+          :creates-item "printed-tshirts"}}
+#+end_src
+
+The student says only the kind of capacity. The item, the unit and the
+batch's count as the restriction are filled in from what the event
+received when the record is loaded into the engine
+(=chain/complete-stock=), so the full form is the same stock the
+records assert.
+
+** The builder: one sentence, three capacities
+
+"Having these allows the business to [do what?]"
+
+| Choice                                   | Flat form                                  | Gloss shown                                         | Account               |
+|------------------------------------------+--------------------------------------------+-----------------------------------------------------+-----------------------|
+| sell them on as they are                 | ={:action "provides"}=                     | Held to be sold: merchandise.                       | Merchandise Inventory |
+| use them up making something → [what?]   | ={:action "consumes" :creates-item …}=     | Held to be used up making something else: raw materials. | Raw Materials    |
+| make things with it, and still have it → turning [inputs] into [output] | ={:consumes-items […] :creates-item …}= | Held to produce with, and not used up by it: equipment. | Equipment |
+
+The third is the press's sentence as it was, one choice further in. It
+opens unanswered: which of the three is the question (decision 18).
+Checked in the browser on 100 blank shirts for $500: the three choices
+derive Raw Materials, Merchandise and Equipment.
+
+** =expects= on a purchase is now a forecast
+
+"The business expects to sell them for $[price] each. How sure?" It
+is optional on every purchase, names no account, and beside a stock
+=allows= it places nothing (=chain/item-roles=). The "use them up"
+purpose is no longer offered; an older record's still reads.
+
+** Grading
+
+The four purchase classifications (cash and credit, materials and
+merchandise) require =allows= with the matching action; =expects= is
+permitted. The entry's explanation credits =allows= with the account.
+A missing one is hinted as "What does having these goods allow:
+selling them, or using them up? (allows)".
+
+** Lesson text changed (=tutorials.cljs=, =episodes.cljs=)
+
+Level 0: the protocol line, the worked example, the minimal pair, the
+"may or must" line, "Meet the Four Assertions" (last paragraph), the
+section now headed "What Does Having Them Allow?", step 6, the table
+row, the selling section's "No allows here", one quiz distractor.
+Level 1: "You have used expects already" becomes "expects is new in
+this lesson", with the forecast mentioned; the credit-purchase quiz
+answer includes =allows=. Level 2's "may or must"; Level 8's summary
+table and lists. The walkthrough's printer and design steps name the
+new choice. *These are your sentences rewritten by Claude: read them.*
+
+** The capstone
+
+Its three lots carry =:allows {:action "provides"}=. *A fault found on
+the way*: since the morning's deploy the capstone's accrual revenue and
+both cost-of-goods-sold reports collected nothing, because its sales
+carry no =fulfills=. Fixed by decision 9: where a sale names only its
+batch, the record makes the link (=readings/keeps-expectation?=: goods
+out of a batch held to be sold, to someone other than its supplier, in
+an event that does not withdraw them). The right books come to 2,870 /
+2,350 / 1,420 / 940 again, and the reporting oracle now checks that.
+
+** Decided (Matt, 2026-12-03, night) and built
+
+- [X] *32. The forecast is first met in the Reporting lesson.* Before
+      it, =expects= is back at Level 1 (the palette no longer offers
+      it at Level 0) and the builder's "sell them for $__ each" choice
+      appears only once the student has reached Reporting. The lesson
+      has a new section, "What Makes Goods Out a Sale? The Forecast":
+      Harbor Line's purchases say =allows= and =expects=; a sale
+      =fulfills= the forecast; the return takes its ten out of it
+      (190 left expected); a record with no forecast is read by the
+      stock. Levels 0 and 1 now point forward to it.
+- [X] *33. The chip speaks of the ability where there is no expects
+      chain.* One chip, one condition: "it keeps an expectation to
+      provide the goods, or with none made, uses the ability to provide
+      them". The record gives a sale that names no expectation a
+      reading, =:uses-stock <batch>=, and feedback says of such a sale
+      "no expectation was made for it to keep, and it uses the ability
+      to provide the goods that Lot-A allows". Harbor Line's sales have
+      no such reading (they say what they keep); the capstone's all do.
+      I chose one label over a label that changes with the record,
+      because a report is tried on a record the student does not see.
+- [X] *34. The walkthrough's shirts and ink say their own =allows=.*
+      The shirt episode keeps its point (the record read Raw Materials
+      off the printer, and the student finds that event), then has the
+      student say it on the shirts: "use them up making something".
+      The ink does the same in one step.
+- [ ] *Blank shirts said to "make things with them"* derive Equipment,
+      as any =allows= on a purchase always has. The grader marks it
+      wrong; the entry panel does not object. Not yet decided.
+
 * Still open
 
-- [ ] *What students write* (decisions 24, 26, 28). The purchases a
-      student writes (Levels 0-2, the capstone's lots) still carry the
-      bare =expects= as their purpose and no =allows=; a student's sale
-      carries no =fulfills=. Everything the records supply is linked;
-      what the student writes is not, until the lessons are revised:
-      - Level 0: =allows= in place of =expects= on a purchase of goods
-        (the builder, the templates' answers, the journal-entry rules
-        that name the account, the lesson text);
-      - =expects= as a forecast, arriving with the other expectations;
-      - the record adding =fulfills= to a sale from the batch picked
-        (decision 9);
-      - the capstone's entries.
+- [X] *What students write*: see "The lesson revision" above.
 - [ ] *The purpose =expects consumes=* on the printer's blanks and ink
       is still in the practice record beside the new =allows=. Under
       decision 28 it is not a forecast of anything with a price; it
@@ -1077,10 +1174,16 @@ the firm intends and no more (decision 7).
 - [ ] *A return and the allowance* (decision 31): as built the return
       uses the stock like any goods out. Nothing yet says an allowance
       /ended/ other than by use (goods lost, spoiled or written down).
-- [ ] *Lesson text*: Lesson 9 still teaches "goods provided to
-      customers" for cost of goods sold and explains neither the chip
-      nor the new phrases; Level 5 still speaks of a useful life as a
-      term of the purchase.
+- [ ] *Lesson text*: Level 5 still speaks of a useful life as a
+      term of the purchase. (Lesson 9 now teaches the forecast and the
+      chip; its text is mine and wants your reading.)
+- [ ] *The capstone and the forecast*: the capstone comes after
+      Reporting, and its lots still carry only =allows=. Should the
+      student write a forecast there, and should their sales say
+      =fulfills=? As built, the record reads their sales by the stock.
+- [ ] *A sale's line in the record* does not yet say "uses what Lot-A
+      allows" the way Harbor Line's says "keeps the expectation made in
+      Shirts-001"; only feedback says it.
 - [ ] *Variances* (decision 29): a sale at other than the expected
       price. Later.
-- [X] Tonight's AALP changes committed.
+- [X] Tonight's AALP changes, the lesson revision included, committed and pushed.

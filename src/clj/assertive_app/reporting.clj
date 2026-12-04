@@ -295,13 +295,13 @@
                                           " $" (:quantity r) " by " (:due-date r))])
                                   (when-let [a (:allows e)]
                                     (when (chain/stock-allowance? e)
-                                      [(str "allows: providing these for money"
+                                      [(str (if (= :consumable (second (chain/stock-role e))) "allows: consuming these" "allows: providing these for money")
                                             (when-let [n (get-in a [:is-restricted-by :quantity])] (str ", up to " n)))]))
                                   (when-let [x (:expects e)]
                                     (when (and (= "provides" (some-> (:action x) name)) (get-in x [:receives :each]))
                                       [(str "expects: to provide them for $" (get-in x [:receives :each]) " each")]))
-                                  (when-let [p (chain/kept-promise e)] [(str "keeps the promise made in " (chain/promise-event-id p))])
-                                  (when-let [x (chain/kept-expectation e)] [(str "keeps the expectation made in " (chain/expectation-event-id x))])
+                                  (when-let [p (chain/kept-promise e)] [(str "fulfills the promise made in " (chain/promise-event-id p))])
+                                  (when-let [x (chain/kept-expectation e)] [(str "fulfills the expectation made in " (chain/expectation-event-id x))])
                                   (when-let [m (:modifies e)]
                                     (when (and (map? m) (:event m))
                                       [(str "takes these out of what " (first (str/split (name (:event m)) #"/")) " expected to sell")]))))}))
@@ -345,8 +345,8 @@
    ;; Where no expectation was written, the chip speaks of the ability
    ;; instead: having the goods allowed providing them, and this event
    ;; uses that (Matt, 2026-12-03).
-   {:kind "keeps" :value "expectation" :group "What the event keeps or uses"
-    :phrase "it keeps an expectation to provide the goods, or with none made, uses the ability to provide them"
+   {:kind "keeps" :value "expectation" :group "What the event fulfills"
+    :phrase "it fulfills an expectation to provide the goods, or with none made, is allowed by a stock to provide them"
     :pattern {:readings {:keeps-expectation true}}}
    {:kind "party" :value "customer" :group "Who the other party is"
     :phrase "the other party is a customer"
@@ -590,11 +590,11 @@
               (str "the other party, " counterparty ", is " (role-phrase (:counterparty-role readings)))
               :else (str "the other party, " counterparty ", is none of these to the business"))
     "keeps" (cond
-              (:uses-stock readings) (str "no expectation was made for it to keep, and it uses the ability to provide the goods that "
-                                          (:uses-stock readings) " allows")
-              (:keeps-expectation readings) "it keeps an expectation to provide the goods"
-              (nil? (:keeps-expectation readings)) "no goods went out in it, so there is no expectation to keep and no ability to provide goods used"
-              :else "it keeps no expectation and uses no ability to sell — the record never says the business expected to provide these goods this way, or held them to")
+              (:uses-stock readings) (str "no expectation was made for it to fulfill, and providing the goods is allowed by "
+                                          (:uses-stock readings))
+              (:keeps-expectation readings) "it fulfills an expectation to provide the goods"
+              (nil? (:keeps-expectation readings)) "no goods went out in it, so it fulfills no expectation to provide them"
+              :else "it fulfills no expectation — the record never says the business expected to provide these goods this way")
     "when"  (str "it is dated " date (if (= value "to-date") ", after the report date" ", outside the reporting year"))
     "batch" (cond
               (nil? (:batch-paid readings)) "no goods went out in it, so there is no batch to ask about"
@@ -631,7 +631,7 @@
 (def ^:private protocol-prompts
   "The lesson's \"How to read a report\" question each kind of chip answers."
   {"flow"  "Which events? Look again at what an event has to do to be collected."
-   "keeps" "Which events? Ask what the business said it expected to do with the goods, or what having them allowed, and whether this event does it."
+   "keeps" "Which events? Ask what the business said it expected to do with the goods, or what having them allows, and whether this event fulfills it."
    "party" "Whose? Ask who the other party to the business has to be."
    "when"  "When? Look again at the dates your report takes in."
    "batch" "Any condition? Look again at what your report asks about the batch the goods came from."})

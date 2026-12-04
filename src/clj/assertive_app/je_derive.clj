@@ -566,10 +566,10 @@
   ;; Each says what the thing IS to the business and why -- its future
   ;; use -- which is what the account name stands for. Why an asset sits
   ;; on the debit side is the accounting equation's business, not ours.
-  {:raw-materials      "The record says this will be used up making something to sell — the capability it feeds names it as an input. A thing held for a future use is an asset, and one held to be used up in production is Raw Materials Inventory."
+  {:raw-materials      "Having these allows consuming them to make something — a stock, and each later event that consumes them draws on it. A thing that allows future events is an asset, and one that allows its own consumption in production is Raw Materials Inventory."
    :work-in-process    "This item was created by one transformation and consumed by another: it is caught between stages. Nobody asserted that — it is true because of what the record shows happened next, and it would stop being true if nothing further consumed it."
-   :finished-goods     "The record says this was made (or bought) to be sold as it stands. An asset held for sale is Finished Goods Inventory."
-   :capital            "The record says this is what makes production possible — it turns inputs into products — and it is not used up doing so. A thing kept for a future use, and still there after that use, is a long-lived asset: Equipment when it is a machine, an intangible asset when it is a design."
+   :finished-goods     "Having these allows providing them as they stand — a stock, and each sale draws on it. A thing that allows its own sale is inventory held for sale."
+   :capital            "This allows events that consume and create other things, and is not itself consumed by them. A thing that allows future events and is still there after them is a long-lived asset: Equipment when it is a machine, an intangible asset when it is a design."
    :service            "A service consumed rather than a thing held: it is a cost of the period, not an asset."})
 
 (def not-reflected-texts
@@ -1088,7 +1088,7 @@
   [text flow context]
   (if (= :position text)
     (or (some-> (resolve-position flow context) position-texts)
-        "Nothing in this event says what the goods are for, so the record has no name for them yet. `expects` says it: to use them up making something (raw materials) or to sell them on as they are (merchandise). For a machine, `allows` says it -- what it turns into what.")
+        "Nothing in this event says what having this allows, so the record has no name for it yet. `allows` says it: providing the goods as they are (merchandise), consuming them to make something (raw materials), or consuming and creating other things while this is still there (equipment).")
     text))
 
 (defn- account-kind
@@ -1219,7 +1219,7 @@
                                         (case (resolve-position matched-params context)
                                           (:raw-materials :finished-goods) (cond
                                                                              ;; what having them allows (2026-12-03)
-                                                                             (get-in selections [:allows :action]) [:allows]
+                                                                             (contains? selections :allows) [:allows]
                                                                              ;; an older record's purpose
                                                                              (contains? selections :expects) [:expects])
                                           :capital (when (contains? selections :allows) [:allows])

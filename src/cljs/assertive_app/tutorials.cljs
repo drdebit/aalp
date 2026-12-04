@@ -203,7 +203,7 @@ Here is exactly what you'd do, click by click:
 
 **Step 5.** Click **Has Counterparty** and enter who: TextileDirect.
 
-**Step 6.** Click **Allows** and say what having the shirts makes possible. You print on shirts, so: *use them up making something* → printed t-shirts.
+**Step 6.** Click **Allows** and say what having the shirts makes possible. You print on shirts, so: *consume them making something* → printed t-shirts.
 
 **Step 7.** Read your sentence back at the top of the panel — it should retell the story. Then click **Submit**.
 
@@ -1088,14 +1088,14 @@ You will meet **fulfills** again whenever a promise is kept: a declared dividend
      :protocol-heading "How to read a report"
      :protocol ["**Which events?** Goods going out, money coming in, money going out, goods coming in."
                 "**Whose?** Who the other party is to the business: a customer, a supplier, an owner, a lender. The record reads it from what each event does."
-                "**Kept, or used?** For goods going out: does the event keep an expectation to provide them, or, where none was made, use the ability to provide them that having the goods gave? That is what makes goods going out a sale."
+                "**Fulfilled, or allowed?** For goods going out: does the event fulfill an expectation to provide them, or, where none was made, is providing them allowed by the stock they came from? That is what makes goods going out a sale."
                 "**Any condition?** For the tax cash basis, only goods from batches that had been paid for."
                 "**When?** The reporting year — or everything up to the report date, for a balance."
                 "**Total what?** What was received or promised for the goods, the money received, or what the goods cost."]
      :pair-heading "The same events, a different report"
      :pair
      {:same "Harbor Line Shirts' 2026, asked **what did you earn from selling goods?**"
-      :a {:when "…collect goods going out that keep an expectation to provide them, and total what was received or promised for them"
+      :a {:when "…collect goods going out that fulfill an expectation to provide them, and total what was received or promised for them"
           :becomes "Accrual revenue, $2,160"}
       :b {:when "…collect money received from customers"
           :becomes "Cash revenue, $2,110"}
@@ -1136,15 +1136,15 @@ The record tells them apart by what the business said when the shirts came in. E
 - **allows** — having the shirts makes it possible to provide them for money, up to the number bought. You have written this on every purchase since the first lesson. It is what makes the shirts a stock.
 - **expects** — the business expects to provide them, at a price: $9 each for the first batch. This is a **forecast**. It moves nothing and names no account on the day it is made. It is the same **expects** you used for a customer's payment, pointed at the business's own plans.
 
-A sale then says which expectation it keeps. It **fulfills** the forecast made when those shirts were bought, just as a payment fulfills a promise. The sixty shirts sold in February keep sixty of the two hundred the first purchase expected to sell.
+A sale then says which expectation it **fulfills**: the forecast made when those shirts were bought, just as a payment fulfills a promise. The sixty shirts sold in February fulfill sixty of the two hundred the first purchase expected to sell.
 
-The return keeps nothing. Nobody expected to send shirts back. It takes its ten out of what was expected instead, so that forecast now stands at 190.
+The return fulfills nothing. Nobody expected to send shirts back. It takes its ten out of what was expected instead, so that forecast now stands at 190.
 
-So a report of sales asks for goods going out that **keep an expectation to provide them**, and the return stays out because of what it says, as the owner's investment stayed out of revenue.
+So a report of sales asks for goods going out that **fulfill an expectation to provide them**, and the return stays out because of what it says, as the owner's investment stayed out of revenue.
 
-Not every record carries a forecast. Where a purchase said only what the goods **allow**, a sale has no expectation to keep. It uses the ability to provide the goods that having them gave, and the record reads it as a sale on that ground. The one condition in a report covers both.
+Not every record carries a forecast. Where a purchase said only what the goods **allow**, a sale has no expectation to fulfill. Providing the goods **is allowed by** the stock they came from, and the record reads it as a sale on that ground. The one condition in a report covers both.
 
-Because each sale names the forecast it keeps, the record can also say how the forecast is coming along: how many were expected, how many have been sold, and how many are left."}
+Because each sale names the forecast it fulfills, the record can also say how the forecast is coming along: how many were expected, how many have been sold, and how many are left."}
 
      {:heading "Two Bases for the Same Year"
       :content "**Accrual basis.** Revenue is earned when the goods go out, whether the customer paid on the spot or promised to pay later — the rule from the credit lesson. The **cost of goods sold** is what the goods that went out cost, taken from the batch they came out of.
@@ -1173,7 +1173,7 @@ Mixing the bases gives a number that does not meet either set of criteria."}
 
 **Ending inventory** is what came in and has not gone out: the goods received, at what they cost, less the goods that went out, at what they cost — both to the same date, this year's events and last year's alike. The shirts bought in December 2025 and still on the shelf are in it; the cost of the shirts sold in 2025 is out of it. It is the Merchandise Inventory the balance sheet shows, and it is the same batches, priced the same way, that each sale drew on.
 
-**Gone out** is wider than **sold**. A sale keeps the expectation to provide the goods, and only that is a cost of goods sold. A return provides goods back to a supplier and keeps no expectation: not a sale, so not in the cost of goods sold, but the shirts have left the shelf all the same. Textbooks often take returns off purchases and call what is left *net purchases*; the record keeps the return as an event of its own, and ending inventory comes out the same.
+**Gone out** is wider than **sold**. A sale fulfills the expectation to provide the goods, and only that is a cost of goods sold. A return provides goods back to a supplier and fulfills no expectation: not a sale, so not in the cost of goods sold, but the shirts have left the shelf all the same. Textbooks often take returns off purchases and call what is left *net purchases*; the record keeps the return as an event of its own, and ending inventory comes out the same.
 
 Like gross profit, it is arithmetic over two reports: goods received to date, less goods out to date."}
 
@@ -1480,7 +1480,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 | Assertion | Used For | Journal Entry Effect |
 |-----------|----------|---------------------|
-| **allows** (on something bought) | What having it makes possible | Picks the account: Raw Materials if the goods allow being used up making something, Merchandise Inventory if they allow being sold as they are, Equipment if the thing allows making other things and is still there afterward |
+| **allows** (on something bought) | What having it makes possible | Picks the account: Raw Materials if the goods allow being consumed making something, Merchandise Inventory if they allow being sold as they are, Equipment if the thing allows making other things and is still there afterward |
 | **expects** (on a promise owed to the business) | How likely it is to be kept | No line now — at period end it becomes the allowance for doubtful accounts, and Bad Debt Expense |
 
 **Legal Context:**

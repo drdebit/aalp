@@ -85,7 +85,7 @@
          (check "cost of goods sold without the expectation names the return"
                 (let [{:keys [correct? messages]} (g :accrual-cogs {:includes (chips "flow" "goods-out" "when" "period") :calc {:total "goods-cost"}})]
                   (println "      " (pr-str messages))
-                  (and (not correct?) (some #(re-find #"Return-001 is in your report.*keeps no expectation" %) messages))))
+                  (and (not correct?) (some #(re-find #"Return-001 is in your report.*fulfills no expectation" %) messages))))
          (check "cash revenue without the customer names the loan"
                 (let [{:keys [correct? messages]} (g :cash-revenue {:includes (chips "flow" "money-in" "when" "period") :calc {:total "money-in"}})]
                   (and (not correct?) (some #(re-find #"Loan-001 is in your report" %) messages))))
@@ -108,7 +108,7 @@
                 (:correct? (g :accrual-cogs {:includes (chips "flow" "goods-out" "party" "customer" "when" "period") :calc {:total "goods-cost"}})))
          (check "a sale says which expectation it keeps, and a return says none"
                 (let [says (into {} (map (juxt :id :says)) (map r/event-summary (:events (r/visible-record :harbor-line))))]
-                  (and (re-find #"keeps the expectation made in Shirts-001" (says "Sale-001"))
+                  (and (re-find #"fulfills the expectation made in Shirts-001" (says "Sale-001"))
                        (re-find #"allows: providing these for money, up to 200; expects: to provide them for \$9 each" (says "Shirts-001"))
                        (not (re-find #"expectation" (says "Return-001"))))))
          (check "goods out with the customer still in names the return"

@@ -1112,7 +1112,9 @@
                  (cond (seq v) (vec v)
                        (:consumes-item params) [(:consumes-item params)]
                        :else [""]))
-        set-inputs! #(state/update-assertion-parameter! :allows :consumes-items %)]
+        set-inputs! #(state/update-assertion-parameter! :allows :consumes-items %)
+        own (into #{} (keep #(some-> (:physical-item %) name))
+                  (concat (state/flows :receives) (state/flows :creates)))]
     [:span
      [:span " — turning "]
      (doall
@@ -1124,7 +1126,11 @@
            {:value (or item "")
             :on-change #(set-inputs! (assoc inputs i (.. % -target -value)))}
            [:option {:value ""} "item"]
-           (for [opt (assertion-param-options :allows :consumes-items)]
+           (for [opt (assertion-param-options :allows :consumes-items)
+                 ;; What this event brought in cannot be consumed by
+                 ;; what it allows and still be there: that is a stock,
+                 ;; and "consume them making something" says it.
+                 :when (not (contains? own (:value opt)))]
              ^{:key (str "allows-in-" i "-" (:value opt))}
              [:option {:value (:value opt)} (:label opt)])]
           (when (> (count inputs) 1)
@@ -1189,7 +1195,7 @@
          :on-change #(choose! (.. % -target -value))}
         [:option {:value ""} "do what?"]
         [:option {:value "provides"} (if many? "sell them on as they are" "sell it on as it is")]
-        [:option {:value "consumes"} (if many? "use them up making something" "use it up making something")]
+        [:option {:value "consumes"} (if many? "consume them making something" "consume it making something")]
         [:option {:value "transforms"} (if many? "make things with them, and still have them" "make things with it, and still have it")]]
        (when (= "consumes" mode)
          [:span
@@ -1205,8 +1211,8 @@
         [:div.obligation-gloss.purpose-gloss
          (case mode
            "provides"   "Held to be sold: merchandise."
-           "consumes"   "Held to be used up making something else: raw materials."
-           "transforms" "Held to produce with, and not used up by it: equipment."
+           "consumes"   "Held to be consumed making something else: raw materials."
+           "transforms" "Held to produce with, and not consumed by it: equipment."
            nil)])
       [pattern-note :allows params]]]))
 
@@ -1329,9 +1335,9 @@
    promises. The derivation clears the account that promise sits in."
   [params]
   (let [open (:open-promises (state/derived-je))]
-    [sentence-section :obligation "This keeps an earlier promise:"
+    [sentence-section :obligation "This fulfills an earlier promise:"
      [:div.fulfills-content
-      [:span "keeping "]
+      [:span "fulfilling "]
       (if (seq open)
         [inline-dropdown :fulfills :event
          (for [p open]
@@ -1342,7 +1348,7 @@
                         (when (:amount p) (str ", " (format-currency (:amount p))))
                         (when (:counterparty p) (str ", " (:counterparty p))))})
          (:event params) "which promise?"]
-        [:span.obligation-gloss "— the record holds no open promise to keep."])
+        [:span.obligation-gloss "— the record holds no open promise to fulfill."])
       [remove-assertion-button :fulfills]]]))
 
 (defn- render-legal-framework-section
@@ -2141,7 +2147,7 @@
                (:has-counterparty ev) (conj (str "with " (get-in ev [:has-counterparty :name])))
                (:allows ev) (conj (if-let [act (get-in ev [:allows :action])]
                                     ;; a stock: the goods allow their own sale or use
-                                    (str "allows: " (if (= "consumes" act) "using these up" "providing these for money")
+                                    (str "allows: " (if (= "consumes" act) "consuming these" "providing these for money")
                                          (when-let [n (get-in ev [:allows :is-restricted-by :quantity])] (str ", up to " n)))
                                     (str "allows: "
                                          (clojure.string/join " and " (or (seq (get-in ev [:allows :consumes-items]))

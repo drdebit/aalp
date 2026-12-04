@@ -106,7 +106,7 @@
                          [id it]))]
     (get by-id cap cap)))
 
-(declare helds num-qty)
+(declare helds num-qty allows-inputs)
 
 (defn stock-allowance?
   "Does this event's `allows` make a stock rather than a productive
@@ -127,8 +127,12 @@
   (let [a   (:allows event)
         own (into #{} (map :item) (concat (helds (:receives event)) (helds (:creates event))))
         it  (some-> (:physical-item a) name)]
-    (boolean (and (map? a) (:action a)
-                  (or (nil? it) (contains? own it))))))
+    (boolean (and (map? a)
+                  (or (and (:action a) (or (nil? it) (contains? own it)))
+                      ;; said as "turning these into something": what is
+                      ;; allowed consumes the thing itself, so it is a
+                      ;; stock of materials and no machine
+                      (some own (allows-inputs a)))))))
 
 (defn stock-role
   "What a stock is for, read off what it allows: [item :sellable] when
@@ -139,7 +143,9 @@
     (let [a    (:allows event)
           item (or (some-> (:physical-item a) name)
                    (:item (first (concat (helds (:receives event)) (helds (:creates event))))))
-          role ({"provides" :sellable "consumes" :consumable} (some-> (:action a) name))]
+          role (if (:action a)
+                 ({"provides" :sellable "consumes" :consumable} (name (:action a)))
+                 :consumable)]
       (when (and item role) [item role]))))
 
 (defn- stock-makes

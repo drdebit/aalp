@@ -1160,9 +1160,24 @@ an event that does not withdraw them). The right books come to 2,870 /
       off the printer, and the student finds that event), then has the
       student say it on the shirts: "use them up making something".
       The ink does the same in one step.
-- [ ] *Blank shirts said to "make things with them"* derive Equipment,
-      as any =allows= on a purchase always has. The grader marks it
-      wrong; the entry panel does not object. Not yet decided.
+- [X] *35. The English follows the chain* (Matt, 2026-12-04):
+      =fulfills=, not "keeps"; =consumes=, not "uses up". The chip is
+      "it fulfills an expectation to provide the goods, or with none
+      made, is allowed by a stock to provide them"; a record line says
+      "fulfills the expectation made in Shirts-001" and "allows:
+      consuming these, up to N"; the builder's second choice is
+      "consume them making something"; the fulfills pane says
+      "fulfilling". Older lesson prose that glosses =fulfills= as
+      keeping a promise is unchanged. "Sell them on as they are" is
+      also unchanged, though the chain says =provides=.
+- [X] *36. The entry panel reads inventory and equipment from what is
+      allowed.* Its explanations now say so (a stock that allows its
+      own consumption or its own sale; a thing that allows events that
+      consume and create other things and is not consumed by them),
+      and the unclassified line asks for =allows=, not =expects=. The
+      third choice no longer offers the thing just received as its own
+      input, and a record that says it anyway is read as a stock of
+      materials: what is allowed consumes the thing itself.
 
 * Still open
 

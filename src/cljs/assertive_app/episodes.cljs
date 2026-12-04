@@ -151,7 +151,7 @@
       :then "And it's back. Nothing about the printer changed; what the record says about it did. That is the whole trick, and you will see it again."}
 
      {:say "One thing to hold on to before moving on. Every account name is an answer to the same question: what is this thing for, and what is left afterward?"
-      :then "Cash is money the business holds — an asset, because it can be put to any future use. The printer is held to make things and is still there afterward: Equipment. Shirts will be held to be used up making printed ones: Raw Materials. Money spent on a repair buys nothing that lasts: an expense. The record can only name a thing once it knows what it is for, and you are the one who says so."}
+      :then "Cash is money the business holds — an asset, because it can be put to any future use. The printer is held to make things and is still there afterward: Equipment. Shirts will be held to be consumed making printed ones: Raw Materials. Money spent on a repair buys nothing that lasts: an expense. The record can only name a thing once it knows what it is for, and you are the one who says so."}
 
      {:say "Next, a design to print — and then blank t-shirts."
       :then "Because of what you said today, the record will already know what the shirts are for."}]}
@@ -226,9 +226,9 @@
       :miss "Not that one. Look for an event that says what blank t-shirts are for."
       :then "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The record read today's account off what was written down days ago, and you have just put your finger on it."}
 
-     {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *use them up making something*: printed t-shirts."
+     {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *consume them making something*: printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
-      :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows using up twenty and no more, and each printing will draw on that. Had you chosen *sell them on as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
+      :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *sell them on as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
 
      {:say "Finish it off: who sold them? TextileDirect."
       :do {:kind :assert :code :has-counterparty}
@@ -257,7 +257,7 @@
       :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
       :then "Raw Materials Inventory again. Not because ink is like a shirt — because when you bought the printer you said it takes ink as well as shirts. Open the line: the same two-day-old decision that classified the shirts."}
 
-     {:say "Now let the ink say it for itself, as the shirts did: add Allows, *use them up making something*, printed t-shirts."
+     {:say "Now let the ink say it for itself, as the shirts did: add Allows, *consume them making something*, printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
       :then "Two cartridges, a stock of two. The printer says what it takes; each thing it takes says what having it allows. The two agree, and the record holds both."}
 

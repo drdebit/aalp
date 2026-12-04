@@ -159,15 +159,28 @@
                   (= got {:accrual-revenue 2870 :cash-revenue 2350 :accrual-cogs 1420 :cash-cogs 940})))
          ;; Where no expectation was written, the chip speaks of the
          ;; ability to provide the goods instead (Matt, 2026-12-03).
-         (check "a sale with no expectation to keep is said to use what its batch allows"
-                (let [rs  (assertive-app.readings/readings-of cap/correct-books)
-                      used (keep (fn [[id r]] (when (:uses-stock r) [id (:uses-stock r)])) rs)
-                      hl  (assertive-app.readings/readings-of (:events (r/visible-record :harbor-line)))]
-                  (println "      " (pr-str (take 3 (sort used))))
-                  (and (seq used)
-                       (every? (fn [[_ r]] (or (not (:uses-stock r)) (:keeps-expectation r))) rs)
-                       ;; Harbor Line's sales say which expectation they keep
-                       (not-any? :uses-stock (vals hl)))))
+         (check "the capstone's sales fulfill the forecast their lot made; without forecasts the stock allows them"
+                (let [rs    (assertive-app.readings/readings-of cap/correct-books)
+                      says  (into {} (map (juxt :has-identifier :fulfills)) cap/correct-books)
+                      bare  (mapv #(cond-> (dissoc % :fulfills) (:allows %) (dissoc :expects))
+                                  (into (vec cap/opening) (map (fn [t] (assoc (:answer t) :has-identifier (:id t))) cap/transactions)))
+                      brs   (assertive-app.readings/readings-of bare)]
+                  (println "      " (pr-str (select-keys says ["Sale-P" "T03" "T05" "T09" "T10"])))
+                  (and (= "Lot-A/expects" (get-in says ["T03" :event]) (get-in says ["Sale-P" :event]) (get-in says ["T09" :event]))
+                       (= "T02/expects" (get-in says ["T05" :event]))
+                       (= "T08/expects" (get-in says ["T10" :event]))
+                       (not-any? :uses-stock (vals rs))
+                       (= {"Sale-P" "Lot-A" "T03" "Lot-A" "T05" "T02" "T09" "Lot-A" "T10" "T08"}
+                          (into {} (keep (fn [[id r]] (when (:uses-stock r) [id (:uses-stock r)]))) brs))
+                       (every? (fn [[_ r]] (or (not (:uses-stock r)) (:keeps-expectation r))) brs)
+                       (not-any? :uses-stock (vals (assertive-app.readings/readings-of (:events (r/visible-record :harbor-line))))))))
+         (check "the capstone judges a purchase's forecast, which moves nothing"
+                (let [ans (:answer (first (filter #(= "T02" (:id %)) cap/transactions)))]
+                  (and (:matches? (cap/judge "T02" ans))
+                       (not (:matches? (cap/judge "T02" (dissoc ans :expects))))
+                       (not (:matches? (cap/judge "T02" (assoc-in ans [:expects :receives :each] 9))))
+                       (:matches? (cap/judge "T02" (assoc-in ans [:expects :receives :each] "9.5")))
+                       (every? #(:matches? (cap/judge (:id %) (:answer %))) cap/transactions))))
          (check "hidden records cannot be previewed"
                 (nil? (r/preview :westbrook (get r/canonical :accrual-cogs))))]]
     (println (if (and figures (every? identity cases)) "ALL AGREE" "DISAGREEMENTS -- see above"))

@@ -844,7 +844,15 @@
               {:value (:id b)
                :label (str (:id b) " — " (:date b) ": " (:left b) " of " (:units b) " left"
                            (when (:unit-cost b) (str " at " (format-currency (:unit-cost b)) " each")))})
-            (:from-event params) "which batch?"]])]
+            (:from-event params) "which batch?"]
+           ;; Naming the batch names the forecast made with it: the
+           ;; sentence states the fulfilment, the student does not
+           ;; choose it a second time (Matt, 2026-12-04).
+           (when-let [f (and (state/capstone-active?) (:fulfilment (state/derived-je)))]
+             (when (= (:batch f) (:from-event params))
+               [:span.obligation-gloss
+                (str " — this fulfills the expectation made in " (:batch f)
+                     (when (:each f) (str ", to provide them for " (format-currency (:each f)) " each")))]))])]
        [:span.unit-label "cash"])
      [remove-assertion-button :provides]]))
 
@@ -1377,7 +1385,8 @@
   []
   (let [order (vec tutorials/lesson-sequence)
         at    #(.indexOf order %)]
-    (or (contains? (set (state/unlocked-levels)) 9)
+    (or (state/capstone-active?)
+        (contains? (set (state/unlocked-levels)) 9)
         (and (<= 0 (at (state/current-level)))
              (>= (at (state/current-level)) (at 9))))))
 

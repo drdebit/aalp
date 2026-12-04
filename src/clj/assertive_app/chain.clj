@@ -706,6 +706,41 @@
                       (fulfilments e))]
     (if (str/ends-with? id "/expects") id (expectation-id id))))
 
+(defn forecast-fulfilled
+  "The forecast a sale fulfills, read from the batch it names: the goods
+   came out of a batch whose event expected to provide them, and went to
+   someone other than that batch's supplier, in an event that neither
+   withdraws them from what was expected nor already says what it
+   fulfills. -> {:event \"<batch>/expects\" :batch id :each price}, or
+   nil. Naming the batch is naming the forecast, so the entry builder
+   states the fulfilment where the batch is picked (Matt, 2026-12-04)."
+  [e by-id]
+  (when (and (:has-counterparty e) (not (:modifies e)) (not (:fulfills e)))
+    (some (fn [f]
+            (when (and (map? f) (= "physical-unit" (some-> (:unit f) name)) (:from-event f))
+              (let [bid (name (:from-event f))
+                    b   (get by-id bid)
+                    x   (:expects b)]
+                (when (and (map? x)
+                           (= "provides" (some-> (:action x) name))
+                           (not= "monetary-unit" (some-> (:unit x) name))
+                           (not= (get-in e [:has-counterparty :name])
+                                 (get-in b [:has-counterparty :name])))
+                  {:event (str bid "/expects") :batch bid
+                   :each (get-in x [:receives :each])}))))
+          (let [p (:provides e)] (cond (map? p) [p] (sequential? p) p :else [])))))
+
+(defn say-fulfilments
+  "A record with each sale saying the forecast it fulfills, where naming
+   its batch named one."
+  [events]
+  (let [by-id (into {} (keep (fn [e] (when-let [i (:has-identifier e)] [(name i) e]))) events)]
+    (mapv (fn [e]
+            (if-let [f (forecast-fulfilled e by-id)]
+              (assoc e :fulfills {:action "expects" :event (:event f)})
+              e))
+          events)))
+
 (defn stocks
   "Each stock the record holds, and how far its allowance has been used.
 

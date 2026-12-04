@@ -17,6 +17,7 @@
             [assertive-app.je-derive :as jd]
             [assertive-app.cost-basis :as cost]
             [assertive-app.readings :as readings]
+            [assertive-app.chain :as chain]
             [assertive-app.reporting :as reporting]
             [assertive-app.engine :as engine]
             [assertive-engine.compute.collects :as collects]
@@ -45,6 +46,12 @@
    allows selling them on. (Until 2026-12-03 this was an `expects`.)"
   {:action "provides"})
 
+(defn- forecast
+  "What a lot is expected to sell for, each: a forecast only. The sale
+   that names the lot fulfills it."
+  [each]
+  {:action "provides" :unit "physical-unit" :receives {:unit "monetary-unit" :each each}})
+
 (def opening
   "What the books already hold when the student starts: given, not recorded."
   [{:has-identifier "Funding-000" :has-date {:date "2025-11-01"}
@@ -55,6 +62,7 @@
     :provides {:unit "monetary-unit" :quantity 600}
     :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 150}
     :allows merchandise
+    :expects (forecast 9)
     :has-counterparty {:name "TextileDirect"}}
    {:has-identifier "Sale-P" :has-date {:date "2025-12-12"}
     :provides {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 40 :from-event "Lot-A"}
@@ -70,11 +78,12 @@
              :receives {:unit "monetary-unit" :quantity 360}
              :fulfills {:action "requires" :event "Sale-P/requires"}}}
    {:id "T02" :date "2026-01-20" :classification :merchandise-purchase-on-credit
-    :narrative "On January 20, Campus Threads takes delivery of 200 blank t-shirts from PrintSupplyCo, to sell on as they are, and agrees to pay $1,000 by February 19."
+    :narrative "On January 20, Campus Threads takes delivery of 200 blank t-shirts from PrintSupplyCo, to sell on as they are, and agrees to pay $1,000 by February 19. It expects to sell them for $9.50 each."
     :answer {:has-date {:date "2026-01-20"} :has-counterparty {:name "PrintSupplyCo"}
              :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 200}
              :requires {:action "provides" :unit "monetary-unit" :quantity 1000 :due-date "2026-02-19"}
-             :allows merchandise}}
+             :allows merchandise
+             :expects (forecast 9.5)}}
    {:id "T03" :date "2026-02-05" :classification :cash-sale
     :narrative "On February 5, Campus Threads sells 60 blank t-shirts from the November batch (Lot-A) to the debate team for $540 cash."
     :answer {:has-date {:date "2026-02-05"} :has-counterparty {:name "the debate team"}
@@ -102,11 +111,12 @@
              :provides {:unit "monetary-unit" :quantity 250}
              :receives {:unit "service-unit" :quantity 1}}}
    {:id "T08" :date "2026-08-03" :classification :merchandise-purchase-on-credit
-    :narrative "On August 3, Campus Threads takes delivery of 120 blank t-shirts from TextileDirect, to sell on, and agrees to pay $720 by January 31 next year."
+    :narrative "On August 3, Campus Threads takes delivery of 120 blank t-shirts from TextileDirect, to sell on, and agrees to pay $720 by January 31 next year. It expects to sell them for $11 each."
     :answer {:has-date {:date "2026-08-03"} :has-counterparty {:name "TextileDirect"}
              :receives {:unit "physical-unit" :physical-item "blank-tshirts" :quantity 120}
              :requires {:action "provides" :unit "monetary-unit" :quantity 720 :due-date "2027-01-31"}
-             :allows merchandise}}
+             :allows merchandise
+             :expects (forecast 11)}}
    {:id "T09" :date "2026-09-12" :classification :cash-sale
     :narrative "On September 12, Campus Threads sells the last 50 shirts of the November batch (Lot-A) to the art club for $500 cash."
     :answer {:has-date {:date "2026-09-12"} :has-counterparty {:name "the art club"}
@@ -193,19 +203,23 @@
    they stood when it was recorded."
   ([user-entries] (books user-entries nil))
   ([user-entries upto]
-   (into (vec opening)
-         (for [{:keys [id]} (take-while #(not= upto (:id %)) transactions)
-               :let [e (get-in user-entries [id :assertions])]
-               :when (seq e)]
-           (as-event id e)))))
+   ;; A sale that names a lot names the forecast made with it, so the
+   ;; books say it fulfills that forecast (Matt, 2026-12-04).
+   (chain/say-fulfilments
+     (into (vec opening)
+           (for [{:keys [id]} (take-while #(not= upto (:id %)) transactions)
+                 :let [e (get-in user-entries [id :assertions])]
+                 :when (seq e)]
+             (as-event id e))))))
 
 (def correct-books
   "The books with every entry right."
-  (into (vec opening) (map #(as-event (:id %) (:answer %)) transactions)))
+  (chain/say-fulfilments (into (vec opening) (map #(as-event (:id %) (:answer %)) transactions))))
 
 (defn- correct-books-upto [tx-id]
-  (into (vec opening) (map #(as-event (:id %) (:answer %))
-                           (take-while #(not= tx-id (:id %)) transactions))))
+  (chain/say-fulfilments
+    (into (vec opening) (map #(as-event (:id %) (:answer %))
+                             (take-while #(not= tx-id (:id %)) transactions)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Does an entry say what the transaction says?
@@ -233,9 +247,21 @@
   [tx-id assertions]
   (let [tx     (by-id tx-id)
         events (correct-books-upto tx-id)
-        same?  (= (lines-of assertions events) (lines-of (:answer tx) events))
+        ;; A forecast moves nothing, so no line can show whether it was
+        ;; written: it is checked by what it says.
+        want   (get-in tx [:answer :expects])
+        num    (fn [v] (cond (number? v) (double v)
+                             (string? v) (try (Double/parseDouble v) (catch Exception _ nil))))
+        forecast? (or (not= "provides" (:action want))
+                      (and (= "provides" (some-> (get-in assertions [:expects :action]) name))
+                           (some-> (num (get-in assertions [:expects :receives :each]))
+                                   (== (get-in want [:receives :each])))))
+        lines? (= (lines-of assertions events) (lines-of (:answer tx) events))
+        same?  (boolean (and lines? forecast?))
         r      (classify tx assertions events)
-        hints  (get-in r [:feedback :hints])]
+        hints  (if (and lines? (not forecast?))
+                 ["The entry's lines are right. The transaction also says what the business expects to sell these shirts for: add expects, to sell them, at that price each. It moves nothing, and each sale from this batch will fulfill it."]
+                 (get-in r [:feedback :hints]))]
     {:matches? same?
      :hints (when-not same?
               (if (and (= :correct (get-in r [:feedback :status])) (empty? hints))

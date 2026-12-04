@@ -1444,6 +1444,11 @@
      ;; every open promise. An advance or a prepayment is kept by
      ;; delivering rather than paying, so it has no account a payment
      ;; clears, but it is kept all the same, and named the same way.
+     ;; The forecast this sale fulfills, once its batch is named: stated
+     ;; in the sentence, not asked for a second time.
+     :fulfilment (chain/forecast-fulfilled
+                   selections
+                   (into {} (keep (fn [e] (when-let [i (:has-identifier e)] [(name i) e]))) (:events chain-ctx)))
      :open-promises (vec (for [p (chain/promises (:events chain-ctx))]
                            (cond-> (assoc (select-keys p [:id :kind :date :due-date :amount :counterparty])
                                           ;; The event the promise was made in, for the label.

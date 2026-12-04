@@ -1179,6 +1179,30 @@ an event that does not withdraw them). The right books come to 2,870 /
       input, and a record that says it anyway is read as a stock of
       materials: what is allowed consumes the thing itself.
 
+** The capstone writes the forecast; the sale states its fulfilment (decision 37, 2026-12-04)
+
+- The two purchases the student records (T02, T08) now say what the
+  shirts are expected to sell for ($9.50, $11), and the narrative says
+  so. Lot-A, which is given, expects $9. No entries were added: twelve
+  as before.
+- The forecast moves nothing, so no journal line shows whether it was
+  written. The capstone checks it by what it says: =expects=, to
+  provide, at the price each. An entry right in its lines and missing
+  the forecast is told so.
+- A sale is not asked twice. Where the student picks the batch, the
+  sentence goes on "— this fulfills the expectation made in T02, to
+  provide them for $9.50 each", and the books carry
+  =:fulfills {:action "expects" :event "T02/expects"}= on that sale
+  (=chain/say-fulfilments=, applied where the capstone assembles its
+  books). The student's stored attempt does not hold the assertion;
+  the books made from it do.
+- If the student left the forecast off the purchase, there is nothing
+  to fulfill: no sentence appears, and the sale is read by the stock,
+  as before. The mistake shows at the purchase.
+- Sale prices differ from two forecasts (Lot-A sold at $9 and $10
+  against $9; T02 at $9.50; T08 at $11). The $10 sale is a variance
+  nothing yet reports.
+
 * Still open
 
 - [X] *What students write*: see "The lesson revision" above.
@@ -1192,10 +1216,7 @@ an event that does not withdraw them). The right books come to 2,870 /
 - [ ] *Lesson text*: Level 5 still speaks of a useful life as a
       term of the purchase. (Lesson 9 now teaches the forecast and the
       chip; its text is mine and wants your reading.)
-- [ ] *The capstone and the forecast*: the capstone comes after
-      Reporting, and its lots still carry only =allows=. Should the
-      student write a forecast there, and should their sales say
-      =fulfills=? As built, the record reads their sales by the stock.
+- [X] *The capstone and the forecast*: built, decision 37.
 - [ ] *A sale's line in the record* does not yet say "uses what Lot-A
       allows" the way Harbor Line's says "keeps the expectation made in
       Shirts-001"; only feedback says it.

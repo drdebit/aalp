@@ -844,15 +844,7 @@
               {:value (:id b)
                :label (str (:id b) " — " (:date b) ": " (:left b) " of " (:units b) " left"
                            (when (:unit-cost b) (str " at " (format-currency (:unit-cost b)) " each")))})
-            (:from-event params) "which batch?"]
-           ;; Naming the batch names the forecast made with it: the
-           ;; sentence states the fulfilment, the student does not
-           ;; choose it a second time (Matt, 2026-12-04).
-           (when-let [f (and (state/capstone-active?) (:fulfilment (state/derived-je)))]
-             (when (= (:batch f) (:from-event params))
-               [:span.obligation-gloss
-                (str " — this fulfills the expectation made in " (:batch f)
-                     (when (:each f) (str ", to provide them for " (format-currency (:each f)) " each")))]))])]
+            (:from-event params) "which batch?"]])]
        [:span.unit-label "cash"])
      [remove-assertion-button :provides]]))
 
@@ -1342,6 +1334,19 @@
   "Which earlier promise this event keeps, chosen from the record's open
    promises. The derivation clears the account that promise sits in."
   [params]
+  (if (= "expects" (some-> (:action params) name))
+    ;; A forecast, not a promise: stated from the batch the goods came
+    ;; out of, not chosen (Matt, 2026-12-04). It goes when the batch does.
+    (let [f     (:fulfilment (state/derived-je))
+          batch (first (str/split (str (:event params)) #"/"))]
+      [sentence-section :expectation "This fulfills an earlier expectation:"
+       [:div.fulfills-content
+        [:span (str "fulfilling the expectation made in " batch)]
+        (when (and (= (:event f) (:event params)) (:each f))
+          [:span (str ", to provide them for " (format-currency (:each f)) " each")])
+        [:span "."]
+        [:div.obligation-gloss.purpose-gloss
+         "Stated from the batch you named. It moves nothing; the record uses it to say how far the forecast has been fulfilled."]]])
   (let [open (:open-promises (state/derived-je))]
     [sentence-section :obligation "This fulfills an earlier promise:"
      [:div.fulfills-content
@@ -1357,7 +1362,7 @@
                         (when (:counterparty p) (str ", " (:counterparty p))))})
          (:event params) "which promise?"]
         [:span.obligation-gloss "— the record holds no open promise to fulfill."])
-      [remove-assertion-button :fulfills]]]))
+      [remove-assertion-button :fulfills]]])))
 
 (defn- render-legal-framework-section
   "A law that compelled this event, or protects what it made.

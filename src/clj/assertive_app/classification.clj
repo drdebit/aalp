@@ -1532,6 +1532,9 @@
 
    :cash-sale
    {:required #{:has-date :provides :receives :has-counterparty}
+    ;; The forecast the sale fulfills, stated where its batch is named
+    ;; (the capstone, 2026-12-04). It adds no line.
+    :optional #{:fulfills}
     :prohibited #{:requires :expects}
     :required-parameters {:provides {:unit "physical-unit"}
                           :receives {:unit "monetary-unit"}}
@@ -1702,6 +1705,8 @@
 
    :sale-on-credit
    {:required #{:has-date :provides :has-counterparty :requires :expects}
+    ;; The forecast the sale fulfills; see :cash-sale.
+    :optional #{:fulfills}
     :prohibited #{:receives}
     :required-parameters {:provides {:unit "physical-unit"}
                           ;; The business is to RECEIVE the money: provides and

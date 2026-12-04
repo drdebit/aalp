@@ -1194,14 +1194,24 @@ an event that does not withdraw them). The right books come to 2,870 /
   provide them for $9.50 each", and the books carry
   =:fulfills {:action "expects" :event "T02/expects"}= on that sale
   (=chain/say-fulfilments=, applied where the capstone assembles its
-  books). The student's stored attempt does not hold the assertion;
-  the books made from it do.
+  books).
+- *Stored with the entry* (Matt, 2026-12-04): the statement is put
+  into the student's entry as they work, so the saved attempt holds
+  =fulfills=. It follows the batch: change the batch and it changes,
+  name none and it goes; a promise the student chose to fulfill is
+  never touched. =:cash-sale= and =:sale-on-credit= accept =fulfills=.
+  The builder shows it as its own line, "This fulfills an earlier
+  expectation: fulfilling the expectation made in T02, to provide them
+  for $9.50 each", with no control to choose or remove it.
 - If the student left the forecast off the purchase, there is nothing
   to fulfill: no sentence appears, and the sale is read by the stock,
   as before. The mistake shows at the purchase.
 - Sale prices differ from two forecasts (Lot-A sold at $9 and $10
   against $9; T02 at $9.50; T08 at $11). The $10 sale is a variance
-  nothing yet reports.
+  nothing yet reports: fulfilment is counted in shirts, the forecast
+  price sits on the expectation and the price received on the sale,
+  and no code compares them. The student sees both figures in the
+  sale's sentence and nothing that points at the difference.
 
 * Still open
 

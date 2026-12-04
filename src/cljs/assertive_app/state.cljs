@@ -921,6 +921,23 @@
 (defn set-derived-je! [result]
   (swap! app-state assoc-in [:je-derive :result] result))
 
+(defn state-fulfilment!
+  "Keep the entry's stated fulfilment in step with the batch its goods
+   came from. Naming a batch that made a forecast names that forecast,
+   so the entry says `fulfills` without being asked twice; change the
+   batch and it follows; name none and it goes. A promise the student
+   chose to fulfill is never touched. -> true if the entry changed."
+  [fulfilment]
+  (let [cur     (get-in @app-state [:selected-assertions :fulfills])
+        stated? (= "expects" (some-> (:action cur) name))
+        want    (when fulfilment {:action "expects" :event (:event fulfilment)})]
+    (cond
+      (and want (or (nil? cur) (and stated? (not= (:event cur) (:event want)))))
+      (do (swap! app-state assoc-in [:selected-assertions :fulfills] want) true)
+      (and (nil? want) stated?)
+      (do (swap! app-state update :selected-assertions dissoc :fulfills) true)
+      :else false)))
+
 (defn je-highlight []
   (get-in @app-state [:je-derive :highlight] #{}))
 

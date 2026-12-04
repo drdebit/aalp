@@ -180,7 +180,17 @@
                        (not (:matches? (cap/judge "T02" (dissoc ans :expects))))
                        (not (:matches? (cap/judge "T02" (assoc-in ans [:expects :receives :each] 9))))
                        (:matches? (cap/judge "T02" (assoc-in ans [:expects :receives :each] "9.5")))
-                       (every? #(:matches? (cap/judge (:id %) (:answer %))) cap/transactions))))
+                       (every? #(:matches? (cap/judge (:id %) (:answer %))) cap/transactions)
+                       ;; a sale that states the forecast it fulfills is
+                       ;; still the same sale, cash or credit
+                       (every? (fn [[id x]]
+                                 (let [a (assoc (:answer (first (filter #(= id (:id %)) cap/transactions)))
+                                                :fulfills {:action "expects" :event x})
+                                       r (#'cap/classify (first (filter #(= id (:id %)) cap/transactions)) a
+                                                         (#'cap/correct-books-upto id))]
+                                   (and (:matches? (cap/judge id a))
+                                        (= :correct (get-in r [:feedback :status])))))
+                               {"T03" "Lot-A/expects" "T05" "T02/expects"}))))
          (check "hidden records cannot be previewed"
                 (nil? (r/preview :westbrook (get r/canonical :accrual-cogs))))]]
     (println (if (and figures (every? identity cases)) "ALL AGREE" "DISAGREEMENTS -- see above"))

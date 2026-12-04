@@ -989,7 +989,11 @@
      :handler (fn [response]
                 (when (= n @derive-seq)
                   (state/clear-server-error!)
-                  (state/set-derived-je! response)))
+                  (state/set-derived-je! response)
+                  ;; In the capstone's year the sale says which forecast
+                  ;; it fulfills, stated from the batch it names.
+                  (when (state/capstone-active?)
+                    (state/state-fulfilment! (:fulfilment response)))))
      :error-handler (silent-error-handler "JE derivation error:")})))
 
 (defn show-worked-example!

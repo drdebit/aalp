@@ -710,12 +710,15 @@
   "The forecast a sale fulfills, read from the batch it names: the goods
    came out of a batch whose event expected to provide them, and went to
    someone other than that batch's supplier, in an event that neither
-   withdraws them from what was expected nor already says what it
-   fulfills. -> {:event \"<batch>/expects\" :batch id :each price}, or
+   withdraws them from what was expected nor fulfills a promise. (An
+   entry that already states this fulfilment is read the same way, so
+   the statement follows the batch if the batch changes.) -> {:event \"<batch>/expects\" :batch id :each price}, or
    nil. Naming the batch is naming the forecast, so the entry builder
    states the fulfilment where the batch is picked (Matt, 2026-12-04)."
   [e by-id]
-  (when (and (:has-counterparty e) (not (:modifies e)) (not (:fulfills e)))
+  (when (and (:has-counterparty e) (not (:modifies e))
+             (let [f (:fulfills e)]
+               (or (nil? f) (and (map? f) (= "expects" (some-> (:action f) name))))))
     (some (fn [f]
             (when (and (map? f) (= "physical-unit" (some-> (:unit f) name)) (:from-event f))
               (let [bid (name (:from-event f))

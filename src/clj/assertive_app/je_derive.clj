@@ -1349,6 +1349,18 @@
                                                  (context-codes code))
                                      {:code code
                                       :text (cond
+                                              ;; A forecast of what the goods will be provided for, whatever
+                                              ;; else the purchase promises: recorded, no line.
+                                              (and (= :expects code)
+                                                   (= "provides" (some-> (get-in selections [:expects :action]) name))
+                                                   (= "physical-unit" (some-> (get-in selections [:expects :unit]) name)))
+                                              "A forecast: what the business expects to provide these goods for. It moves nothing, so nothing is posted here. What decided the account is `allows`. The record holds the forecast, and each sale out of this batch fulfills part of it."
+
+                                              ;; The forecast a sale fulfills, stated from its batch.
+                                              (and (= :fulfills code)
+                                                   (= "expects" (some-> (get-in selections [:fulfills :action]) name)))
+                                              "This sale fulfills the forecast made when these goods came in. That adds no line: the revenue and the cost above are the sale itself. The record uses it to say how far the forecast has been fulfilled."
+
                                               ;; A probability on the business's OWN
                                               ;; promise: recorded, never a line, and
                                               ;; under 100% it says something about

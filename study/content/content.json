@@ -1,6 +1,7 @@
 {
   "episodes" : [ {
     "id" : "funding",
+    "level" : 0,
     "title" : "The business is funded",
     "palette" : [ "has-counterparty", "receives", "has-date", "provides" ],
     "steps" : [ {
@@ -31,9 +32,9 @@
         "kind" : "assert",
         "code" : "has-counterparty"
       },
-      "then" : "Owner's Capital, on the right. Why that account? Money came in and nothing went out with it — no goods, no promise to pay it back. What is left is a claim by the one who put the money in. That is what equity is: not a kind of transaction, but the part left over. The who didn't pick that account; nothing going out did. The who says whose claim it is, and never gets a line of its own."
+      "then" : "Common Stock, on the right. Why that account? Money came in and nothing went out with it — no goods, no promise to pay it back. What is left is a claim by the one who put the money in. That is what equity is: not a kind of transaction, but the part left over. The who didn't pick that account; nothing going out did. The who says whose claim it is, and never gets a line of its own."
     }, {
-      "say" : "Quick check. What would have made that credit Revenue instead of Owner's Capital?",
+      "say" : "Quick check. What would have made that credit Revenue instead of Common Stock?",
       "do" : {
         "kind" : "choose",
         "options" : [ "Saying who the money came from", "Shirts going out to them in exchange for it", "A bigger amount" ],
@@ -63,6 +64,7 @@
     } ]
   }, {
     "id" : "printer",
+    "level" : 0,
     "title" : "SP buys a printer",
     "palette" : [ "has-counterparty", "receives", "has-date", "allows", "provides" ],
     "steps" : [ {
@@ -94,7 +96,7 @@
       "say" : "Here's the interesting part. A printer isn't automatically equipment. A shop that resells printers would call the very same machine inventory. So the record has to say what this one is for.",
       "then" : "Nothing to do yet — just worth knowing before the next step."
     }, {
-      "say" : "SP bought it to turn blank t-shirts and ink into printed ones. Say that — both inputs.",
+      "say" : "SP bought it to turn blank t-shirts and ink into printed ones. Say that: add Allows, choose *make things with it, and still have it*, then both inputs and what comes out.",
       "do" : {
         "kind" : "assert",
         "code" : "allows"
@@ -115,21 +117,22 @@
       },
       "then" : "Equipment disappears. The record stopped saying what the machine is for, so it stopped knowing what to call it. Leave it off; the next step puts it back."
     }, {
-      "say" : "Now put it back: + Add Assertion, Allows, the same two inputs and output.",
+      "say" : "Now put it back: + Add Assertion, Allows, *make things with it, and still have it*, the same two inputs and output.",
       "do" : {
         "kind" : "assert",
         "code" : "allows"
       },
       "then" : "And it's back. Nothing about the printer changed; what the record says about it did. That is the whole trick, and you will see it again."
     }, {
-      "say" : "One thing to hold on to before moving on. Every account name is an answer to the same question: what is this thing for, and what is left afterwards?",
-      "then" : "Cash is money the business holds — an asset, because it can be put to any future use. The printer is held to make things and is still there afterwards: Equipment. Shirts will be held to be used up making printed ones: Raw Materials. Money spent on a repair buys nothing that lasts: an expense. The record can only name a thing once it knows what it is for, and you are the one who says so."
+      "say" : "One thing to hold on to before moving on. Every account name is an answer to the same question: what is this thing for, and what is left afterward?",
+      "then" : "Cash is money the business holds — an asset, because it can be put to any future use. The printer is held to make things and is still there afterward: Equipment. Shirts will be held to be consumed making printed ones: Raw Materials. Money spent on a repair buys nothing that lasts: an expense. The record can only name a thing once it knows what it is for, and you are the one who says so."
     }, {
       "say" : "Next, a design to print — and then blank t-shirts.",
       "then" : "Because of what you said today, the record will already know what the shirts are for."
     } ]
   }, {
     "id" : "design",
+    "level" : 2,
     "title" : "SP buys a design, and the printer is serviced",
     "palette" : [ "has-counterparty", "receives", "has-date", "allows", "provides" ],
     "steps" : [ {
@@ -157,7 +160,7 @@
       },
       "then" : "Not yet classified, again. A design isn't automatically anything. A design studio would sell it on; the record has to hear what SP will do with it."
     }, {
-      "say" : "SP bought it to print on blank shirts, with ink, making printed ones. Same as the printer: say what it allows.",
+      "say" : "SP bought it to print on blank shirts, with ink, making printed ones. Same as the printer: say what it allows — making things with it, and still having it.",
       "do" : {
         "kind" : "assert",
         "code" : "allows"
@@ -199,8 +202,9 @@
     } ]
   }, {
     "id" : "materials",
+    "level" : 0,
     "title" : "SP buys shirts and ink",
-    "palette" : [ "has-counterparty", "receives", "has-date", "provides" ],
+    "palette" : [ "has-counterparty", "receives", "has-date", "allows", "provides" ],
     "steps" : [ {
       "say" : "January 4th. Blank t-shirts, $100 for twenty. Same shape as before: when, what went out, what came in, and who.",
       "do" : {
@@ -232,19 +236,30 @@
         "event-ids" : [ "printer", "design" ]
       },
       "miss" : "Not that one. Look for an event that says what blank t-shirts are for.",
-      "then" : "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The reason for today's account was written down days ago, and you have just put your finger on it. Every account name works like this: the record says what a thing is for, and everything that comes in afterwards is read against that."
+      "then" : "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The record read today's account off what was written down days ago, and you have just put your finger on it."
+    }, {
+      "say" : "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *consume them making something*: printed t-shirts.",
+      "do" : {
+        "kind" : "assert",
+        "code" : "allows",
+        "params" : {
+          "action" : "consumes"
+        }
+      },
+      "then" : "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *provide them to customers as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."
     }, {
       "say" : "Finish it off: who sold them? TextileDirect.",
       "do" : {
         "kind" : "assert",
         "code" : "has-counterparty"
       },
-      "then" : "Done. And you learned no new assertions today — the same four you already had produced an account you hadn't seen."
+      "then" : "Done. And you learned no new assertions today — the same five you already had produced an account you hadn't seen."
     } ]
   }, {
     "id" : "ink",
+    "level" : 0,
     "title" : "SP buys ink",
-    "palette" : [ "has-counterparty", "receives", "has-date", "provides" ],
+    "palette" : [ "has-counterparty", "receives", "has-date", "allows", "provides" ],
     "steps" : [ {
       "say" : "Same day, January 4th. Ink next — two cartridges for $20. You know the shape by now: when, what went out, what came in, who.",
       "do" : {
@@ -270,6 +285,16 @@
       },
       "then" : "Raw Materials Inventory again. Not because ink is like a shirt — because when you bought the printer you said it takes ink as well as shirts. Open the line: the same two-day-old decision that classified the shirts."
     }, {
+      "say" : "Now let the ink say it for itself, as the shirts did: add Allows, *consume them making something*, printed t-shirts.",
+      "do" : {
+        "kind" : "assert",
+        "code" : "allows",
+        "params" : {
+          "action" : "consumes"
+        }
+      },
+      "then" : "Two cartridges, a stock of two. The printer says what it takes; each thing it takes says what having it allows. The two agree, and the record holds both."
+    }, {
       "say" : "And who sold it — InkMasters.",
       "do" : {
         "kind" : "assert",
@@ -279,6 +304,7 @@
     } ]
   }, {
     "id" : "production",
+    "level" : 2,
     "title" : "SP prints shirts",
     "palette" : [ "creates", "has-date", "consumes", "is-allowed-by" ],
     "steps" : [ {
@@ -310,6 +336,7 @@
     } ]
   }, {
     "id" : "sale",
+    "level" : 0,
     "title" : "SP sells shirts",
     "palette" : [ "has-counterparty", "receives", "has-date", "provides" ],
     "steps" : [ {
@@ -359,30 +386,629 @@
   } ],
   "walkthrough-assertion-level" : 2,
   "tutorials" : {
+    "9" : {
+      "title" : "Level 9: Reporting",
+      "subtitle" : "Ask the record a question, and say how you asked it",
+      "kind" : "reporting",
+      "orientation" : {
+        "words-note" : "No new words to write in this lesson. Two things appear in the record for the first time. One is **reports**, what a company says when it states a figure it has worked out from its events. Here you read it and compose what it says; you will write it yourself in the next lesson. The other is **expects** in a new place: on a purchase, as a forecast of what the goods will sell for, which each sale then **fulfills**.",
+        "framing" : "Everything so far recorded one event at a time. A report reads many: it collects the events that answer a question, and totals something about them. This lesson asks two questions of one company's year — what did it earn from selling goods, and what did those goods cost — on two different bases.",
+        "protocol-heading" : "How to read a report",
+        "protocol" : [ "**Which events?** Goods going out, money coming in, money going out, goods coming in.", "**Whose?** Who the other party is to the business: a customer, a supplier, an owner, a lender. The record reads it from what each event does.", "**Fulfilled, or allowed?** For goods going out: does the event fulfill an expectation to provide them, or, where none was made, is providing them allowed by the stock they came from? That is what makes goods going out a sale.", "**Any condition?** For the tax cash basis, only goods from batches that had been paid for.", "**When?** The reporting year — or everything up to the report date, for a balance.", "**Total what?** What was received or promised for the goods, the money received, or what the goods cost." ],
+        "pair-heading" : "The same events, a different report",
+        "pair" : {
+          "same" : "Harbor Line Shirts' 2026, asked **what did you earn from selling goods?**",
+          "a" : {
+            "when" : "…collect goods going out that fulfill an expectation to provide them, and total what was received or promised for them",
+            "becomes" : "Accrual revenue, $2,160"
+          },
+          "b" : {
+            "when" : "…collect money received from customers",
+            "becomes" : "Cash revenue, $2,110"
+          },
+          "point" : "Nothing in the record changed. A credit sale made in November and not yet paid counts in the first and not the second; last December's sale, collected in January, counts in the second and not the first."
+        },
+        "effect" : {
+          "holds" : "Before and after: exactly the same. A report moves nothing.",
+          "may-or-must" : "After: the business has said what its revenue was, how it was worked out, and on which basis. The report is itself something asserted — and it can be checked, because the way it was composed is kept with it."
+        },
+        "reminder" : "A report is a question asked of the record. Ask it differently and the same events give a different, equally true answer."
+      },
+      "sections" : [ {
+        "heading" : "From Entries to Reports",
+        "content" : "Every lesson so far recorded one event: what moved, who was on the other side, what was promised. A **report** reads many events at once.\n\nIt does two things, and only two:\n\n1. **Collect** the events that answer the question — the sales, say, and not the purchases.\n2. **Total** something about them — what the customers paid, or what the goods cost.\n\nEvery figure on a financial statement is made this way: select the events, then calculate.\n\nNothing in the record changes when you report on it. What changes is what you know about the year.\n\nTwo things in Harbor Line's record are ahead of you. When a customer pays what it owed, the record says the payment **fulfills** the promise made at the sale; and in December the company declares and pays a **dividend** to its stockholders. You will record both in later lessons. Here you only read them, and the question about each is the one you ask about every event: does it belong in this report, or not?\n\nThis is where an assertive record and double-entry part ways most clearly. Double-entry keeps running totals — accounts — so the year's sales revenue is already sitting in an account when the year ends. An assertive record keeps the events themselves, and every total is a report built from them: the sales, the cost of the goods sold, the wages still owed. The journal entries you have seen throughout are double-entry's equivalents of those events, shown because they are what 2101 teaches."
+      }, {
+        "heading" : "Whose Money? The Counterparty's Role",
+        "content" : "Money comes in from customers when they pay, from owners when they invest, from lenders when they lend. Only the first is revenue.\n\nThe record knows which is which, and not from a name. It reads **who the other party is to the business** from what each event does: someone the business provides goods to, or who keeps a promise to pay for goods, is a **customer**; someone it buys from is a **supplier**; someone who puts money in for a share of the business, or takes it out, is an **owner**.\n\nSo a report asks for, say, *money received from customers*, and the owner's investment stays out without anyone having to remember it."
+      }, {
+        "heading" : "What Makes Goods Out a Sale? The Forecast",
+        "content" : "Goods leave a business for more than one reason. Harbor Line sells shirts to its customers, and once in the year it sends ten back to the supplier they came from. Both events provide shirts. Only one is a sale.\n\nThe record tells them apart by what the business said when the shirts came in. Each of Harbor Line's purchases says two things about the shirts, beyond the exchange itself:\n\n- **allows** — having the shirts makes it possible to provide them for money, up to the number bought. You have written this on every purchase since the first lesson. It is what makes the shirts a stock.\n- **expects** — the business expects to provide them, at a price: $9 each for the first batch. This is a **forecast**. It moves nothing and names no account on the day it is made. It is the same **expects** you used for a customer's payment, pointed at the business's own plans.\n\nA sale then says which expectation it **fulfills**: the forecast made when those shirts were bought, just as a payment fulfills a promise. The sixty shirts sold in February fulfill sixty of the two hundred the first purchase expected to sell.\n\nThe return fulfills nothing. Nobody expected to send shirts back. It takes its ten out of what was expected instead, so that forecast now stands at 190.\n\nSo a report of sales asks for goods going out that **fulfill an expectation to provide them**, and the return stays out because of what it says, as the owner's investment stayed out of revenue.\n\nNot every record carries a forecast. Where a purchase said only what the goods **allow**, a sale has no expectation to fulfill. Providing the goods **is allowed by** the stock they came from, and the record reads it as a sale on that ground. The one condition in a report covers both.\n\nBecause each sale names the forecast it fulfills, the record can also say how the forecast is coming along: how many were expected, how many have been sold, and how many are left."
+      }, {
+        "heading" : "Two Bases for the Same Year",
+        "content" : "**Accrual basis.** Revenue is earned when the goods go out, whether the customer paid on the spot or promised to pay later — the rule from the credit lesson. The **cost of goods sold** is what the goods that went out cost, taken from the batch they came out of.\n\n**Tax cash basis.** A small business may keep its tax books on the cash method even though it holds inventory (IRC 448(c) and 471(c); in 2026, average gross receipts of $32 million or less). Receipts count **when received**: a cash sale, and a customer paying what they owed. The cost of goods is deducted in the year the goods are **sold, and only if they have been paid for** — the later of the two (Treas. Reg. 1.471-1(b)(4)). Goods bought on credit and sold before the supplier is paid are not deductible yet.\n\n| | Accrual | Tax cash |\n|---|---|---|\n| Revenue | goods provided in sales, paid or promised | money received from customers |\n| Cost of goods sold | cost of goods that went out | the same, only from batches paid for |\n\nNeither is wrong. They answer different questions, and a business may have to answer both."
+      }, {
+        "heading" : "Gross Profit",
+        "content" : "**Gross margin** is revenue less the cost of the goods sold: what selling the goods earned before any other cost of running the business.\n\nBecause you have already calculated revenue and cost of goods sold, you do not need to select events. You simply subtract cost of goods sold from revenue. A report can also be computed from other reports. \n\n- accrual gross profit = accrual revenue − accrual cost of goods sold\n- cash gross profit = cash revenue − cash cost of goods sold\n\nMixing the bases gives a number that does not meet either set of criteria."
+      }, {
+        "heading" : "A Balance: Ending Inventory",
+        "content" : "Revenue and the cost of goods sold are figures **for a period**: the year's sales, the year's cost. The balance sheet carries figures **as of a date**: what the business holds on December 31. Those are reports too, and the only thing that changes is the question's *when* — not the events in the year, but every event up to the report date.\n\n**Ending inventory** is what came in and has not gone out: the goods received, at what they cost, less the goods that went out, at what they cost — both to the same date, this year's events and last year's alike. The shirts bought in December 2025 and still on the shelf are in it; the cost of the shirts sold in 2025 is out of it. It is the Merchandise Inventory the balance sheet shows, and it is the same batches, priced the same way, that each sale drew on.\n\n**Gone out** is wider than **sold**. A sale fulfills the expectation to provide the goods, and only that is a cost of goods sold. A return provides goods back to a supplier and fulfills no expectation: not a sale, so not in the cost of goods sold, but the shirts have left the shelf all the same. Textbooks often take returns off purchases and call what is left *net purchases*; the record keeps the return as an event of its own, and ending inventory comes out the same.\n\nLike gross profit, it is arithmetic over two reports: goods received to date, less goods out to date."
+      }, {
+        "heading" : "What You Will Do",
+        "content" : "You will work with one company's year: Harbor Line Shirts, a wholesaler of blank shirts. Its record is on screen the whole time.\n\n1. **Read** two revenue reports that are already built, and see which events each one collects.\n2. **Compose** the accrual cost of goods sold, from blank.\n3. **Change** it into the cash-basis cost of goods sold.\n4. **Build** both gross profits from your reports.\n5. **Compose** the goods received, at cost, up to the report date.\n6. **Change** it into the goods that went out — sold or returned — at cost, up to the same date.\n7. **Build** ending inventory from the two.\n\nEach report is checked by **what it collects** — the events it lets in, and the ones it leaves out — and by what it totals, not just by its figure. A figure can come out right by accident, and wrong for reasons that are not your composition's fault. A report that is right here is then tried on another company's record, one you do not see: a report has to be right for any record, and one that fits Harbor Line's year only by luck will be told what it would collect elsewhere. When a report is right, it goes into the record beside the company's own, dated the last day of the year: a report is itself something asserted."
+      } ],
+      "quiz" : [ {
+        "id" : "l9-q1",
+        "question" : "The owner puts $10,000 into the business. Why does a report of money received from customers leave it out?",
+        "choices" : [ "Because the amount is too large", "Because the owner is not a customer: the record reads who the other party is from what the event does", "Because investments are recorded in a separate book", "Because only credit sales count as revenue" ],
+        "correct" : 1,
+        "explanation" : "The owner received a share of the business for the money — that is what makes them an **owner**, not a customer. A report that collects money from customers leaves the investment out because of what the event says, not because anyone remembered to exclude it."
+      }, {
+        "id" : "l9-q2",
+        "question" : "A sale on credit in November, not paid by December 31. In which of the year's revenue reports does it count?",
+        "choices" : [ "Both", "Accrual revenue only", "Cash revenue only", "Neither" ],
+        "correct" : 1,
+        "explanation" : "On the **accrual** basis the revenue is earned when the goods go out. On the **cash** basis nothing is received until the customer pays — next year."
+      }, {
+        "id" : "l9-q3",
+        "question" : "Under the tax cash method, shirts bought on credit in September and sold in October, with the supplier not paid until January. When is their cost deductible?",
+        "choices" : [ "September, when bought", "October, when sold", "January, when paid — the later of sold and paid", "Never" ],
+        "correct" : 2,
+        "explanation" : "Inventory treated as non-incidental materials and supplies is deductible in the year it is used or sold, **or** the year it is paid for, **whichever is later** (Treas. Reg. 1.471-1(b)(4)). Sold in October, paid in January: January."
+      }, {
+        "id" : "l9-q4",
+        "question" : "What is gross profit on the cash basis?",
+        "choices" : [ "Cash revenue less accrual cost of goods sold", "Cash revenue less cash cost of goods sold", "All money in less all money out", "Accrual revenue less cash cost of goods sold" ],
+        "correct" : 1,
+        "explanation" : "Both reports on the **same basis**. Mixing bases gives a number that answers no question."
+      }, {
+        "id" : "l9-q5",
+        "question" : "Ending inventory is reported as of December 31. Which events does the report read?",
+        "choices" : [ "Only this year's purchases of goods", "Only this year's sales", "Every receipt of goods and everything that went out, up to December 31, last year's included", "Only goods bought for cash" ],
+        "correct" : 2,
+        "explanation" : "A balance is **as of a date**. The shirts bought in December 2025 and still on hand are in it, and the cost of shirts sold in 2025 is out of it: every event up to the report date, whichever year it fell in."
+      } ]
+    },
+    "3" : {
+      "title" : "Level 3: Intellectual Property",
+      "subtitle" : "Buy a design, and print a new line of shirts",
+      "checkin-covers" : [ 2, 3 ],
+      "orientation" : {
+        "framing" : "The printer gave the business the capacity to print. A design gives it something new to print and sell: a new line of shirts. This lesson records buying that capacity, and then using it.",
+        "protocol" : [ "Buying a design is a purchase, like buying the printer: **provides** cash, **receives** the design, from a counterparty.", "It is a right, not a thing, so the design is denominated in **intellectual property**. The problem names which design it is.", "What does it make possible? — **allows**: turning blank shirts and ink into shirts of *that* design.", "Printing those shirts rests on two capacities — **is-allowed-by** the printer and the design." ],
+        "example" : {
+          "narrative" : "On June 5, Northside pays Pixel & Thread Studio $400 for a logo design, Night Owl, that it will print on its blank t-shirts.",
+          "assertions" : [ "has-date: June 5", "has-counterparty: Pixel & Thread Studio", "provides: $400 (cash)", "receives: a logo design called Night Owl (intellectual property)", "allows: turning blank t-shirts and ink into Night Owl t-shirts" ],
+          "entry" : [ "DR Design (Intangible Asset) $400", "CR Cash $400" ]
+        },
+        "pair" : {
+          "same" : "Northside pays for something that lets it print shirts, and will use it for years.",
+          "a" : {
+            "when" : "A t-shirt printer — a machine, counted in physical units",
+            "becomes" : "Equipment"
+          },
+          "b" : {
+            "when" : "The Night Owl design — a right, counted in intellectual property",
+            "becomes" : "Design (Intangible Asset)"
+          },
+          "point" : "Both are capacities the business bought and will keep using, so both are assets. What separates them is physical substance: a right has none."
+        },
+        "effect" : {
+          "holds" : "Before: $400 cash. After: the Night Owl design. The business is no poorer; it swapped cash for a right.",
+          "may-or-must" : "Before: it could print only plain shirts with its own logo. After: it can print and sell Night Owl shirts too — a new product line."
+        },
+        "reminder" : "A design allows printing its own shirts. Plain printed shirts still need only the printer."
+      },
+      "sections" : [ {
+        "heading" : "Another Capacity, Bought",
+        "content" : "You have already recorded a business buying the capacity to make things: the t-shirt printer. It **provides** cash, **receives** the printer, and says what the printer **allows** — turning blank shirts and ink into printed shirts. That capacity is what makes the printer an asset, Equipment, rather than an expense.\n\nA design is bought the same way, and for the same kind of reason. *Northside pays Pixel & Thread Studio $400 for a logo design, Night Owl, that it will print on its blank t-shirts.*\n\n::assertions\nprovides: $400 (cash)\nreceives: a logo design called Night Owl (intellectual property)\nallows: turning blank t-shirts and ink into Night Owl t-shirts\n::\n\n::journal\nDR Design (Intangible Asset) $400\nCR Cash $400\n::\n\nThe one difference is what the business received. The printer is a thing you can touch. The design is a **right** — the right to print Night Owl — and a right has no physical substance. The record says so by denominating it in **intellectual property**, and that is what makes it an **intangible** asset rather than equipment."
+      }, {
+        "heading" : "What the Design Is Worth: A New Product Line",
+        "content" : "The printer will print anything. Until now, the shirts it made were plain printed shirts with the company's own logo.\n\nThe Night Owl design is worth $400 to Northside because it lets the business sell something it could not sell before: **Night Owl t-shirts**. That is the value of this intellectual property — it expands the product line into a new shirt design.\n\nSo the design allows something narrower than the printer does. The printer allows printed shirts in general; the design allows printing **its own** design:\n\n::assertions\nallows: turning blank t-shirts and ink into Night Owl t-shirts\n::\n\nAnd Night Owl shirts are a product of their own. They have their own batches and their own cost, and when they are sold, the sale names Night Owl shirts — just as a sale names the batch the goods came out of. Plain printed shirts carry on as before."
+      }, {
+        "heading" : "Printing a Design: Two Capacities",
+        "content" : "When Northside prints Night Owl shirts, two things made it possible: the printer, which does the printing, and the design, which says what is printed.\n\n*On August 11, Northside uses 20 blank t-shirts and 2 ink cartridges to print 20 t-shirts with its Night Owl design.*\n\n::assertions\nconsumes: 20 blank t-shirts (physical units)\nconsumes: 2 ink cartridges (physical units)\ncreates: 20 Night Owl t-shirts (physical units)\nis-allowed-by: the printer purchase, and the Night Owl design purchase\n::\n\n::journal\nDR Finished Goods Inventory\nCR Raw Materials Inventory\n::\n\nThe entry is the same as for plain shirts: value moves from raw materials into finished goods, at what the materials cost. What is new is in the record. These shirts are Night Owl shirts, and they rest on two earlier purchases. When what you consume and create matches what those purchases allow, the sentence builder finds both and fills in **is-allowed-by** for you.\n\nPrinting **plain** shirts still needs only the printer. In the practice round you will meet both, so read each problem for which shirts are printed."
+      } ],
+      "quiz" : [ {
+        "id" : "l3-q1",
+        "question" : "Northside pays $400 for a logo design it will print on its shirts. Why is the design recorded as an asset?",
+        "choices" : [ "Because cash was paid for it", "Because it is a capacity the business will keep using to make products, as the printer is", "Because designs never lose value", "Because it has physical substance" ],
+        "correct" : 1,
+        "explanation" : "Like the printer, the design is a capacity the business bought and will keep using: it **allows** printing Night Owl shirts. That is what makes it an asset."
+      }, {
+        "id" : "l3-q2",
+        "question" : "What separates the bought design from the bought printer in the journal entry?",
+        "choices" : [ "The design is an expense", "The design has no physical substance, so it is an intangible asset rather than equipment", "The printer is not an asset", "Nothing; both are Equipment" ],
+        "correct" : 1,
+        "explanation" : "Both are assets. The design is a right, denominated in **intellectual property**, with no physical substance — so it is **Design (Intangible Asset)**, not Equipment."
+      }, {
+        "id" : "l3-q3",
+        "question" : "Northside prints 20 Night Owl t-shirts. What is the production allowed by?",
+        "choices" : [ "Only the printer", "Only the Night Owl design", "The printer and the Night Owl design", "Nothing; production needs no is-allowed-by" ],
+        "correct" : 2,
+        "explanation" : "The printer does the printing and the design says what is printed, so the production is **is-allowed-by** both. Plain shirts would need only the printer."
+      } ]
+    },
+    "4" : {
+      "title" : "Level 4: Legal and Regulatory Context",
+      "subtitle" : "When a rule requires a payment, and names the expense",
+      "orientation" : {
+        "framing" : "Every payment so far bought something. This lesson is about payments that buy nothing the business can keep: money paid because a rule required it. The rule is what names the expense.",
+        "protocol" : [ "Everything so far still applies: what changed hands, which way, what was promised, how sure.", "If money went out and nothing came in, ask why it was paid. Did a rule **require** it? — **is-required-by**", "Name the rule — the tax code, or the regulator that requires a license. The rule is what names the expense." ],
+        "example" : {
+          "narrative" : "On March 12, Northside Tees pays $500 in quarterly estimated income taxes.",
+          "assertions" : [ "has-date: March 12", "has-counterparty: the IRS", "provides: $500 (cash)", "is-required-by: the tax code" ],
+          "entry" : [ "DR Income Tax Expense $500", "CR Cash $500" ]
+        },
+        "pair-heading" : "The same payment, a different rule",
+        "pair" : {
+          "same" : "The business **provides** money because a rule required it, and nothing comes back.",
+          "a" : {
+            "when" : "…the tax code required it: the quarterly estimated tax",
+            "becomes" : "Income Tax Expense"
+          },
+          "b" : {
+            "when" : "…a regulator required it: the license to operate a print shop",
+            "becomes" : "Licenses Expense"
+          },
+          "point" : "No goods and no service came back, so nothing is held afterward. What decides the account is the rule that required the payment."
+        },
+        "effect" : {
+          "holds" : "Before: $500 more cash. After: $500 less, and nothing new held. The tax bought this period's right to operate, and that is used up as the period goes.",
+          "may-or-must" : "Before: the business must pay its quarterly estimate. After: that duty is met, and the record says which rule imposed it — something no journal entry names."
+        },
+        "reminder" : "Money out with nothing coming back has no account of its own. The rule that required it names the expense."
+      },
+      "sections" : [ {
+        "heading" : "The Third Party Who Was Always There",
+        "content" : "Every transaction so far has been between two parties who chose to deal with each other. SP and a vendor. SP and a customer.\n\nBut some payments are not chosen. *Northside Tees pays $500 in quarterly estimated income taxes.* Nobody sold Northside anything. It paid because a rule outside the two parties required it.\n\nThat third party — the law — stands behind business all the time. This lesson names it where naming it changes the journal entry: when a rule requires the business to pay, and nothing comes back."
+      }, {
+        "heading" : "New Assertion: 'Is Required By' (money out because a rule said so)",
+        "content" : "**is-required-by** — names the law or rule that made this event compulsory.\n\n*On March 12, Northside Tees pays the IRS $500 in quarterly estimated income taxes.*\n\n::assertions\nhas-date: the payment date\nhas-counterparty: the IRS\nprovides: $500 (cash)\nis-required-by: the tax code\n::\n\nNotice what is missing: **no receives**. There is a counterparty — the IRS — but money went out and nothing came in. In the lessons so far that never happened — every payment bought something, and the something was what you debited.\n\n::journal\nDR Income Tax Expense $500\nCR Cash $500\n::\n\nSo where does the debit come from? From **is-required-by**. Money that leaves under a rule, with nothing coming back, has bought no asset the business can hold or sell. What it bought is the right to keep operating this period, and that is gone when the period is. It is an **expense**, and the rule that compelled it is what names the expense.\n\nThis is the first assertion you have met that decides an account on its own, with no flow of goods to read."
+      }, {
+        "heading" : "A License: Same Pattern, Different Rule",
+        "content" : "*Northside Tees pays the county $200 for the license it needs to operate a print shop.*\n\n::assertions\nhas-date: the payment date\nhas-counterparty: the county\nprovides: $200 (cash)\nis-required-by: licenses and permits\n::\n\n::journal\nDR Licenses Expense $200\nCR Cash $200\n::\n\nThe shape is the tax payment's: money out, nothing in, a rule that required it. The rule is different, and so is the expense it names. The tax code gives **Income Tax Expense**; a regulator's requirement gives **Licenses Expense**.\n\nAnd if the assertions name no rule at all? Then money went out, nothing came in, and nothing says why. The entry has no debit to make, and it stays unbalanced until the record says what the payment was for."
+      }, {
+        "heading" : "The Whole Lesson in One Table",
+        "content" : "| Payment | is-required-by | Entry |\n|---------|----------------|-------|\n| Quarterly estimated tax | the tax code | DR Income Tax Expense, CR Cash |\n| License to operate | licenses and permits | DR Licenses Expense, CR Cash |\n\n**The recipe, extended:**\n\n**Steps 1–4.** As before. What moved, which way, what was promised, how sure.\n\n**Step 5.** If money went out and nothing came in, ask whether a rule required it. If one did, say so with **is-required-by** — the rule names the expense."
+      } ],
+      "quiz" : [ {
+        "id" : "l4-q1",
+        "question" : "SP pays $500 in quarterly taxes. Why is the debit an expense rather than an asset?",
+        "choices" : [ "Because taxes are always expenses", "Because nothing came back that SP can hold or sell — is-required-by names money out under a rule", "Because the amount is small", "Because SP has no choice about paying" ],
+        "correct" : 1,
+        "explanation" : "There is no **receives**. Money left and nothing came in, so there is no asset to carry forward — what it bought was this period's right to operate. **is-required-by** is what tells the entry that, and it names the expense: the tax code gives Income Tax Expense, a regulator's rules give Licenses Expense."
+      }, {
+        "id" : "l4-q2",
+        "question" : "Northside pays $200 for the license a regulator requires it to hold to operate. What is the entry?",
+        "choices" : [ "DR License (asset), CR Cash", "DR Licenses Expense, CR Cash", "DR Income Tax Expense, CR Cash", "No entry — a license is not a transaction" ],
+        "correct" : 1,
+        "explanation" : "Money out, nothing in, and a rule that required it — the tax payment's shape. The rule here is a regulator's, so it names **Licenses Expense**."
+      }, {
+        "id" : "l4-q3",
+        "question" : "SP pays $500 and nothing comes back, but the assertions name no rule. What does the entry show?",
+        "choices" : [ "Income Tax Expense", "An unbalanced entry: nothing says why the money left, so there is no debit", "Dividends", "Cash Expense" ],
+        "correct" : 1,
+        "explanation" : "Money out with nothing in has no account of its own. Until the record says why it was paid — a rule that required it, or something received — there is nothing to debit."
+      } ]
+    },
+    "8" : {
+      "title" : "Level 8: Capstone Review",
+      "subtitle" : "Bringing it all together — the complete assertion framework",
+      "capstone?" : true,
+      "orientation" : {
+        "framing" : "Nothing new to learn: every word is already yours. The practice round mixes every lesson, so each event has to be read from the beginning, not recognized.",
+        "protocol" : [ "What moved today, and which way? — **provides**, **receives**", "Who was on the other side? — **has-counterparty**. If nobody, it is a transformation or an adjustment.", "If something came in to keep: what does having it make possible? — **allows**", "Was a promise made, or kept? — **requires**, **fulfills**. If it is owed to the business, how sure? — **expects**", "Did goods change form? — **consumes**, **creates**, **is-allowed-by**", "Did time pass rather than anything happen? — **reports**, and how it was worked out", "Did a rule require the payment? — **is-required-by**, which names the expense" ],
+        "example" : {
+          "narrative" : "On April 15, Northside Tees pays the $500 dividend its board declared on March 15.",
+          "assertions" : [ "has-date: April 15", "has-counterparty: Stockholders", "provides: $500 (cash)", "fulfills: the dividend declared on March 15" ],
+          "entry" : [ "DR Dividends Payable $500", "CR Cash $500" ]
+        },
+        "pair-heading" : "The same dividend, two events",
+        "pair" : {
+          "same" : "The board decides to pay its stockholders $500, and the business later pays it.",
+          "a" : {
+            "when" : "…the declaration: **reports** a distribution and **requires** the payment",
+            "becomes" : "Dividends, and Dividends Payable"
+          },
+          "b" : {
+            "when" : "…the payment: **provides** the cash and **fulfills** the declaration",
+            "becomes" : "Dividends Payable cleared, and Cash"
+          },
+          "point" : "One distribution, two events. The declaration is the promise and puts the debt on the books; the payment keeps the promise and clears it."
+        },
+        "effect" : {
+          "holds" : "Before: $500 more cash, and $500 owed to the stockholders. After: both gone.",
+          "may-or-must" : "Before: the business must pay the stockholders by April 15. After: nothing is owed, and the record ties the payment to the declaration it kept."
+        },
+        "reminder" : "Every account in this course fell out of a sentence made from the same small vocabulary. That is the whole claim."
+      },
+      "sections" : [ {
+        "heading" : "The Complete Framework",
+        "content" : "You've reached the capstone. Let's review the complete assertion framework you've mastered:\n\n**Exchange Assertions:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **has-date** | Every transaction | Records when it happened |\n| **has-counterparty** | Exchanges with others | Identifies the other party — and without one, goods going out are not a sale |\n| **provides** | Giving something now | Credit what goes out; goods provided to a customer also earn Revenue |\n| **receives** | Getting something now | Debit what comes in — an asset, or an expense if it is used up as it arrives |\n| **requires** | A promise someone must keep | Owed *to* the business: a claim, debited (Accounts Receivable, Notes Receivable, Prepaid Expense). Owed *by* it: a debt, credited (Accounts Payable, Unearned Revenue, Notes Payable) |\n| **fulfills** | Keeping an earlier promise | Settles the claim or debt that promise created |\n\n**What It Is For:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **allows** (on something bought) | What having it makes possible | Picks the account: Raw Materials if the goods allow being consumed making something, Merchandise Inventory if they allow being provided to customers as they are, Equipment if the thing allows making other things and is still there afterward |\n| **expects** (on a promise owed to the business) | How likely it is to be kept | No line now — at period end it becomes the allowance for doubtful accounts, and Bad Debt Expense |\n\n**Legal Context:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **is-required-by** | The rule that required a payment | Names the expense when money went out and nothing came back — a tax, a license |\n\n**Transformation Assertions:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **consumes** | Consuming resources | Credit to asset (input) |\n| **creates** | Producing new resources | Debit to asset (output) |\n| **is-allowed-by** | The equipment that makes production possible | Links the run to the equipment |\n\n**Recognition Assertion:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **reports** | Calculated recognitions (adjustments) | Debit/Credit per type |\n\n**Key insight, recalled from earlier lessons:** providing the goods earns the revenue, which fixes *when* it is recorded; and revenue needs no assertion of its own, because it emerges from the exchange pattern. Adjusting entries have no exchange to emerge from — so they need `reports` to say what is being recognized, and how it was worked out."
+      }, {
+        "heading" : "Transaction Categories",
+        "content" : "Every transaction falls into one of these categories:\n\n**Exchange Transactions** — buying, selling, borrowing, lending, owners putting money in or taking it out:\n- Always have a counterparty\n- Use provides/receives for what moves now\n- Use requires for promises, and expects for how likely one owed to the business is to be kept\n- Use fulfills when an earlier promise is kept\n- On anything bought to keep, say what having it makes possible: allows\n- Revenue emerges from the sale pattern — no separate assertion needed\n\n**Internal Transformations** — production:\n- No counterparty\n- Use consumes/creates for production\n- is-allowed-by links to enabling equipment\n\n**Legal Context** — taxes and licenses:\n- is-required-by names the rule behind a payment that buys nothing, and that rule names the expense\n- Usually beside an exchange; sometimes the law is the whole reason money moved\n\n**Adjusting Entries** — the end of a period:\n- No counterparty\n- Use reports for calculated recognitions\n- May use requires (an accrual: what is owed, and to whom), fulfills (an advance now earned)\n- reports is needed because there's no exchange pattern to derive from"
+      }, {
+        "heading" : "From Assertions to Journal Entries",
+        "content" : "The beauty of assertive accounting: once you identify the correct assertions, the journal entry follows logically.\n\n**Debit rules:**\n- receives → Debit what comes in\n- creates → Debit what's produced\n- requires → Debit the claim (Accounts Receivable, Prepaid Expense) when the business is the one owed\n\n**Credit rules:**\n- provides → Credit what goes out\n- consumes → Credit what's consumed\n- requires → Credit the obligation (Accounts Payable, Unearned Revenue) when the business is the one who owes\n\n**requires** appears in both lists on purpose. One assertion, two\naccounts, and the direction of the promise is the whole difference —\nthat is the single fact this lesson is testing.\n\n**expects** appears in neither, and reaches the books in exactly one\nplace. On a credit sale the promise does all the work in the entry: it\nmakes the goods going out a sale, it fixes the amount, and it puts the\nclaim on the books. The confidence changes none of that. What it does\nis later — at period end the allowance for doubtful accounts is\nestimated from those confidences, and the charge for it is **Bad Debt\nExpense**, matched against the sales that produced the debts. Revenue\nis never reduced.\n\n**The requires/expects asymmetry:**\n- Credit purchase: **requires** (SP's own promise — a probability is optional) + **allows** saying what having the goods makes possible\n- Credit sale: **requires** + **expects** (will the customer pay? a probability worth recording)\n- Deferred revenue: **requires** (SP's own promise to deliver — a probability is optional)\n- Prepaid expense: **requires** + **expects** (the contract binds the vendor; delivering is still the vendor's doing)\n\n**Revenue:** Emerges from providing goods/services for monetary payment — the exchange pattern itself.\n\n**Adjustments:** Use **reports** to explicitly recognize amounts where no exchange occurred."
+      }, {
+        "heading" : "Ready for the Final Quiz",
+        "content" : "This capstone quiz covers every lesson. You'll see questions that require you to identify assertion patterns across different transaction types.\n\nOnce you pass, you'll have demonstrated mastery of the complete assertive accounting framework. Good luck!"
+      } ],
+      "quiz" : [ {
+        "id" : "l8-q1",
+        "question" : "Which transaction type does NOT have a counterparty?",
+        "choices" : [ "Credit purchase of inventory", "Cash sale of goods", "Monthly depreciation adjustment", "Owner investment" ],
+        "correct" : 2,
+        "explanation" : "**Depreciation** is an adjusting entry — an internal recognition of asset value declining over time. No external party is involved. Purchases, sales, and owner transactions all involve counterparties."
+      }, {
+        "id" : "l8-q2",
+        "question" : "SP sells t-shirts on credit. Which assertions are required?",
+        "choices" : [ "provides, receives, has-counterparty", "provides, requires, expects, has-counterparty", "provides, expects, has-counterparty", "provides, requires, reports, has-counterparty" ],
+        "correct" : 1,
+        "explanation" : "Credit sales need **provides** (goods delivered), **requires** (legal payment obligation), **expects** (confidence in payment), and **has-counterparty**. No receives (payment hasn't happened yet) and no reports (revenue emerges from the exchange pattern)."
+      }, {
+        "id" : "l8-q3",
+        "question" : "SP buys raw materials on credit, produces finished goods, then sells them for cash. Which step uses 'consumes' and 'creates'?",
+        "choices" : [ "Buying raw materials", "Producing finished goods", "Selling finished goods", "Paying the vendor" ],
+        "correct" : 1,
+        "explanation" : "**Production** is the step that uses consumes (raw materials consumed) and creates (finished goods produced). Buying and selling are exchange transactions; paying is settling an obligation."
+      }, {
+        "id" : "l8-q4",
+        "question" : "Why do adjusting entries need the 'reports' assertion but sales don't?",
+        "choices" : [ "Because sales are less important", "Because sales have an exchange pattern that implies revenue; adjustments have no exchange to derive from", "Because reports is only for expenses", "Because sales only affect the balance sheet" ],
+        "correct" : 1,
+        "explanation" : "In a sale, revenue emerges from the exchange: providing goods for payment. In an adjusting entry (depreciation, accruals), there's **no exchange** — you must explicitly assert what's being recognized and how. That's what **reports** is for."
+      } ]
+    },
+    "7" : {
+      "title" : "Level 7: Notes and Interest",
+      "subtitle" : "Borrow and lend with formal promissory notes",
+      "orientation" : {
+        "framing" : "Still no new words. What is new is that money faces money: for the first time, nothing was bought.",
+        "protocol" : [ "Read the exchange as always — and notice what is missing: **no goods on either side.**", "That absence is what makes it a loan rather than a purchase on terms.", "Then: which way is the money to come back? — **requires**, naming who must pay whom, and when.", "Interest is not part of the loan. It accrues as time passes, and is read with the adjusting-entries pattern: **reports** the amount, **requires** the payment." ],
+        "example" : {
+          "narrative" : "On June 1, SP borrows $10,000 from First National at 8% for twelve months.",
+          "assertions" : [ "has-date: June 1", "has-counterparty: First National", "receives: $10,000 (cash)", "requires: SP is to provide $10,000 by June 1 next year" ],
+          "entry" : [ "DR Cash $10,000", "CR Notes Payable $10,000" ]
+        },
+        "pair" : {
+          "same" : "Money moves one way, and **requires** says it is to move back.",
+          "a" : {
+            "when" : "Money came IN, and is to go back out",
+            "becomes" : "Notes Payable"
+          },
+          "b" : {
+            "when" : "Money went OUT, and is to come back",
+            "becomes" : "Notes Receivable"
+          },
+          "point" : "This is the credit lesson's table again, with money in place of goods. The same word decides both, and which direction the cash first moved decides which way round it falls."
+        },
+        "effect" : {
+          "holds" : "Before: $9,850 cash. After: $19,850 — and none of it earned. Borrowing makes a business no richer.",
+          "may-or-must" : "Before: nothing owed. After: $10,000 due on a fixed date, and interest building every day that passes without any event to record it."
+        },
+        "reminder" : "Borrowing and lending are mirrors. Read which way the money went first, and the account follows."
+      },
+      "sections" : [ {
+        "heading" : "Formal Borrowing and Lending",
+        "content" : "Notes payable and receivable are **formal written promises** to pay a specific amount, usually with interest. They're more formal than accounts payable/receivable.\n\nKey concepts:\n- **Principal** — The amount borrowed\n- **Interest** — The cost of borrowing (charged over time)\n- **Maturity** — When the note is due"
+      }, {
+        "heading" : "Borrowing with a Note Payable",
+        "content" : "When SP borrows from a bank:\n\n**Example: Borrow $10,000 at 8% for 12 months**\n- has-counterparty: Bank\n- receives: $10,000 (cash)\n- requires: future repayment\n\n→ **Journal Entry:** DR Cash $10,000, CR Notes Payable $10,000\n\nThis is like a credit purchase, but the obligation is a **formal note**, not just accounts payable."
+      }, {
+        "heading" : "Interest and Repayment",
+        "content" : "**Interest accrues** continuously on borrowed money:\n\nMonthly interest on $10,000 at 8%: $10,000 x 8% / 12 = ~$67/month\n\n**Accrual entry:** reports expense (accrual), requires a future payment — to the lender, which is what names it interest\n→ DR Interest Expense, CR Interest Payable\n\n**Interest payment:** provides cash, has-counterparty, fulfills the accrual — the promise this payment keeps\n→ DR Interest Payable, CR Cash\n\n**Note repayment:** provides cash, has-counterparty, fulfills the note — the promise made when the money was borrowed\n→ DR Notes Payable, CR Cash"
+      }, {
+        "heading" : "Lending (Notes Receivable)",
+        "content" : "SP can also be the lender:\n\n**Example: Lend $5,000 to supplier**\n- has-counterparty: Supplier\n- provides: $5,000 (cash)\n- requires: the supplier is to provide $5,000 plus interest at maturity\n- expects: 90% confident of collecting it\n\n→ DR Notes Receivable, CR Cash\n\nRead that against the credit sale from the credit lesson and it is the same shape. **requires** is what creates the asset — the borrower is bound, exactly as a credit customer is — and **expects** sits beside it because repaying is the borrower's decision, not SP's. Lending money differs from selling on credit only in what SP handed over: cash rather than merchandise.\n\n**Interest revenue accrual:**\n- reports: revenue (accrual basis)\n- requires: the borrower is to provide the interest\n→ DR Interest Receivable, CR Interest Revenue\n\nThe mirror of the expense accrual, promise and all. No exchange marks the day — a month passed on a note that already exists — so `reports` states the amount, and `requires` says who is to pay it. Naming the borrower is what makes the claim Interest Receivable.\n\nLending is the mirror of borrowing — the same assertions apply in reverse."
+      } ],
+      "quiz" : [ {
+        "id" : "l7-q1",
+        "question" : "How does a Notes Payable differ from Accounts Payable?",
+        "choices" : [ "Notes Payable is for smaller amounts", "Notes Payable is a formal written promise, usually with interest", "Accounts Payable always involves equipment", "There is no difference" ],
+        "correct" : 1,
+        "explanation" : "Notes Payable are **formal written promises** to pay, typically involving interest and a specific maturity date. Accounts Payable are less formal obligations from routine purchases on credit."
+      }, {
+        "id" : "l7-q2",
+        "question" : "Which assertions describe SP borrowing $10,000 from a bank via a promissory note?",
+        "choices" : [ "provides cash, has-counterparty", "receives cash, requires future repayment, has-counterparty", "reports revenue, receives cash", "expects cash, has-counterparty" ],
+        "correct" : 1,
+        "explanation" : "SP **receives** cash, **requires** future repayment (creating Notes Payable), and the bank is the **counterparty**. This is like a credit purchase — receives now, pays later."
+      }, {
+        "id" : "l7-q3",
+        "question" : "When SP accrues interest expense on a loan, what is the journal entry?",
+        "choices" : [ "DR Cash, CR Interest Revenue", "DR Interest Expense, CR Interest Payable", "DR Notes Payable, CR Cash", "DR Interest Payable, CR Interest Expense" ],
+        "correct" : 1,
+        "explanation" : "Interest accrual **reports** an expense and **requires** future payment: DR Interest Expense (recognizing the cost), CR Interest Payable (creating the obligation)."
+      }, {
+        "id" : "l7-q4",
+        "question" : "When SP lends money to a supplier, which assertion creates the Notes Receivable?",
+        "choices" : [ "requires (cash)", "provides (cash)", "expects (cash)", "reports (revenue)" ],
+        "correct" : 0,
+        "explanation" : "**requires** creates the Notes Receivable. The borrower is bound to repay, and a promise is what makes an asset — whichever way it runs. SP also **provides** the cash now, and **expects** records how likely repayment is, which affects the allowance rather than the receivable."
+      } ]
+    },
+    "5" : {
+      "title" : "Level 5: Adjusting Entries",
+      "subtitle" : "Match revenues and expenses to the correct period",
+      "orientation" : {
+        "framing" : "Two new words. **reports**, because every entry so far followed from something that happened, and these follow from time passing: with no exchange to fix the amount, the business has to state it and say how it was worked out. And **fulfills**, for when what happened is an earlier promise being kept.",
+        "protocol" : [ "There is no event to read. Ask instead: **what did the passing of the period do?**", "Something was used up quietly, or something was earned or incurred before any money changed hands.", "Then: which event in the record is this about, and how much of it falls in this period? — **reports**: the event it selects, the basis, and the amount worked out from what that event says.", "Then, as always: does this leave somebody owing something? — **requires**", "Or does it keep a promise already on the books — an advance now earned? — **fulfills**, naming it" ],
+        "example" : {
+          "narrative" : "On December 31, SP reports the year's depreciation on the $3,000 printer it bought on January 3, which it expects to use for five years.",
+          "assertions" : [ "has-date: December 31", "reports: $600 expense, from the printer purchase, as this year's share of its useful life ($3,000 ÷ 5 years, 12 of 12 months)" ],
+          "entry" : [ "DR Depreciation Expense $600", "CR Accumulated Depreciation $600" ]
+        },
+        "pair-heading" : "The same expense, a different credit",
+        "pair" : {
+          "same" : "At the end of the period, the business **reports** an expense that no exchange produced.",
+          "a" : {
+            "when" : "…the printer's cost, spread over the years it will be used",
+            "becomes" : "Accumulated Depreciation — the printer is carried at less"
+          },
+          "b" : {
+            "when" : "…wages employees have earned but not yet been paid; **requires** names who is owed",
+            "becomes" : "Wages Payable — owed to the employees"
+          },
+          "point" : "Both reduce this period's income. What differs is the credit: depreciation uses up part of something the business already holds; an accrual records a debt to someone who has done the work."
+        },
+        "effect" : {
+          "holds" : "Before: the printer carried at $3,000. After: carried at $2,400 — $600 of its usefulness used up this year. No cash moved.",
+          "may-or-must" : "Nothing is owed to anyone, before or after. An accrual would add a promise — **requires** — and that is the difference you can see in the assertions."
+        },
+        "reminder" : "An adjusting entry records what the passing of time did. There is no exchange to read, so **reports** states the amount and how it was worked out."
+      },
+      "sections" : [ {
+        "heading" : "End-of-Period Adjustments",
+        "content" : "At the end of each accounting period, adjusting entries make sure revenues and expenses are recorded in the **correct period**. That is the **accrual basis** of accounting: under the **revenue recognition principle**, revenue is recorded when it is earned, and under the **expense recognition (matching) principle**, expenses are recorded when they are incurred to earn it — whenever the cash moves.\n\nYou have already done this once. In the credit lesson, a credit sale recorded revenue the day the goods went out, not the day the money arrived, because providing the goods is what earned it. Adjusting entries apply the same rule where no exchange marks the moment, only the passing of time.\n\nThey come in two kinds:\n- **Accruals** — earned or incurred *before* cash moves. **Accrued revenue** (earned, but not collected) and **accrued expenses** (incurred, but not yet paid), such as wages employees have earned.\n- **Deferrals** — cash moved *first*. **Unearned revenue** (cash received in advance) becomes revenue as it is earned, and a **prepaid expense** (cash paid, expense not yet incurred) becomes an expense as it is used up.\n\n**Depreciation** works like a prepaid expense over a longer life: the cost of an asset used for years, spread over those years."
+      }, {
+        "heading" : "The 'Reports' Assertion",
+        "content" : "Adjusting entries add one new assertion, and it carries the weight here:\n\n**reports** — Explicitly recognizes a calculated amount based on some method or basis\n\nIt states an amount that no exchange produced.\n\nUp to now, journal entries have followed from what happened in the transaction. You didn't need to assert 'this is revenue' because revenue emerged from the exchange pattern (providing goods for payment). You didn't need to assert 'this is an expense' because the cost followed from providing inventory.\n\nBut adjusting entries are different. There's **no exchange** to derive from. Equipment silently loses value. Interest accumulates daily. Prepaid benefits expire. These need **explicit recognition** — you must assert what's being recognized and how it was calculated.\n\nCommon bases:\n- **systematic-allocation** — Depreciation (spreading cost over time)\n- **estimation** — Bad debts (predicting future losses)\n- **accrual** — Wages/interest (recognizing expense before payment)\n- **time-based** — Prepaid expenses (recognizing expired benefits)\n\n**A note on the journal entries.** An assertive record holds assertions, not journal entries. The entries in these lessons are what double-entry would record for the same events. For most events, double-entry's accounts already hold the totals the statements need, which is why only these end-of-period adjustments have to be worked out. In an assertive record, every total on a statement is a report: the year's sales as much as the wages still owed.\n\nNothing is exchanged when a report is issued, so there is no **has-counterparty**. Where somebody is owed — employees for wages, a lender for interest — **requires** names them."
+      }, {
+        "heading" : "Depreciation",
+        "content" : "Equipment is used up over the years it serves. Its cost is spread over those years, and each year reports its share.\n\nA depreciation report is a report like the ones in the Reporting lesson, over one event instead of many. It **selects** the event that brought the equipment in, and **calculates** this period's share of its useful life from what that event says: what the equipment cost, what it will be worth at the end, how long its **allows** holds, and how much of this year it has been held. The useful life is that length of time: how long having the equipment allows what it was bought to do.\n\n*On December 31, SP reports the year's depreciation on the $3,000 printer it bought on January 3, with a five-year life and no salvage value.*\n\n::assertions\nhas-date: December 31\nreports: $600 expense, from the printer purchase, as this year's share of its useful life\n::\n\n$3,000 over 5 years is $600 a year, and the printer served all twelve months of this year. Bought on April 1, it would have served nine, and the share would be $450.\n\n::journal\nDR Depreciation Expense $600\nCR Accumulated Depreciation $600\n::\n\nThe credit is not to Equipment. What has been used up so far accumulates beside the asset in **Accumulated Depreciation**, a **contra-asset**, so the balance sheet shows both what the printer cost and how much of that is gone."
+      }, {
+        "heading" : "Accrued Expenses and Prepaid Expenses",
+        "content" : "**Accrued expenses** (incurred, but not yet paid): employees have worked but payday hasn't arrived, or interest has built up on a loan. The promise to pay is already in the record — it was made when the employees did the work, or when the loan was signed. At the end of the period, the business reports the expense that has built up:\n\n::assertions\nreports: wage expense, on an accrual basis\n::\n\nThe report does not create the debt. It gathers what the record already says is owed, so the statements can show it. Who is owed names the payable: employees give **Wages Payable**, a lender gives **Interest Payable**.\n\n→ DR Wage Expense, CR Wages Payable\n\n**Prepaid expenses** (cash paid, expense not yet incurred): insurance or rent paid in advance is used up as time passes. At the end of the period the business reports the part that was used up this period — a report that **selects** the prepayment and **calculates** the share of its term that fell in the period.\n\n*On December 31, SP reports the year's insurance expense. On April 1 it paid Cardinal Mutual $1,200 for twelve months of cover.*\n\n::assertions\nhas-date: December 31\nreports: $900 expense, from the April 1 prepayment, as this year's share of its term\n::\n\n$1,200 over twelve months is $100 a month, and nine of those months — April through December — fell in this year. The other three are next year's.\n\n::journal\nDR Insurance Expense $900\nCR Prepaid Expense $900\n::\n\nWhat was used up was part of the prepaid asset, so the prepaid asset goes down by the same share.\n\n**Why adjusting entries need `reports` but sales don't:**\n\nA sale changes the financial statements by *happening*. The day the shirts go out, the entry is made, and the accounts carry it from then on: the year's sales revenue is simply every sale added up.\n\nA prepaid expense, an unpaid wage or the printer changes the statements by *existing*. Nothing happens on any particular day — a little of the insurance is used up every day, wages build up every hour worked, the printer wears a little every month. No event marks those changes, so at the end of the period the business has to work out what time has done, and say so. This is one of the uses for **reports**: the amount, and how it was worked out."
+      }, {
+        "heading" : "Unearned Revenue: Keeping a Promise",
+        "content" : "In the credit lesson, a customer paid ahead for shirts not yet made. The business recorded the cash and a promise — **requires** it to provide the shirts — and the promise sat on the books as **Unearned Revenue** (cash received in advance), a liability.\n\n*On March 20, Blue Heron Printing delivers 12 of the 24 shirts LocalSportsTeam paid $600 for in advance. That much of the advance is now earned: $300.*\n\nNothing is exchanged today; the money came in weeks ago. What happened is that the business kept part of a promise, and that needs one more word:\n\n**fulfills** — names the earlier promise this event keeps.\n\n::assertions\nhas-date: March 20\nreports: $300 revenue, earned\nfulfills: the advance LocalSportsTeam paid on February 1\n::\n\n::journal\nDR Unearned Revenue $300\nCR Revenue $300\n::\n\n**reports** says how much has been earned and on what basis. **fulfills** says which promise it came out of — you choose it from the promises the record still holds open. The liability that promise put on the books is smaller by what was delivered, and the revenue is recognized now, when it was earned.\n\nThe same word records the promises kept most often of all: a customer paying for goods it bought on credit, and the business paying a supplier for goods it bought on credit.\n\n*On March 1, the chess club pays the $125 it owed for the shirts it bought on January 20.*\n\n::assertions\nhas-date: March 1\nhas-counterparty: the chess club\nreceives: $125 (cash)\nfulfills: the credit sale of January 20\n::\n\n::journal\nDR Cash $125\nCR Accounts Receivable $125\n::\n\n*On April 1, the business pays InkMasters the $40 it owes for ink delivered on March 2.*\n\n::assertions\nhas-date: April 1\nhas-counterparty: InkMasters\nprovides: $40 (cash)\nfulfills: the ink bought on credit on March 2\n::\n\n::journal\nDR Accounts Payable $40\nCR Cash $40\n::\n\nNothing is sold or bought on either day. The revenue was earned when the shirts went out; the ink came in when the promise was made. Paying clears what the promise put on the books — a claim, or a debt — and **fulfills** says which one.\n\nYou will meet **fulfills** again whenever a promise is kept: a declared dividend paid, a loan repaid, accrued interest settled. It is always the same question — *which earlier promise does this keep?* — and the answer always comes from the record."
+      } ],
+      "quiz" : [ {
+        "id" : "l5-q1",
+        "question" : "Why do adjusting entries need the 'reports' assertion when sales don't?",
+        "choices" : [ "Because adjusting entries are more important", "Because there's no exchange pattern to derive from — recognition must be explicit", "Because sales never affect expenses", "Because reports is only for the balance sheet" ],
+        "correct" : 1,
+        "explanation" : "In sales, revenue emerges from the assertion pattern (providing goods for payment). In adjusting entries, there's **no exchange** — depreciation, accruals, and prepaid consumption must be explicitly asserted through **reports** with a calculation basis."
+      }, {
+        "id" : "l5-q2",
+        "question" : "Why don't adjusting entries have a 'has-counterparty' assertion?",
+        "choices" : [ "Because they always involve cash", "Because they are estimates, not actual transactions", "Because nothing is exchanged with another party that day", "Because they only affect the income statement" ],
+        "correct" : 2,
+        "explanation" : "Nothing is exchanged on the day of an adjusting entry: no one hands the business anything or takes anything from it. **has-counterparty** is for exchanges. Where somebody is owed — employees, for accrued wages — **requires** names them."
+      }, {
+        "id" : "l5-q3",
+        "question" : "What is the journal entry for recording monthly depreciation on equipment?",
+        "choices" : [ "DR Equipment, CR Cash", "DR Depreciation Expense, CR Equipment", "DR Depreciation Expense, CR Accumulated Depreciation", "DR Accumulated Depreciation, CR Depreciation Expense" ],
+        "correct" : 2,
+        "explanation" : "Depreciation recognizes the expense (debit) and reduces the asset's book value through the contra-asset Accumulated Depreciation (credit), not by crediting Equipment directly."
+      }, {
+        "id" : "l5-q4",
+        "question" : "Which assertions describe accruing wages that employees have earned but not yet been paid?",
+        "choices" : [ "provides cash, has-counterparty", "reports expense (accrual), requires future payment", "receives physical units, reports expense", "consumes asset-value, creates liability" ],
+        "correct" : 1,
+        "explanation" : "Wage accrual **reports** an expense (on an accrual basis — incurred but not paid) and **requires** future payment (creating Wages Payable). No cash changes hands yet."
+      }, {
+        "id" : "l5-q6",
+        "question" : "A customer pays $125 it owed for shirts bought on credit last month. What does the business record?",
+        "choices" : [ "Revenue of $125, because money came in", "receives $125, fulfills the credit sale — clearing Accounts Receivable", "A new credit sale", "Nothing, because the sale was already recorded" ],
+        "correct" : 1,
+        "explanation" : "The revenue was recognized when the shirts went out. Today a promise is kept: **receives** the money, **fulfills** the credit sale, and the claim it put on the books — Accounts Receivable — is cleared."
+      }, {
+        "id" : "l5-q5",
+        "question" : "A customer paid $600 in advance for 24 shirts. Today the business delivers 12. Which assertions record what happened today?",
+        "choices" : [ "provides 12 shirts, receives $300, has-counterparty", "reports $300 revenue earned, fulfills the advance", "requires the customer to pay $300", "reports $600 revenue earned" ],
+        "correct" : 1,
+        "explanation" : "No money moves today — it came in with the advance. What happens is that half the promise is kept: **reports** the $300 earned, and **fulfills** names the advance it came out of. Unearned Revenue goes down by $300 and Revenue goes up by the same."
+      } ]
+    },
+    "6" : {
+      "title" : "Level 6: Equity Transactions",
+      "subtitle" : "Record stock issued to owners, and dividends",
+      "orientation" : {
+        "framing" : "No new words again. What is new is who is on the other side — and that an owner is not a customer, however similar the money looks.",
+        "protocol" : [ "Read the exchange exactly as you always have: what went out, what came in, who was on the other side.", "Then ask the question this lesson turns on: **is that counterparty an owner?**", "If they are, what the business hands over is a claim on itself — not goods, not a service.", "For a dividend, read it twice: the declaration promises (**reports** and **requires**), and the payment later keeps that promise — **fulfills**, naming the declaration." ],
+        "example" : {
+          "narrative" : "On April 2, Pat invests $20,000 in SP in exchange for a 20% ownership interest.",
+          "assertions" : [ "has-date: April 2", "has-counterparty: Pat (owner)", "receives: $20,000 (cash)", "provides: ownership units" ],
+          "entry" : [ "DR Cash $20,000", "CR Common Stock $20,000" ]
+        },
+        "pair" : {
+          "same" : "SP **receives** $20,000 from a counterparty.",
+          "a" : {
+            "when" : "…having provided printed t-shirts",
+            "becomes" : "Sales Revenue"
+          },
+          "b" : {
+            "when" : "…having provided a share of the business itself",
+            "becomes" : "Common Stock"
+          },
+          "point" : "Identical money, identical assertion. What SP gave back is the whole difference between earning and being funded — and only one of them makes the business better off by its own effort."
+        },
+        "effect" : {
+          "holds" : "Before: $9,850 cash. After: $29,850. The business holds more, and has done nothing to earn it.",
+          "may-or-must" : "Before: nothing. After: Pat has a claim on the business that no repayment date attaches to. That is what makes it equity rather than a loan."
+        },
+        "reminder" : "Revenue is not \"money came in.\" It is money that came in because something was provided to a customer."
+      },
+      "sections" : [ {
+        "heading" : "Owner Transactions",
+        "content" : "So far, we've focused on operating transactions — buying, selling, producing, and adjusting. Now we'll record transactions with **owners**:\n\n- **Owner investments** — Putting money into the business, for stock\n- **Stock issuance** — Corporations selling shares\n- **Dividends** — Returning profits to stockholders\n\nThese transactions affect **equity**, not revenue or expense."
+      }, {
+        "heading" : "Owner Investments",
+        "content" : "When an owner contributes capital:\n\n**Example: Pat invests $20,000 for 20% ownership**\n- has-counterparty: Pat (owner)\n- receives: $20,000 (cash)\n- provides: ownership units\n\n→ **Journal Entry:** DR Cash $20,000, CR Common Stock $20,000\n\nNote: This isn't revenue! The company isn't earning money — it's receiving investment."
+      }, {
+        "heading" : "Dividends",
+        "content" : "**Dividends** return profits to stockholders (two-step process):\n\n**Declaration:** reports a distribution, requires a future cash payment to the stockholders\n→ DR Dividends, CR Dividends Payable\n\nDividends is a temporary account, like an expense: it is closed to Retained Earnings at year end. Nothing has been paid yet — the declaration is a promise, and the payable is what the promise puts on the books.\n\n**Payment:** provides cash, has-counterparty (the stockholders), fulfills the declaration — the promise this payment keeps\n→ DR Dividends Payable, CR Cash\n\nNote: Dividends are not an expense. They are a distribution of the business's earnings to its stockholders."
+      }, {
+        "heading" : "The Equity Pattern",
+        "content" : "**Key insight:** Equity transactions change the balance sheet composition without affecting income.\n\n| Transaction | Effect on Assets | Effect on Equity |\n|-------------|-----------------|------------------|\n| Investment | + Cash | + Common Stock |\n| Dividend Declaration | No change | - Dividends (closed to Retained Earnings at year end), + Payable |\n| Dividend Payment | - Cash | - Payable |\n\nEquity transactions use the same assertion framework — provides, receives, requires, reports — but the accounts affected are equity accounts."
+      } ],
+      "quiz" : [ {
+        "id" : "l6-q1",
+        "question" : "When an owner invests $10,000 cash into the business, is this revenue?",
+        "choices" : [ "Yes — the business is receiving money", "No — it's an equity investment, not earned revenue", "Yes — it increases the cash account", "No — it's an expense" ],
+        "correct" : 1,
+        "explanation" : "Owner investment is **not revenue**. Revenue is earned from business operations. An investment increases equity (Common Stock), not revenue. DR Cash, CR Common Stock."
+      }, {
+        "id" : "l6-q2",
+        "question" : "SP's board declared a $500 dividend in March, and SP pays it in April. Which assertions record the payment?",
+        "choices" : [ "reports $500 expense, provides cash", "provides $500 cash, has-counterparty the stockholders, fulfills the declaration", "provides cash, receives ownership units", "requires the stockholders to pay $500" ],
+        "correct" : 1,
+        "explanation" : "The payment keeps the promise the declaration made: **provides** the cash to the stockholders and **fulfills** the declaration. That clears Dividends Payable: DR Dividends Payable, CR Cash. It is not an expense."
+      }, {
+        "id" : "l6-q3",
+        "question" : "In the two-step dividend process, what happens at declaration?",
+        "choices" : [ "Cash is paid to stockholders", "Dividends is debited and a payable is created — Retained Earnings falls only when Dividends is closed at year end", "Revenue is recorded", "Equipment is distributed to owners" ],
+        "correct" : 1,
+        "explanation" : "At declaration, the board commits to paying dividends: **Retained Earnings decreases** (debit) and **Dividends Payable is created** (credit). Cash doesn't move until the payment step."
+      } ]
+    },
+    "1" : {
+      "title" : "Level 1: Credit Transactions",
+      "subtitle" : "Obligations, expectations, and the time dimension",
+      "orientation" : {
+        "framing" : "This lesson adds one assertion. With it, the business can say what a party owes, in either direction.",
+        "protocol" : [ "Everything from the first lesson still applies: what moved today, and what for.", "Then: was a promise made about the future? — **requires**, naming who must do what, by when", "Then: is the outcome in the business's hands? If not, how likely is it? — **expects**" ],
+        "example" : {
+          "narrative" : "On February 3, SP sells 25 printed t-shirts to CampusBoutique. CampusBoutique agrees to pay $625 within 30 days.",
+          "assertions" : [ "has-date: February 3", "has-counterparty: CampusBoutique", "provides: 25 printed t-shirts (physical units)", "requires: SP is to receive $625 by March 5 — the customer's promise", "expects: 92% confident of receiving it" ],
+          "entry" : [ "DR Accounts Receivable $625", "CR Sales Revenue $625" ]
+        },
+        "pair" : {
+          "same" : "The business makes one assertion, **requires**, about money that has not yet changed hands.",
+          "a" : {
+            "when" : "Goods came IN, and money is to go out",
+            "becomes" : "Accounts Payable — a debt"
+          },
+          "b" : {
+            "when" : "Goods went OUT, and money will come in",
+            "becomes" : "Accounts Receivable — a claim"
+          },
+          "point" : "The same word, in the same place in the sentence. Which way the goods went is the entire difference between owing and being owed."
+        },
+        "effect" : {
+          "holds" : "Before: 25 shirts. After: no shirts, and a claim on CampusBoutique worth $625.",
+          "may-or-must" : "Before: nothing owed either way. After: somebody else must pay — and SP has recorded how sure it is they will. That confidence is not reflected in the journal entry, but is used to create the allowance for doubtful accounts at period end."
+        },
+        "reminder" : "One new assertion: requires. It records the presence of an unmet obligation."
+      },
+      "sections" : [ {
+        "heading" : "Buying Now, Paying Later",
+        "content" : "In the first lesson everything happened at once: cash out, goods in, done.\n\n*The garage fixes your car this morning and hands you an invoice, payable in 30 days. You drive away owing them money.*\n\nYou owe **the garage** — the people who did the work. That is what makes it credit, and businesses do it constantly: buying **on credit**, or \"on account\".\n\nSo on the day the ink cartridges arrive, what happened? You received cartridges and provided nothing. No money changed hands, but a promise did: **you now owe money**.\n\nThis lesson is about recording promises."
+      }, {
+        "heading" : "New Assertion: 'Requires' (a Promise Someone Must Keep)",
+        "content" : "**requires** — records a promise: a named party must do a specific thing by a specific date. Most often it is the business's own promise.\n\nWhen SP buys ink cartridges on 30-day credit for $100, here's the full description of what happened that day:\n\n::assertions\nhas-date: the purchase date\nhas-counterparty: InkMasters\nreceives: 50 ink cartridges (physical units)\nrequires: SP must provide $100 (cash) by the due date\n::\n\nCompare that to a cash purchase, and notice **what changed**:\n\n- **provides is GONE** — SP hasn't given anything yet. Nothing went out today. Don't select it!\n- **requires is NEW** — it records the promise: money must go out later, by a due date.\n\nWhen you select **requires** in the platform, you'll fill in what must be provided (money), how much ($100), and by when (the due date). All three are in the transaction description.\n\nThe journal entry follows the same in/out logic as before, with one new account:\n\n::journal\nDR Raw Materials Inventory $100\nCR Accounts Payable $100\n::\n\nCartridges came in (debit, same as always). But instead of cash going out, a **debt** was created. Accountants call money you owe vendors **Accounts Payable**. A **requires** asserting that SP owes a counterparty is what accountants call a **liability**."
+      }, {
+        "heading" : "Promises and Probabilities",
+        "content" : "**requires** records a promise. **expects** records a probability. They are different kinds of statements, not two halves of one choice: a transaction may carry one, the other, both, or neither.\n\n**expects** is new in this lesson. In the first lesson **allows** said what having the shirts makes possible, and said nothing about what will happen. **expects** is the assertion for that: a future event, with a number on how sure the business is of it. Here it points at somebody else's action. A business can also point it at its own plans, such as the price it expects a batch of shirts to sell for. That is a forecast, and you will meet it in the Reporting lesson.\n\n**requires** — a named party must do a specific thing by a specific date. Either direction: SP owes, or SP is owed.\n\n**expects** — how likely an outcome is, with a confidence level.\n\n*A customer owes SP $250.* Both. **requires** records the promise — that is where Accounts Receivable comes from — and **expects** records how likely the money is to arrive: say 92%.\n\n*SP owes InkMasters $100.* The promise: **requires**. That is Accounts Payable.\n\n*SP pays a vendor in advance.* Whether the goods turn up relies on the vendor, so SP records how sure it is using **expects**.\n\nNote that we use **expects** to record other people's promises but not our own. Theoretically we could, and there are circumstances such as financial distress when we probably should. This platform assumes a that we intend to keep our own promises with 100% probability. But an **expects** assertion could be added to these events if there is doubt about whether we will keep our promise."
+      }, {
+        "heading" : "Selling on Credit: The Other Chair",
+        "content" : "Now flip it around: this time **SP is the one who delivers first and waits to be paid**; in our earlier example, this is the garage's side of the story. A customer takes SP's t-shirts today and promises to pay later.\n\n**Example: SP sells 10 printed t-shirts to CampusBoutique on 30-day credit for $250.**\n\nWalk through the four questions plus the new one:\n\n- When? The sale date. (**has-date**)\n- Who? CampusBoutique. (**has-counterparty**)\n- What went out? 10 printed t-shirts. (**provides** — yes, provides! SP gave up real shirts today.)\n- What came in? *Nothing yet* — no receives.\n- Any promise? Yes: the customer must pay $250 by the due date. (**requires** — recorded from SP's side, as what SP *is to receive*. Provides and receives are always SP's own actions; SP never \"provides\" something a customer hands over.)\n\nAnd now the part SP does not control: will this customer actually pay? So SP records that too:\n\n- How confident is SP of actually getting paid? (**expects**, with a confidence level — say 92%)\n\n::assertions\nhas-date: the sale date\nhas-counterparty: CampusBoutique\nprovides: 10 printed t-shirts (physical units)\nrequires: SP is to receive $250 (cash) by the due date — the customer's promise\nexpects: 92% confident of receiving that $250\n::\n\nThe confidence number isn't busywork: at year-end it feeds directly into estimating how much of what customers owe will actually arrive (accountants call this *bad debt*). You're exercising real accounting judgment when you set it.\n\n**The journal entry:** a promise from a customer is money SP is owed. This promise becomes an **asset** named **Accounts Receivable**. And giving up goods in exchange for a payment promise? GAAP calls that **Revenue**:\n\n::journal\nDR Accounts Receivable $250\nCR Sales Revenue $250\n::\n\nNotice *when* the revenue appears: today, the day the shirts went out — not next month when the money arrives. SP has done its part, and what is left is a claim on the customer. Recording revenue when it is earned rather than when it is collected is at the heart of accrual accounting, and a credit sale is a simple place where you can see the difference."
+      }, {
+        "heading" : "Paying in Advance (Both Directions)",
+        "content" : "Two last patterns — this time the MONEY moves first and the goods or services come later. Same tools, same question about who controls the outcome.\n\n**A customer pays SP in advance** (say, a $500 deposit for a big custom order):\n\n- receives: $500 cash — money came IN today\n- requires: SP must deliver the shirts by the promised date\n- Is the promise in SP's hands? Yes. SP decides whether it delivers, so there is nothing to estimate: **expects** is optional (usually left off)\n\n::journal\nDR Cash $500\nCR Unearned Revenue $500\n::\n\nThat credit line might surprise you: SP got cash but hasn't EARNED it yet — SP owes the customer shirts. An unearned advance is a **liability** (accountants call it *Unearned Revenue*). It flips to real revenue when SP delivers.\n\n**SP pays a vendor in advance** (say, $600 for a year of insurance):\n\n- provides: $600 cash — money went OUT today\n- expects: SP will receive coverage over the coming year, with a confidence level\n- Is there a promise? Yes. The policy binds the insurer to provide coverage, so **requires** records it, the same as any other promise.\n- Is the promise in SP's hands? **No**. The insurer delivers, not SP, so SP also records how sure it is of getting what it paid for → **expects**.\n\n::journal\nDR Prepaid Expense $600\nCR Cash $600\n::\n\nSP paid but hasn't USED anything yet. The right to future coverage is something SP owns: an **asset** (*Prepaid Expense*).\n\n**The whole level in one table:**\n\n| Situation | Who must act? | In SP's hands? | Assertions |\n|-----------|-----------|---------------|-----------|\n| Credit purchase | SP owes vendor | Yes — SP decides whether it pays | **requires** (expects optional) |\n| Credit sale | Customer owes SP | No — SP cannot make them pay | **requires** + **expects** |\n| Customer pays in advance | SP owes delivery | Yes — SP decides whether it delivers | **requires** (expects optional) |\n| SP pays in advance | Vendor owes delivery | No — the vendor delivers, not SP | **requires** + **expects** |\n\nEvery row records the promise with **requires**. What the third column decides is whether a probability goes beside it: **is the outcome in SP's hands?** If it is, we assume 100%. If it is not, **expects** records how likely the promise is to be kept.\n\n**The promise determines the account classification.**  The same assertion, **requires**, under different conditions:\n\n- In a credit purchase or a credit sale it stands **in place of** money that did not move. So the line that would have been Cash is something else instead: **Accounts Payable** when SP owes, **Accounts Receivable** when SP is owed.\n- In a prepayment it sits **beside** money that really did move. Cash is still credited and the promise is what SP got in exchange. This is a **prepaid Expense** when SP paid ahead. It is **Unearned Revenue** when SP was paid before delivering.\n\nThe account is determined by who makes the promise and for what. You can experiment with this during practice: place **requires** on different sides of the exchange and see what happens to the entry."
+      }, {
+        "heading" : "How to Approach Every Credit Problem",
+        "content" : "A recipe you can follow:\n\n**Step 1.** Read the narrative. Ask: did money move TODAY? Did goods move TODAY? Record only what actually moved: **provides** for out, **receives** for in. If it didn't move today, don't select it.\n\n**Step 2.** Ask: was a promise made about the FUTURE? If yes, select **requires** and fill in what must be provided, how much, and by when.\n\n**Step 3.** Ask who controls the outcome. If it is not SP — a customer paying, a vendor delivering — add **expects** with how sure SP is that it happens.\n\n**Step 4.** Date and counterparty, same as always.\n\n**Step 5.** Read your sentence back — does it retell the story? Submit, then study the derived journal entry panel: click each line and see which of your assertions produced it.\n\nIf you get stuck during practice, the **Review Tutorial** button brings you back here. Mistakes during practice are part of the process."
+      } ],
+      "quiz" : [ {
+        "id" : "l1-q1",
+        "question" : "When SP buys materials on credit, which assertions apply?",
+        "choices" : [ "receives, requires, expects, has-counterparty", "receives, requires, allows, has-counterparty", "provides, requires, allows, has-counterparty", "receives, expects, has-counterparty" ],
+        "correct" : 1,
+        "explanation" : "Credit purchases need **receives** (the goods), **requires** (obligation to pay), **allows** (what having the goods makes possible, as on any purchase), and **has-counterparty**. **expects** is optional here — paying is SP's own decision, so there is usually nothing to estimate, though nothing stops you."
+      }, {
+        "id" : "l1-q2",
+        "question" : "Why does a credit sale need BOTH 'requires' and 'expects'?",
+        "choices" : [ "They mean the same thing", "Requires creates the legal obligation; expects assesses whether the customer will actually pay", "Requires is for the goods; expects is for the cash", "Only the confidence level matters, not the obligation" ],
+        "correct" : 1,
+        "explanation" : "**Requires** establishes the legal payment obligation (the customer must pay). **Expects** captures SP's confidence that the customer will actually pay. Both are needed — the obligation exists regardless of confidence."
+      }, {
+        "id" : "l1-q3",
+        "question" : "What is the journal entry for a credit purchase of equipment?",
+        "choices" : [ "DR Cash, CR Equipment", "DR Equipment, CR Accounts Payable", "DR Accounts Payable, CR Equipment", "DR Equipment, CR Revenue" ],
+        "correct" : 1,
+        "explanation" : "SP **receives** equipment (debit) and **requires** future payment (credit to Accounts Payable). The asset comes in and a liability is created."
+      }, {
+        "id" : "l1-q4",
+        "question" : "A company records 'expects' at 100% on its own promise to pay a vendor next month. Is that wrong?",
+        "choices" : [ "Yes — expects is only for outcomes outside the company's control", "No — the company may record its confidence even in something it controls, and the entry is the same either way", "Yes — a company cannot be uncertain about itself", "No — but only because the amount is small" ],
+        "correct" : 1,
+        "explanation" : "Neither required nor forbidden. **requires** records the promise; **expects** records how likely an outcome is. Paying its own bills is in the company's hands, so there is usually nothing to estimate — but it may record a figure anyway. A number under 100% on its own promise would say something about its finances, and be worth noticing."
+      } ]
+    },
     "0" : {
       "title" : "Level 0: Cash Transactions",
-      "subtitle" : "Learn the basics of recording business exchanges",
+      "subtitle" : "Learn the basics of recording business exchanges.",
+      "orientation" : {
+        "framing" : "Every event in this lesson is a trade. The business says what it gave, what it got, and why it wanted the one in place of the other.",
+        "protocol" : [ "What went out? — **provides**", "What came in? — **receives**", "Who was on the other side? — **has-counterparty**", "When? — **has-date**", "And if something came in to keep: what does having it make possible? — **allows**" ],
+        "example" : {
+          "narrative" : "On January 8, SP purchases 50 blank t-shirts from TextileDirect for $150 cash, to print on.",
+          "assertions" : [ "has-date: January 8", "has-counterparty: TextileDirect", "provides: $150 (cash)", "receives: 50 blank t-shirts (physical units)", "allows: consuming them to make printed t-shirts" ],
+          "entry" : [ "DR Raw Materials Inventory $150", "CR Cash $150" ]
+        },
+        "pair" : {
+          "same" : "SP **provides** money and **receives** something, from a counterparty.",
+          "a" : {
+            "when" : "Receives a t-shirt printer, which allows turning blank shirts and ink into printed ones",
+            "becomes" : "Equipment"
+          },
+          "b" : {
+            "when" : "Receives 50 blank t-shirts, which allow consuming them to make printed ones",
+            "becomes" : "Raw Materials Inventory"
+          },
+          "c" : {
+            "when" : "Receives 50 blank t-shirts, which allow selling them on as they are",
+            "becomes" : "Merchandise Inventory"
+          },
+          "point" : "Same shirts, same money, same vendor: a different account classification. An asset's account is chosen according to the future use that having it allows."
+        },
+        "effect" : {
+          "holds" : "Before: $10,000 cash. After: $9,850 cash and 50 shirts. The business is no poorer — it swapped one asset for another.",
+          "may-or-must" : "Before: nothing. After: the business may print on 50 shirts, which it could not do yesterday. Nothing in the journal entry records that, and it is the reason they are raw materials rather than stock for sale."
+        },
+        "reminder" : "An account is not a name you look up. It is what falls out of what you said."
+      },
       "sections" : [ {
-        "heading" : "Your Story: You Run a T-Shirt Company",
-        "content" : "Welcome! In this course, **you** run SP's T-Shirt Company. You'll buy a printer, stock up on blank shirts and ink, print designs, and sell them.\n\nEvery business keeps a record of what happens — every purchase, every sale. That record is called the company's **books**, and keeping it accurately is what accounting *is*.\n\nYour job in Year 1 is to be the company's bookkeeper: things will happen in the business, and you will record them.\n\nDon't worry if you've never done anything like this. We'll go one small step at a time, and you'll get plenty of practice — with full feedback — before anything counts."
+        "heading" : "The Story: A T-Shirt Company",
+        "content" : "Welcome! The examples in these lessons follow SP's T-Shirt Company: it buys a printer, stocks up on blank shirts and ink, prints designs, and sells them. The practice problems come from other small shops like it, each with its own books.\n\nEvery business keeps a record of what happens — every purchase, every sale. That record is called the company's **books**, and keeping it accurately is what accounting *is*.\n\nYour job is to be the bookkeeper: things happen in a business, and you record them.\n\nDon't worry if you've never done anything like this. We'll go one small step at a time, and you'll get plenty of practice."
       }, {
         "heading" : "Recording = Describing What Happened",
-        "content" : "Here's the whole idea of this course in one sentence:\n\n**To record a transaction, you describe what happened — in a structured way.**\n\nThink about how you'd tell a friend about buying a coffee this morning:\n\n*\"This morning I paid $5 at Campus Coffee and got a latte.\"*\n\nThat one sentence contains four facts:\n- **When** it happened (this morning)\n- **Who** the other party was (Campus Coffee)\n- **What you gave** ($5)\n- **What you got** (a latte)\n\nThat's it. That's a complete record of a transaction. In this platform, each of those four facts is called an **assertion** — a statement about the transaction that is true. You'll record business events by selecting the assertions that describe them."
+        "content" : "Here's the whole idea in one sentence:\n\n**To record a transaction, you describe what happened in a structured way.**\n\nThink about how you'd tell a friend about buying a coffee this morning:\n\n*\"This morning I paid $5 at Campus Coffee and got a latte.\"*\n\nThat one sentence contains four facts:\n**When** it happened (this morning);\n**Who** the other party was (Campus Coffee);\n**What you gave** ($5);\n**What you got** (a latte)\n\nThat's it. That's a complete record of a transaction. In this platform, each of those four facts is called an **assertion** — a statement about the transaction that is true. You'll record business events by selecting the assertions that describe them."
       }, {
         "heading" : "Meet the Four Assertions",
-        "content" : "At this level you only need **four** assertions. Here they are, using the coffee example:\n\n**has-date** — *when* did it happen?\n(This morning. In business: the transaction date.)\n\n**has-counterparty** — *who* was the other party?\n(Campus Coffee. In business: the vendor you buy from, or the customer you sell to.)\n\n**provides** — *what did your company give up?*\n(The $5. \"Provides\" always describes what goes OUT of your company.)\n\n**receives** — *what did your company get?*\n(The latte. \"Receives\" always describes what comes IN to your company.)\n\n::assertions\nhas-date: this morning\nhas-counterparty: Campus Coffee\nprovides: $5 (money going out)\nreceives: 1 latte (a thing coming in)\n::\n\nEvery cash purchase you record at this level uses these four. When in doubt, ask the friend-telling-the-story questions: when? who? what went out? what came in?\n\nOne exception, and it matters: a machine bought to *make* things needs a fifth fact — what it is for. That is **allows** (\"this printer turns blank t-shirts into printed ones\"). Without it the record has a printer and no idea whether it is equipment or stock to resell, and it will say so. Shirts and ink don't need it; the printer does."
+        "content" : "Four assertions describe a simple exchange. Here they are, using the coffee example:\n\n**has-date** — *when* did it happen?\n(This morning. In business: the transaction date.)\n\n**has-counterparty** — *who* was the other party?\n(Campus Coffee. In business: the vendor you buy from, or the customer you sell to.)\n\n**provides** — *what did you give up?*\n(The $5. \"Provides\" always describes what goes OUT of your company.)\n\n**receives** — *what did you get?*\n(The latte. \"Receives\" always describes what comes IN to your company.)\n\n::assertions\nhas-date: this morning\nhas-counterparty: Campus Coffee\nprovides: $5 (money going out)\nreceives: 1 latte (a thing coming in)\n::\n\nEvery cash purchase you record in this lesson uses these four. When in doubt, ask the friend-telling-the-story questions: when? who? what went out? what came in?\n\nThose four describe the exchange itself. A business usually wants to record more: what it can do now that it could not do before. One more assertion carries that. **allows** states what having the thing makes possible. A t-shirt printer allows turning blank shirts into printed ones, and without **allows** the record cannot tell whether the printer is equipment or stock to resell. Blank shirts allow printing on them, and they also allow selling them as they are; the record cannot tell which this business is set up to do unless you say. There is no limit on how much an event may assert. A simple transaction just needs fewer assertions than a complicated one."
       }, {
         "heading" : "Two Kinds of Stuff: Money and Things",
-        "content" : "When you fill in **provides** and **receives**, the platform asks what *kind* of thing moved. At this level there are only two kinds:\n\n**monetary-unit** — money. Dollars. Cash.\n\n**physical-unit** — things. Blank t-shirts, ink cartridges, a t-shirt printer.\n\nIn a cash purchase, the pattern is always the same:\n- Your company **provides** money (monetary-unit)\n- Your company **receives** things (physical-unit)\n\nYou'll also enter *how much*: the dollar amount for the money, and the quantity (how many) for the things. Both numbers are right there in the transaction description — you never have to guess."
+        "content" : "When you fill in **provides** and **receives**, the platform asks what *kind* of thing moved. In this lesson there are three kinds:\n\nA **monetary-unit**. That is, money. Dollars. The menu calls it **cash**, because that is the one monetary unit this lesson uses.\n\nA **physical-unit**. That is, things: blank t-shirts, ink cartridges, a t-shirt printer. The menu calls them **physical units**.\n\n**A service**. Work done for the business — a technician servicing the printer — used up as it is done, so nothing is left to hold afterward. You will meet one in the practice round.\n\nIn a cash purchase, the pattern is always the same:\nYour company **provides** money (cash), and\n**receives** things (physical units)\n\nYou'll also enter *quantities*: the dollar amount for the money, and the quantity of the things."
+      }, {
+        "heading" : "What Does Having Them Allow?",
+        "content" : "One more thing, and it is the one that does the most work.\n\n*You buy 100 blank t-shirts for $500.* So does the shop across the road. Same shirts, same money, same supplier — and the two purchases are not the same transaction, because you are going to print on yours and they are going to sell theirs exactly as they are.\n\nNothing about a shirt tells you which. **You have to say.**\n\n::assertions\nhas-date: the purchase date\nhas-counterparty: TextileDirect\nprovides: $500 (cash)\nreceives: 100 blank t-shirts (physical units)\nallows: consuming them to make printed t-shirts\n::\n\nThat last one is **allows**: what the business can do now that it holds the shirts. It is the same assertion you make about a printer, and it decides the account in the same way:\n\n- Having them allows consuming them to make something → they are **raw materials**, an input.\n- Having them allows selling them as they are → they are **merchandise**, stock waiting for a buyer.\n- Having it allows making things, and it is still there afterward → it is **equipment**. That one is the printer.\n\n::journal\nDR Raw Materials Inventory $500\nCR Cash $500\n::\n\nEvery asset is something the business holds because of what holding it allows. That is what an asset is, and it is why the account follows from this one assertion.\n\n**allows** says what is possible. It does not say what will happen, or how sure anyone is. How sure anyone is of an outcome is a different assertion, **expects**, and you will meet it in the next lesson."
       }, {
         "heading" : "Worked Example, Step by Step",
-        "content" : "Let's record one together. Suppose you see this transaction:\n\n*\"On January 8, you purchase 50 blank t-shirts from TextileDirect for $150 cash.\"*\n\nHere is exactly what you'd do, click by click:\n\n**Step 1.** Read the sentence slowly. Find the four facts: the date (January 8), the other party (TextileDirect), what went out ($150), what came in (50 blank t-shirts).\n\n**Step 2.** **Has Date** is usually already selected with the date filled in — just check that it matches.\n\n**Step 3.** Click **Provides**. Choose **monetary-unit** (money went out), and enter the amount: 150.\n\n**Step 4.** Click **Receives**. Choose **physical-unit** (things came in), pick the item (blank t-shirts), and enter the quantity: 50.\n\n**Step 5.** Click **Has Counterparty** and enter who: TextileDirect.\n\n**Step 6.** Read your sentence back at the top of the panel — it should retell the story. Then click **Submit**.\n\n::assertions\nhas-date: January 8\nhas-counterparty: TextileDirect\nprovides: $150 (monetary-unit)\nreceives: 50 blank t-shirts (physical-unit)\n::\n\nThat's the entire skill at this level. Every problem is this same pattern with different details."
+        "content" : "Let's record one together. Suppose you see this transaction:\n\n*\"On January 8, you purchase 50 blank t-shirts from TextileDirect for $150 cash.\"*\n\nHere is exactly what you'd do, click by click:\n\n**Step 1.** Read the sentence slowly. Find the four facts: the date (January 8), the other party (TextileDirect), what went out ($150), what came in (50 blank t-shirts).\n\n**Step 2.** **Has Date** is already filled in with the date of the transaction. Check that it matches the date in the problem — January 8 here — not today's date.\n\n**Step 3.** Click **Provides**. Choose **cash** (money went out — cash is a monetary-unit), and enter the amount: 150.\n\n**Step 4.** Click **Receives**. Choose **physical units** (things came in), pick the item (blank t-shirts), and enter the quantity: 50.\n\n**Step 5.** Click **Has Counterparty** and enter who: TextileDirect.\n\n**Step 6.** Click **Allows** and say what having the shirts makes possible. You print on shirts, so: *consume them making something* → printed t-shirts.\n\n**Step 7.** Read your sentence back at the top of the panel — it should retell the story. Then click **Submit**.\n\n::assertions\nhas-date: January 8\nhas-counterparty: TextileDirect\nprovides: $150 (cash)\nreceives: 50 blank t-shirts (physical units)\nallows: consuming them to make printed t-shirts\n::\n\nFour of those say what moved. The fifth says what having the shirts allows, and it is the one that decides whether they land in Raw Materials or in Merchandise Inventory. Every purchase in this lesson is this same pattern with different details. Where nothing came in to keep (a service, say), there is nothing to say this about, so **allows** sits out."
       }, {
         "heading" : "Where the Journal Entry Comes From",
-        "content" : "Accountants summarize every transaction in a two-line format called a **journal entry**, using the words **debit** (DR) and **credit** (CR). You do NOT need to build these yourself — the platform builds them *from your assertions* and shows you the result.\n\nWhat the entry adds to your sentence is a **name for each thing** — an account — and the name says what that thing *is* to the business:\n\n::journal\nDR Raw Materials Inventory $150\nCR Cash $150\n::\n\nCash is money the business holds; it is an **asset** because it can be put to any future use. The shirts are an asset too, and a more specific one: they are held to be *used up* making printed shirts, and that future use is what \"Raw Materials Inventory\" means. A printer is held to *make* things and is still there afterwards, so it is \"Equipment\". Money spent on a repair buys nothing that lasts, so it is an **expense**. Every account name is an answer to the same question: *what is this for, and what is left afterwards?*\n\nThat is where your assertions come in. The record can only name a thing once it knows what it is for — and you are the one who says so. Which side each name goes on (debit or credit) is the accounting equation's job, and the rest of the course covers it; here, the platform fills that in for you.\n\nWatch the **derived journal entry panel** every time you record: it shows which of *your* assertions produced each line, and you can click any line to see *why the thing got that name*. When a line says \"(not yet classified)\", the record is telling you it doesn't know yet what the thing is for."
+        "content" : "Double-entry accountants record a transaction in a **journal entry** consisting of **debits** (DR) and **credits** (CR). For the purposes of this platform, you do NOT need to build these journal entries yourself: the platform builds them *from your assertions* and shows you the result. \n\nA journal entry places the monetary value of the transaction into two or more accounts that indicate what the transaction means to the business. \n\n::journal\nDR Raw Materials Inventory $150\nCR Cash $150\n::\n\nIn this example, cash is money the business holds. It is an **asset** because it can be put to future use. The shirts are an asset too, and a more specific one: they are held to be *consumed* making printed shirts. That future use is what \"Raw Materials Inventory\" indicates. A printer is held to *make* things and is still there afterward, so it is \"Equipment.\" Money spent on maintenance buys nothing that lasts, so it is an **expense**. Every account name is an answer to the same question: *what is this for, and what is left afterward?* \n\nThat is where your assertions come in. The system can only choose the accounts for your journal entry by knowing the effect of the transaction on the business, and you are the one who specifies that effect. Whether the amounts are recorded as debits or credits is based on the accounting equation. The platform fills in that part for you.\n\n**The same assertion somewhere else is a different transaction.** Nothing about a t-shirt decides anything; the arrangement does.\n\n| What you assert | What it lands in |\n|-----------------|------------------|\n| provides money, receives shirts | the shirts, in Raw Materials or Merchandise Inventory — your **allows** picks which |\n| provides shirts, receives money | Revenue, and the cost of those shirts in Cost of Goods Sold |\n\nSame four assertions. Swap which side the shirts are on and every account changes, because a business that hands over shirts and takes money has done something different from one that hands over money and takes shirts.\n\nWatch the **derived journal entry panel** every time you record: it shows which of *your* assertions produced each line, and you can click any line to see *why the thing got that name*. When a line says '(not yet classified)', the record is telling you it doesn't yet know the meaning of the transaction.\n\nThe panel is live: it redraws as you build, and nothing is recorded until you submit. So the cheapest way to see how much work a single assertion is doing is to take one away and watch. Remove **has-counterparty** from a sale and the Revenue line goes with it — because goods leaving with nobody on the other side is not a sale, and the platform will not pretend otherwise."
+      }, {
+        "heading" : "Selling: The Same Words, the Other Way Round",
+        "content" : "A sale uses the same four assertions. Only the direction changes: things go out, money comes in.\n\n::assertions\nhas-date: March 3\nhas-counterparty: CampusBoutique\nprovides: 10 printed t-shirts (physical units)\nreceives: $250 (cash)\n::\n\nNo **allows** here: what came in is money, and money can be put to any use without anyone saying so.\n\n**Revenue itself is not an assertion.** There is nothing to classify a sale as  *revenue*. Assertions record what happened: goods went to a customer, money came in. The revenue rules applied by this platform are GAAP's, the ones taught in ACCT 2101. Under those rules this event qualifies as revenue, recognized when the goods are provided. A different set of revenue recognition rules could recognize this pattern differently.\n\n**A sale under GAAP is composed of two entries.** The first records what the sale earned:\n\n::journal\nDR Cash $250\nCR Sales Revenue $250\n::\n\nThe second records what it cost. The shirts that went out cost the business something to make, and that cost belongs against this sale, as **Cost of Goods Sold**:\n\n::journal\nDR Cost of Goods Sold $100\nCR Finished Goods Inventory $100\n::\n\n**Which shirts went out?** The cost depends on which goods left, and only the record can say. A business may hold several batches of the same shirt, made or bought at different costs. Once your sale is recorded, the platform asks you to **name the batch** the goods came out of: it lists the batches the business holds, how many each has left, and what each one cost. **Any batch that holds those goods, with enough of them, is a fair answer.** The business decides which shirts it sold, and the cost of goods sold follows from that decision: name a batch that cost $5.00 a shirt and the sale costs $125; name one that cost $5.60 and the same sale costs $140 and shows $15 less profit. Same sale, same revenue, different cost — which is why the record keeps *which* batch and not just how many. Naming the batch the goods came out of is called **specific identification**: the cost of goods sold is the cost of the very units that were sold. Pick a batch that holds something else, or not enough, and it tells you — try again, nothing is lost."
       }, {
         "heading" : "Practice First — Mistakes Are Free",
-        "content" : "Next you'll take a short quiz on this reading, and then do a **practice round**.\n\nPractice problems are a sandbox: they do **not** go into your company's books, and you get complete feedback on every answer — what you got right, what you missed, and why. Get enough right and you'll unlock the real thing: recording Year 1 of your company's books.\n\nTwo things to remember once you ARE keeping the books:\n\n1. **Your books record whatever you enter.** Real bookkeeping doesn't stop you when you're wrong — errors sit in the records until someone finds them. (You'll do that finding yourself, later, at year-end.)\n\n2. **You can always come back here.** There's a *Review Tutorial* button whenever you need to re-read any of this — including during practice. Using it is smart, not cheating."
+        "content" : "Next you'll take a short quiz on this reading, and then do a **practice round**.\n\nPractice problems are a sandbox: nothing carries over from one to the next, and you get complete feedback on every answer — what you got right, what you missed, and why. Get enough right and the lesson is complete. A short check-in follows — what you can now say, and a quick look back at earlier lessons — and then the next lesson.\n\n**You can always come back here.** There's a *Review Tutorial* button whenever you need to re-read any of this, including during practice, and every finished lesson stays open to re-read. Using the tutorial is smart, not cheating."
       } ],
       "quiz" : [ {
         "id" : "l0-q0a",
@@ -399,9 +1025,9 @@
       }, {
         "id" : "l0-q1",
         "question" : "When SP buys blank t-shirts for $500 cash, which assertion describes what SP gives up?",
-        "choices" : [ "receives (monetary-unit)", "provides (monetary-unit)", "requires (monetary-unit)", "expects (monetary-unit)" ],
+        "choices" : [ "receives (cash)", "provides (cash)", "requires (cash)", "allows (cash)" ],
         "correct" : 1,
-        "explanation" : "SP **provides** cash (monetary-unit) to the supplier. 'Provides' always describes what your company gives up in an exchange."
+        "explanation" : "SP **provides** cash to the supplier. 'Provides' always describes what your company gives up in an exchange."
       }, {
         "id" : "l0-q2",
         "question" : "In a cash purchase, what does the 'has-counterparty' assertion indicate?",
@@ -417,74 +1043,66 @@
       }, {
         "id" : "l0-q4",
         "question" : "Which set of assertions correctly describes SP buying ink cartridges for $200 cash?",
-        "choices" : [ "provides physical-unit, receives monetary-unit, has-counterparty", "provides monetary-unit, receives physical-unit, has-counterparty", "requires monetary-unit, receives physical-unit, has-counterparty", "provides monetary-unit, creates physical-unit, has-counterparty" ],
+        "choices" : [ "provides physical units, receives cash, has-counterparty", "provides cash, receives physical units, has-counterparty", "requires cash, receives physical units, has-counterparty", "provides cash, creates physical units, has-counterparty" ],
         "correct" : 1,
-        "explanation" : "SP **provides** cash (monetary-unit), **receives** ink cartridges (physical-unit), and there is a vendor (**has-counterparty**). 'Requires' is for credit transactions, and 'creates' is for production."
-      } ]
-    },
-    "1" : {
-      "title" : "Level 1: Credit Transactions",
-      "subtitle" : "Obligations, expectations, and the time dimension",
-      "sections" : [ {
-        "heading" : "Buying Now, Paying Later",
-        "content" : "In Level 0, everything happened at once: you handed over cash, you got your stuff, done. But think about how life actually works:\n\n*You order a pizza online. The pizza arrives now — your card gets charged at the end of the month.*\n\nThe pizza place gave you something today and trusts you to pay later. Businesses do this constantly — it's called buying **on credit** (or \"on account\").\n\nHere's the recording puzzle: on the day the ink cartridges arrive, what actually happened? You RECEIVED cartridges... but you didn't provide anything yet. No money moved!\n\nSomething did happen, though — something real that must be recorded: **you now owe money**. A promise to pay was created. Level 1 is about recording promises."
+        "explanation" : "SP **provides** cash, **receives** ink cartridges (physical units), and there is a vendor (**has-counterparty**). 'Requires' is for credit transactions, and 'creates' is for production."
       }, {
-        "heading" : "New Assertion: 'Requires' (a Promise Someone Must Keep)",
-        "content" : "**requires** — records an obligation: someone MUST do something in the future.\n\nWhen SP buys ink cartridges on 30-day credit for $100, here's the full description of what happened that day:\n\n::assertions\nhas-date: the purchase date\nhas-counterparty: InkMasters\nreceives: 50 ink cartridges (physical-unit)\nrequires: SP must provide $100 (monetary-unit) by the due date\n::\n\nCompare that to a cash purchase, and notice **what changed**:\n\n- **provides is GONE** — SP hasn't given anything yet. Nothing went out today. Don't select it!\n- **requires is NEW** — it records the promise: money must go out later, by a due date.\n\nWhen you select **requires** in the platform, you'll fill in what must be provided (money), how much ($100), and by when (the due date). All three are in the transaction description.\n\nThe journal entry follows the same in/out logic as before, with one new account:\n\n::journal\nDR Raw Materials Inventory $100\nCR Accounts Payable $100\n::\n\nCartridges came in (debit, same as always). But instead of cash going out, a **debt** was created — accountants call money you owe vendors **Accounts Payable**. A `requires` where SP owes is what accountants call a **liability**."
-      }, {
-        "heading" : "The Second Question: Do We Want a Probability?",
-        "content" : "There's a second future-looking assertion:\n\n**expects** — records a *probability*: how sure the business is that something will actually happen, as a confidence level.\n\nThat is the whole distinction. **requires** records a promise. **expects** records a probability. So the question to ask of any promise is not \"whose fault is it if this fails\" but:\n\n**\"Do we want a probability on this?\"**\n\n*Case 1: SP promises to pay InkMasters.* SP knows whether it will pay its own bills, so there is usually nothing worth writing down: **requires** on its own will do. Nothing forbids an **expects** here — the entry is the same either way — but a number under 100% on your own promise says something about your own finances.\n\n*Case 2: a customer promises to pay SP.* Will they? Probably... and *probably* is a number. Some customers don't pay, and at year-end the business will need to say how much of what it is owed it really expects to collect. So SP records the promise (**requires**) *and* the probability (**expects**, say 92%).\n\n*Case 3: SP pays a vendor in advance.* The contract requires the vendor to deliver — so **requires** is perfectly reasonable, and a company sure of its vendor might record it. But the thing SP really wants on the record is how confident it is of getting what it paid for: **expects**. You may record both; the entry is the same either way.\n\nMemorize the question, not a list of cases: *is there a probability here I want written down?* If yes, **expects** carries it."
-      }, {
-        "heading" : "Selling on Credit: The Other Chair",
-        "content" : "Now flip the pizza situation around: this time, **SP is the pizza place.** A customer takes SP's t-shirts today and promises to pay later.\n\n**Example: SP sells 10 printed t-shirts to CampusBoutique on 30-day credit for $250.**\n\nWalk through the four questions plus the new one:\n\n- When? The sale date. (**has-date**)\n- Who? CampusBoutique. (**has-counterparty**)\n- What went out? 10 printed t-shirts. (**provides** — yes, provides! SP gave up real shirts today.)\n- What came in? *Nothing yet* — no receives.\n- Any promise? Yes: the customer must pay $250 by the due date. (**requires** — recorded from SP's side, as what SP *is to receive*. Provides and receives are always SP's own actions; SP never \"provides\" something a customer hands over.)\n\nAnd now the probability question: is there a number SP wants on the record? Yes — will this customer actually pay? So SP also records:\n\n- How confident is SP of actually getting paid? (**expects**, with a confidence level — say 92%)\n\n::assertions\nhas-date: the sale date\nhas-counterparty: CampusBoutique\nprovides: 10 printed t-shirts (physical-unit)\nrequires: SP is to receive $250 (monetary-unit) by the due date — the customer's promise\nexpects: 92% confident of receiving that $250\n::\n\nThe confidence number isn't busywork — at year-end it feeds directly into estimating how much of what customers owe will actually arrive (accountants call this *bad debt*). You're doing real accounting judgment when you set it.\n\n**The journal entry:** a promise from a customer is money SP is owed — accountants call that an **asset** named **Accounts Receivable**. And giving up goods in exchange for a payment promise? Double-entry calls that **Revenue**:\n\n::journal\nDR Accounts Receivable $250\nCR Revenue $250\n::\n\nNotice something important: \"revenue\" was never one of your assertions. You just described what happened — goods out, payment promised — and *revenue is the name double-entry gives that pattern*. Categories come from patterns of facts. That's the deepest idea in this course, arriving quietly."
-      }, {
-        "heading" : "Paying in Advance (Both Directions)",
-        "content" : "Two last patterns — this time the MONEY moves first and the goods or services come later. Same tools, same probability question.\n\n**A customer pays SP in advance** (say, a $500 deposit for a big custom order):\n\n- receives: $500 cash — money came IN today\n- requires: SP must deliver the shirts by the promised date\n- Probability question: SP knows whether it will deliver — nothing to estimate, so **expects** is optional (usually left off)\n\n::journal\nDR Cash $500\nCR Deferred Revenue $500\n::\n\nThat credit line might surprise you: SP got cash but hasn't EARNED it yet — SP owes the customer shirts. An unearned advance is a **liability** (accountants call it *Deferred Revenue*). It flips to real revenue when SP delivers.\n\n**SP pays a vendor in advance** (say, $600 for a year of insurance):\n\n- provides: $600 cash — money went OUT today\n- expects: SP will receive coverage over the coming year, with a confidence level\n- Probability question: is there a number SP wants on the record? **Yes** — how sure it is of getting what it paid for → **expects**. (The policy requires the insurer to deliver, so **requires** is fine to add as well; the entry doesn't change.)\n\n::journal\nDR Prepaid Expense $600\nCR Cash $600\n::\n\nSP paid but hasn't USED anything yet — the right to future coverage is something SP owns: an **asset** (*Prepaid Expense*).\n\n**The whole level in one table:**\n\n| Situation | Whose promise? | Probability wanted? | Assertions |\n|-----------|-----------|---------------|-----------|\n| Credit purchase | SP owes vendor | Usually not — SP's own promise | **requires** (expects optional) |\n| Credit sale | Customer owes SP | Yes — will they pay? | **requires** + **expects** |\n| Customer pays in advance | SP owes delivery | Usually not — SP's own promise | **requires** (expects optional) |\n| SP pays in advance | Vendor owes delivery | Yes — will SP get what it paid for? | **expects** (+ **requires** if you like) |\n\nOne question solves all four rows: **is there a probability here we want written down?** Your own promise → requires, nothing to estimate. Someone else's promise to you → expects carries the probability, and requires records the promise itself."
-      }, {
-        "heading" : "How to Approach Every Level 1 Problem",
-        "content" : "A recipe you can follow every single time:\n\n**Step 1.** Read the narrative. Ask: did money move TODAY? Did goods move TODAY? Record only what actually moved: **provides** for out, **receives** for in. If it didn't move today, don't select it.\n\n**Step 2.** Ask: was a promise made about the FUTURE? If yes, select **requires** and fill in what must be provided, how much, and by when — it's all in the narrative.\n\n**Step 3.** Ask the probability question: is there a number SP wants on the record — how sure it is of getting what it's owed or has paid for? If so → add **expects** with that confidence level.\n\n**Step 4.** Date and counterparty, same as always.\n\n**Step 5.** Read your sentence back — does it retell the story? Submit, then study the derived journal entry panel: click each line and see which of your assertions produced it.\n\nIf you get stuck during practice, the **Review Tutorial** button brings you back here. Mistakes in practice cost nothing — that's what it's for."
-      } ],
-      "quiz" : [ {
-        "id" : "l1-q1",
-        "question" : "When SP buys materials on credit, which assertions apply?",
-        "choices" : [ "receives, requires, expects, has-counterparty", "receives, requires, has-counterparty", "provides, requires, has-counterparty", "receives, expects, has-counterparty" ],
+        "id" : "l0-q5",
+        "question" : "How is revenue recognized in assertive accounting?",
+        "choices" : [ "Through a special 'reports revenue' assertion", "Revenue emerges from providing goods to a customer for monetary units", "The student must calculate revenue separately", "Revenue is only recorded at year-end" ],
         "correct" : 1,
-        "explanation" : "Credit purchases need **receives** (the goods), **requires** (obligation to pay), and **has-counterparty**. **expects** is optional here — it's SP's own promise, so there is usually no probability worth writing down, though nothing stops you."
+        "explanation" : "Revenue **emerges from the assertion pattern**. When SP provides goods and receives money from a customer, that exchange is a sale, and the platform credits Revenue. There's no separate revenue assertion."
       }, {
-        "id" : "l1-q2",
-        "question" : "Why does a credit sale need BOTH 'requires' and 'expects'?",
-        "choices" : [ "They mean the same thing", "Requires creates the legal obligation; expects assesses whether the customer will actually pay", "Requires is for the goods; expects is for the cash", "Only the confidence level matters, not the obligation" ],
+        "id" : "l0-q6",
+        "question" : "SP sells t-shirts that cost $100 to make for $250 cash. What is the FULL journal entry?",
+        "choices" : [ "DR Cash $250, CR Sales Revenue $250 only", "DR Cash $250, CR Sales Revenue $250; DR COGS $100, CR Finished Goods $100", "DR Revenue $250, CR Cash $250", "DR Cash $150, CR Sales Revenue $150 (net profit only)" ],
         "correct" : 1,
-        "explanation" : "**Requires** establishes the legal payment obligation (the customer must pay). **Expects** captures SP's confidence that the customer will actually pay. Both are needed — the obligation exists regardless of confidence."
-      }, {
-        "id" : "l1-q3",
-        "question" : "What is the journal entry for a credit purchase of equipment?",
-        "choices" : [ "DR Cash, CR Equipment", "DR Equipment, CR Accounts Payable", "DR Accounts Payable, CR Equipment", "DR Equipment, CR Revenue" ],
-        "correct" : 1,
-        "explanation" : "SP **receives** equipment (debit) and **requires** future payment (credit to Accounts Payable). The asset comes in and a liability is created."
-      }, {
-        "id" : "l1-q4",
-        "question" : "A company records 'expects' at 100% on its own promise to pay a vendor next month. Is that wrong?",
-        "choices" : [ "Yes — expects is only for other people's promises", "No — it's a probability the company chose to write down, and the entry is the same either way", "Yes — a company can't have a probability about itself", "No — but only because the amount is small" ],
-        "correct" : 1,
-        "explanation" : "Neither is required nor forbidden. **requires** records the promise; **expects** records a probability, and whether to write one down on your own promise is the company's call. If it did, and the number were under 100%, that would say something about the company's own finances — worth noticing."
+        "explanation" : "A sale is two entries: what it earned (DR Cash, CR Sales Revenue) and what it cost (DR Cost of Goods Sold, CR Finished Goods Inventory). Which shirts went out decides the cost — that is why you name the batch."
       } ]
     },
     "2" : {
       "title" : "Level 2: Production and Transformation",
       "subtitle" : "Transform raw materials into finished goods",
+      "continues?" : true,
+      "orientation" : {
+        "framing" : "Every event we've covered so far has had someone on the other side. This lesson is the first where the business acts on its own, with no counterparty.",
+        "protocol" : [ "Everything from the first two lessons still applies — but check first: **was anyone on the other side?** If not, this is not an exchange.", "What was consumed? — **consumes**", "What came into being? — **creates**", "What made it possible? — **is-allowed-by**, pointing back at the equipment that was bought to do this" ],
+        "example" : {
+          "narrative" : "On March 14, SP prints 10 custom t-shirts using the printer it bought earlier. The blank shirts cost $3 each when they were bought.",
+          "assertions" : [ "has-date: March 14", "consumes: 10 blank t-shirts (raw materials)", "creates: 10 printed t-shirts (finished goods)", "is-allowed-by: the t-shirt printer" ],
+          "entry" : [ "DR Finished Goods Inventory $30", "CR Raw Materials Inventory $30" ]
+        },
+        "pair-heading" : "The same shirts, a different event",
+        "pair" : {
+          "same" : "Ten blank t-shirts leave the shelf.",
+          "a" : {
+            "when" : "Consumed, and printed shirts created — nobody else involved",
+            "becomes" : "Finished Goods Inventory"
+          },
+          "b" : {
+            "when" : "Provided to a counterparty, who pays for them",
+            "becomes" : "Sales Revenue and Cost of Goods Sold"
+          },
+          "point" : "The shirts leave the shelf either way. Whether anything crossed the business's boundary is what decides between moving value inside the business and making a profit."
+        },
+        "effect" : {
+          "holds" : "Before: 10 blank shirts. After: 10 printed ones. Nothing was gained or lost — value changed form.",
+          "may-or-must" : "Before: the blank shirts allowed being consumed in printing. After: that has been done for these shirts, and the printer's **allows** has been drawn on once more."
+        },
+        "reminder" : "No counterparty is not a missing assertion because a transformation has no counterparty."
+      },
       "sections" : [ {
         "heading" : "Internal Transformations",
-        "content" : "Levels 0 and 1 covered **exchange transactions** — trading with external parties using provides, receives, requires, expects, and has-counterparty.\n\nLevel 2 introduces **internal transformations** — using your resources to create new products. No counterparty, no exchange — just transformation."
+        "content" : "The first two lessons covered **exchange transactions** — trading with external parties using provides, receives, requires, expects, and has-counterparty.\n\nThis lesson introduces **internal transformations** — using your resources to create new products. No counterparty, no exchange — just transformation."
       }, {
         "heading" : "The Transformation Assertions",
-        "content" : "Production transactions use different assertions:\n\n**consumes** — Uses up resources (inputs to production)\n\n**creates** — Produces new resources (outputs from production)\n\n**is-allowed-by** — Links to the equipment that enables production\n\nNotice: **No counterparty!** This happens entirely within your business.\n\nRemember when you purchased that t-shirt printer in Level 0? The printer **allows** production — and production references this connection through **is-allowed-by**. Equipment enables transformation."
+        "content" : "Production transactions use different assertions:\n\n**consumes** — Resources consumed (inputs to production)\n\n**creates** — Produces new resources (outputs from production)\n\n**is-allowed-by** — Links to productive and legal capacities that enable production\n\n**No counterparty!** This happens entirely within your business.\n\nRemember the t-shirt printer from the first lesson? The printer **allows** production — and production references this connection through **is-allowed-by**. Equipment enables transformation."
       }, {
         "heading" : "Printing T-Shirts",
-        "content" : "When SP prints t-shirts:\n\n**Example: Print 10 custom t-shirts**\n- consumes: 10 blank t-shirts (raw materials)\n- creates: 10 printed t-shirts (finished goods)\n- is-allowed-by: T-shirt Printer (equipment)\n\n**The Pattern:**\n- What you **create** gets **debited** (building up finished goods)\n- What you **consume** gets **credited** (using up raw materials)\n\n→ **Journal Entry:** DR Finished Goods Inventory, CR Raw Materials Inventory\n\nProduction may also consume labor and supplies — the journal entry captures all input costs."
+        "content" : "When SP prints t-shirts:\n\n**Example: Print 10 custom t-shirts**\n- consumes: 10 blank t-shirts (raw materials)\n- creates: 10 printed t-shirts (finished goods)\n- is-allowed-by: T-shirt Printer (equipment)\n\n**The Pattern:**\n- What you **create** gets **debited** (building up finished goods)\n- What you **consume** gets **credited** (raw materials consumed)\n\n→ **Journal Entry:** DR Finished Goods Inventory, CR Raw Materials Inventory\n\nProduction may also consume labor and supplies — the journal entry captures all input costs."
       }, {
         "heading" : "Why Production is Different",
-        "content" : "**With exchanges:**\n- provides/receives → Value moves between you and someone else\n- Always involves a counterparty\n\n**With production:**\n- consumes/creates → Value moves between YOUR OWN asset accounts\n- No counterparty — happens internally\n- is-allowed-by connects the transformation to the equipment that makes it possible\n\nBoth blank t-shirts and printed t-shirts are your assets. Production just changes the form of your inventory.\n\nNow that you can produce finished goods, you'll be ready to sell them in Level 3!"
+        "content" : "**With exchanges:**\n- provides/receives → Value moves between you and someone else\n- Always involves a counterparty\n\n**With production:**\n- consumes/creates → Value moves between YOUR OWN asset accounts\n- No counterparty — happens internally\n- is-allowed-by connects the transformation to the equipment that makes it possible\n\nBoth blank t-shirts and printed t-shirts are your assets. Production just changes the form of your inventory.\n\nNow you can see where the goods you sell come from — and why each batch carries its own cost."
       } ],
       "quiz" : [ {
         "id" : "l2-q1",
@@ -495,219 +1113,15 @@
       }, {
         "id" : "l2-q2",
         "question" : "In a production transaction, what does the 'consumes' assertion represent?",
-        "choices" : [ "Cash spent on labor", "Resources used up as inputs to production", "Revenue earned from sales", "Equipment depreciation" ],
+        "choices" : [ "Cash spent on labor", "Resources consumed as inputs to production", "Revenue earned from sales", "Equipment depreciation" ],
         "correct" : 1,
-        "explanation" : "'Consumes' indicates resources that are **used up** as inputs. In t-shirt production, blank t-shirts are consumed (their inventory is reduced)."
+        "explanation" : "'Consumes' indicates resources that are **consumed** as inputs. In t-shirt production, blank t-shirts are consumed (their inventory is reduced)."
       }, {
         "id" : "l2-q3",
         "question" : "What is the journal entry for producing 10 printed t-shirts from raw materials?",
         "choices" : [ "DR Cash, CR Inventory", "DR Raw Materials, CR Finished Goods", "DR Finished Goods, CR Raw Materials", "DR Equipment, CR Raw Materials" ],
         "correct" : 2,
         "explanation" : "What you **create** (finished goods) is debited, and what you **consume** (raw materials) is credited. Value moves between your own asset accounts."
-      } ]
-    },
-    "3" : {
-      "title" : "Level 3: Cash Sales",
-      "subtitle" : "Sell your products and understand revenue",
-      "sections" : [ {
-        "heading" : "Selling What You've Made",
-        "content" : "You've purchased materials (L0), learned about credit transactions (L1), and produced finished goods (L2). Now it's time to sell those printed t-shirts for cash!\n\nYou already saw credit sales in Level 1. Cash sales are simpler — payment is immediate, so there's no `requires` or `expects`."
-      }, {
-        "heading" : "The Cash Sale Pattern",
-        "content" : "When a customer pays immediately:\n\n**Example: Sell 10 printed t-shirts for $250 cash**\n- has-counterparty: Customer\n- provides: 10 printed t-shirts (physical-unit)\n- receives: $250 cash (monetary-unit)\n\nThese are the same assertions as a cash purchase — just reversed:\n- **Purchase:** provides monetary-unit, receives physical-unit\n- **Sale:** provides physical-unit, receives monetary-unit\n\n→ **Journal Entry:** DR Cash $250, CR Revenue $250"
-      }, {
-        "heading" : "Revenue: From Assertions to Journal Entry",
-        "content" : "Here's an important insight: **revenue is not an assertion.** There's no 'reports revenue' assertion you need to select.\n\nInstead, revenue **emerges from the assertion pattern.** In assertive accounting, the assertions record *what happened*: SP provided goods and received cash from a customer. The journal entry system then maps this to the appropriate accounts.\n\n**What assertive accounting sees:**\n- SP provides physical goods (inventory leaves)\n- SP receives monetary units (cash comes in)\n- There is a counterparty (customer)\n\n**What double-entry sees:**\n- DR Cash — an asset increases\n- CR Revenue — income is earned\n\nThe revenue credit follows from the *meaning* of the exchange: when you provide goods to a customer for monetary units, that's a sale, and the monetary value is revenue. The assertions capture the economic reality; the journal entry categorizes it."
-      }, {
-        "heading" : "Cost of Goods Sold",
-        "content" : "When you sell inventory, two things happen economically:\n\n1. **Revenue** — Monetary units received for goods provided\n2. **Cost of Goods Sold** — The cost of the inventory you gave up\n\n→ Full Journal Entries:\n- DR Cash $250, CR Revenue $250 (revenue side)\n- DR Cost of Goods Sold $100, CR Finished Goods Inventory $100 (cost side)\n\n**Compare cash sales vs. credit sales:**\n\n| | Cash Sale | Credit Sale |\n|---|-----------|-------------|\n| **provides** | physical-unit | physical-unit |\n| **receives** | monetary-unit | — |\n| **requires** | — | Customer must pay |\n| **expects** | — | Confidence level |\n\nBoth types provide goods to a customer. The difference is whether payment is immediate (**receives**) or deferred (**requires** + **expects**). In both cases, revenue emerges from the exchange pattern — not from a separate assertion."
-      } ],
-      "quiz" : [ {
-        "id" : "l3-q1",
-        "question" : "Which assertions describe a cash sale of printed t-shirts?",
-        "choices" : [ "provides monetary-unit, receives physical-unit, has-counterparty", "provides physical-unit, receives monetary-unit, has-counterparty", "provides physical-unit, expects monetary-unit, has-counterparty", "provides physical-unit, requires monetary-unit, has-counterparty" ],
-        "correct" : 1,
-        "explanation" : "A cash sale: SP **provides** goods (physical-unit), **receives** cash (monetary-unit), and there's a customer (**has-counterparty**). No requires/expects because payment is immediate."
-      }, {
-        "id" : "l3-q2",
-        "question" : "How is revenue recognized in assertive accounting?",
-        "choices" : [ "Through a special 'reports revenue' assertion", "Revenue emerges from providing goods to a customer for monetary units", "The student must calculate revenue separately", "Revenue is only recorded at year-end" ],
-        "correct" : 1,
-        "explanation" : "Revenue **emerges from the assertion pattern**. When SP provides goods and receives (or is owed) monetary units from a customer, the journal entry system maps that exchange to Revenue. There's no separate revenue assertion."
-      }, {
-        "id" : "l3-q3",
-        "question" : "What is the FULL journal entry when SP sells t-shirts that cost $100 to produce for $250 cash?",
-        "choices" : [ "DR Cash $250, CR Revenue $250 only", "DR Cash $250, CR Revenue $250; DR COGS $100, CR Finished Goods $100", "DR Revenue $250, CR Cash $250", "DR Cash $150, CR Revenue $150 (net profit only)" ],
-        "correct" : 1,
-        "explanation" : "A sale triggers BOTH revenue recognition (DR Cash, CR Revenue) and cost recognition (DR Cost of Goods Sold, CR Finished Goods Inventory). Both the revenue and its associated cost are recognized."
-      }, {
-        "id" : "l3-q4",
-        "question" : "A cash sale and a cash purchase use the same assertions but reversed. What changes?",
-        "choices" : [ "Different assertions entirely", "Provides and receives swap — purchase provides cash for goods, sale provides goods for cash", "Sales don't use has-counterparty", "Purchases don't use provides" ],
-        "correct" : 1,
-        "explanation" : "Cash purchase: **provides** monetary-unit, **receives** physical-unit. Cash sale: **provides** physical-unit, **receives** monetary-unit. The assertions mirror each other — it's the direction of the exchange that differs."
-      } ]
-    },
-    "4" : {
-      "title" : "Level 4: Adjusting Entries",
-      "subtitle" : "Match revenues and expenses to the correct period",
-      "sections" : [ {
-        "heading" : "End-of-Period Adjustments",
-        "content" : "At the end of each accounting period, we need to make sure revenues and expenses are recorded in the **correct period**. This is the matching principle.\n\nAdjusting entries ensure:\n- Expenses are recognized when incurred (not just when paid)\n- Revenues are recognized when earned (not just when received)\n- Assets reflect their current value"
-      }, {
-        "heading" : "The 'Reports' Assertion",
-        "content" : "Adjusting entries introduce a new assertion:\n\n**reports** — Explicitly recognizes a calculated amount based on some method or basis\n\nUp to now, journal entries have followed from what happened in the transaction. You didn't need to assert 'this is revenue' because revenue emerged from the exchange pattern (providing goods for payment). You didn't need to assert 'this is an expense' because the cost followed from providing inventory.\n\nBut adjusting entries are different. There's **no exchange** to derive from. Equipment silently loses value. Interest accumulates daily. Prepaid benefits expire. These need **explicit recognition** — you must assert what's being recognized and how it was calculated.\n\nCommon bases:\n- **systematic-allocation** — Depreciation (spreading cost over time)\n- **estimation** — Bad debts (predicting future losses)\n- **accrual** — Wages/interest (recognizing expense before payment)\n- **time-based** — Prepaid expenses (recognizing expired benefits)\n\nUnlike exchanges, adjusting entries have **no counterparty** — they are internal recognitions of economic reality."
-      }, {
-        "heading" : "Depreciation",
-        "content" : "Equipment loses value over time. We allocate its cost over its useful life:\n\n**Example: Monthly depreciation on $3,000 printer with 5-year life**\n- reports: expense (systematic-allocation basis)\n- consumes: asset-value\n\n**The Pattern:**\n- Asset value is consumed (credited via contra-account)\n- Expense is recognized (debited)\n\n→ **Journal Entry:** DR Depreciation Expense, CR Accumulated Depreciation\n\nNote: Accumulated Depreciation is a **contra-asset** that reduces equipment value on the balance sheet."
-      }, {
-        "heading" : "Accrued Expenses and Prepaid Adjustments",
-        "content" : "**Accrued Expenses** — expenses incurred before payment:\n- Wages: employees worked but payday hasn't arrived\n- Interest: accumulates daily on loans\n- reports: expense (accrual basis), requires: future payment\n→ DR Expense, CR Payable\n\n**Prepaid Adjustments** — 'using up' prepaid assets over time:\n- Insurance, rent paid in advance\n- reports: expense (time-based), consumes: prepaid-benefit\n→ DR Expense, CR Prepaid Asset\n\nLike production, adjusting entries have **no counterparty** — they're internal recognitions.\n\n**Why adjusting entries need 'reports' but sales don't:**\nIn a sale, revenue follows from the exchange pattern — you provided goods and received payment, so revenue emerges. In an adjusting entry, there's no exchange — you need `reports` to explicitly assert what's being recognized and how it was calculated."
-      } ],
-      "quiz" : [ {
-        "id" : "l4-q1",
-        "question" : "Why do adjusting entries need the 'reports' assertion when sales don't?",
-        "choices" : [ "Because adjusting entries are more important", "Because there's no exchange pattern to derive from — recognition must be explicit", "Because sales never affect expenses", "Because reports is only for the balance sheet" ],
-        "correct" : 1,
-        "explanation" : "In sales, revenue emerges from the assertion pattern (providing goods for payment). In adjusting entries, there's **no exchange** — depreciation, accruals, and prepaid consumption must be explicitly asserted through **reports** with a calculation basis."
-      }, {
-        "id" : "l4-q2",
-        "question" : "Why don't adjusting entries have a 'has-counterparty' assertion?",
-        "choices" : [ "Because they always involve cash", "Because they are estimates, not actual transactions", "Because they are internal recognitions, not exchanges with external parties", "Because they only affect the income statement" ],
-        "correct" : 2,
-        "explanation" : "Adjusting entries are **internal recognitions** of economic reality (like equipment losing value or wages being earned). No external party is involved in these entries."
-      }, {
-        "id" : "l4-q3",
-        "question" : "What is the journal entry for recording monthly depreciation on equipment?",
-        "choices" : [ "DR Equipment, CR Cash", "DR Depreciation Expense, CR Equipment", "DR Depreciation Expense, CR Accumulated Depreciation", "DR Accumulated Depreciation, CR Depreciation Expense" ],
-        "correct" : 2,
-        "explanation" : "Depreciation recognizes the expense (debit) and reduces the asset's book value through the contra-asset Accumulated Depreciation (credit), not by crediting Equipment directly."
-      }, {
-        "id" : "l4-q4",
-        "question" : "Which assertions describe accruing wages that employees have earned but not yet been paid?",
-        "choices" : [ "provides monetary-unit, has-counterparty", "reports expense (accrual), requires future payment", "receives physical-unit, reports expense", "consumes asset-value, creates liability" ],
-        "correct" : 1,
-        "explanation" : "Wage accrual **reports** an expense (on an accrual basis — incurred but not paid) and **requires** future payment (creating Wages Payable). No cash changes hands yet."
-      } ]
-    },
-    "5" : {
-      "title" : "Level 5: Equity Transactions",
-      "subtitle" : "Record owner investments, withdrawals, and dividends",
-      "sections" : [ {
-        "heading" : "Owner Transactions",
-        "content" : "So far, we've focused on operating transactions — buying, selling, producing, and adjusting. Now we'll record transactions with **owners**:\n\n- **Owner investments** — Putting money into the business\n- **Owner withdrawals** — Taking money out of the business\n- **Stock issuance** — Corporations selling shares\n- **Dividends** — Returning profits to shareholders\n\nThese transactions affect **equity**, not revenue or expense."
-      }, {
-        "heading" : "Owner Investments",
-        "content" : "When an owner contributes capital:\n\n**Example: Pat invests $20,000 for 20% ownership**\n- has-counterparty: Pat (owner)\n- receives: $20,000 (monetary-unit)\n- provides: ownership-interest\n\n→ **Journal Entry:** DR Cash $20,000, CR Owner's Capital $20,000\n\nNote: This isn't revenue! The company isn't earning money — it's receiving investment."
-      }, {
-        "heading" : "Dividends and Withdrawals",
-        "content" : "**Dividends** return profits to shareholders (two-step process):\n\n**Declaration:** reports distribution, requires future cash payment\n→ DR Retained Earnings, CR Dividends Payable\n\n**Payment:** provides cash, has-counterparty (shareholders)\n→ DR Dividends Payable, CR Cash\n\n**Owner Withdrawals** (sole proprietorships):\n- provides: cash (monetary-unit), has-counterparty: owner\n→ DR Owner's Drawing, CR Cash\n\nNote: Neither dividends nor withdrawals are expenses — they're returns of capital."
-      }, {
-        "heading" : "The Equity Pattern",
-        "content" : "**Key insight:** Equity transactions change the balance sheet composition without affecting income.\n\n| Transaction | Effect on Assets | Effect on Equity |\n|-------------|-----------------|------------------|\n| Investment | + Cash | + Capital |\n| Withdrawal | - Cash | - Drawing |\n| Dividend Declaration | No change | - Retained Earnings, + Payable |\n| Dividend Payment | - Cash | - Payable |\n\nEquity transactions use the same assertion framework — provides, receives, requires, reports — but the accounts affected are equity accounts."
-      } ],
-      "quiz" : [ {
-        "id" : "l5-q1",
-        "question" : "When an owner invests $10,000 cash into the business, is this revenue?",
-        "choices" : [ "Yes — the business is receiving money", "No — it's an equity investment, not earned revenue", "Yes — it increases the cash account", "No — it's an expense" ],
-        "correct" : 1,
-        "explanation" : "Owner investment is **not revenue**. Revenue is earned from business operations. An investment increases equity (Owner's Capital), not revenue. DR Cash, CR Owner's Capital."
-      }, {
-        "id" : "l5-q2",
-        "question" : "What assertions describe an owner withdrawing $1,000 from the business?",
-        "choices" : [ "receives monetary-unit, has-counterparty", "provides monetary-unit, has-counterparty", "reports expense, provides monetary-unit", "requires monetary-unit, has-counterparty" ],
-        "correct" : 1,
-        "explanation" : "The company **provides** cash (monetary-unit) to the owner (**has-counterparty**). This creates DR Owner's Drawing, CR Cash. It's not an expense."
-      }, {
-        "id" : "l5-q3",
-        "question" : "In the two-step dividend process, what happens at declaration?",
-        "choices" : [ "Cash is paid to shareholders", "Retained Earnings decreases and a payable is created", "Revenue is recorded", "Equipment is distributed to owners" ],
-        "correct" : 1,
-        "explanation" : "At declaration, the board commits to paying dividends: **Retained Earnings decreases** (debit) and **Dividends Payable is created** (credit). Cash doesn't move until the payment step."
-      } ]
-    },
-    "6" : {
-      "title" : "Level 6: Notes and Interest",
-      "subtitle" : "Borrow and lend with formal promissory notes",
-      "sections" : [ {
-        "heading" : "Formal Borrowing and Lending",
-        "content" : "Notes payable and receivable are **formal written promises** to pay a specific amount, usually with interest. They're more formal than accounts payable/receivable.\n\nKey concepts:\n- **Principal** — The amount borrowed\n- **Interest** — The cost of borrowing (charged over time)\n- **Maturity** — When the note is due"
-      }, {
-        "heading" : "Borrowing with a Note Payable",
-        "content" : "When SP borrows from a bank:\n\n**Example: Borrow $10,000 at 8% for 12 months**\n- has-counterparty: Bank\n- receives: $10,000 (monetary-unit)\n- requires: future repayment\n\n→ **Journal Entry:** DR Cash $10,000, CR Notes Payable $10,000\n\nThis is like a credit purchase, but the obligation is a **formal note**, not just accounts payable."
-      }, {
-        "heading" : "Interest and Repayment",
-        "content" : "**Interest accrues** continuously on borrowed money:\n\nMonthly interest on $10,000 at 8%: $10,000 x 8% / 12 = ~$67/month\n\n**Accrual entry:** reports expense (accrual), requires future payment\n→ DR Interest Expense, CR Interest Payable\n\n**Interest payment:** provides cash, has-counterparty\n→ DR Interest Payable, CR Cash\n\n**Note repayment:** provides cash, has-counterparty\n→ DR Notes Payable, CR Cash"
-      }, {
-        "heading" : "Lending (Notes Receivable)",
-        "content" : "SP can also be the lender:\n\n**Example: Lend $5,000 to supplier**\n- has-counterparty: Supplier\n- provides: $5,000 (monetary-unit)\n- expects: future repayment with interest\n\n→ DR Notes Receivable, CR Cash\n\n**Interest revenue accrual:**\n- reports: revenue (accrual), expects: future receipt\n→ DR Interest Receivable, CR Interest Revenue\n\nLending is the mirror of borrowing — the same assertions apply in reverse."
-      } ],
-      "quiz" : [ {
-        "id" : "l6-q1",
-        "question" : "How does a Notes Payable differ from Accounts Payable?",
-        "choices" : [ "Notes Payable is for smaller amounts", "Notes Payable is a formal written promise, usually with interest", "Accounts Payable always involves equipment", "There is no difference" ],
-        "correct" : 1,
-        "explanation" : "Notes Payable are **formal written promises** to pay, typically involving interest and a specific maturity date. Accounts Payable are less formal obligations from routine purchases on credit."
-      }, {
-        "id" : "l6-q2",
-        "question" : "Which assertions describe SP borrowing $10,000 from a bank via a promissory note?",
-        "choices" : [ "provides monetary-unit, has-counterparty", "receives monetary-unit, requires future repayment, has-counterparty", "reports revenue, receives monetary-unit", "expects monetary-unit, has-counterparty" ],
-        "correct" : 1,
-        "explanation" : "SP **receives** cash, **requires** future repayment (creating Notes Payable), and the bank is the **counterparty**. This is like a credit purchase — receives now, pays later."
-      }, {
-        "id" : "l6-q3",
-        "question" : "When SP accrues interest expense on a loan, what is the journal entry?",
-        "choices" : [ "DR Cash, CR Interest Revenue", "DR Interest Expense, CR Interest Payable", "DR Notes Payable, CR Cash", "DR Interest Payable, CR Interest Expense" ],
-        "correct" : 1,
-        "explanation" : "Interest accrual **reports** an expense and **requires** future payment: DR Interest Expense (recognizing the cost), CR Interest Payable (creating the obligation)."
-      }, {
-        "id" : "l6-q4",
-        "question" : "When SP lends money to a supplier, which assertion creates the Notes Receivable?",
-        "choices" : [ "requires (monetary-unit)", "provides (monetary-unit)", "expects (monetary-unit)", "reports (revenue)" ],
-        "correct" : 2,
-        "explanation" : "When lending, SP **expects** future repayment — this creates Notes Receivable (an asset). SP also **provides** cash now and has a counterparty."
-      } ]
-    },
-    "7" : {
-      "title" : "Level 7: Capstone Review",
-      "subtitle" : "Bringing it all together — the complete assertion framework",
-      "sections" : [ {
-        "heading" : "The Complete Framework",
-        "content" : "Congratulations on making it to Level 7! Let's review the complete assertion framework you've mastered:\n\n**Exchange Assertions:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **has-date** | Every transaction | Records when it happened |\n| **has-counterparty** | Exchanges with others | Identifies the other party |\n| **provides** | Giving something now | Credit to asset/equity |\n| **receives** | Getting something now | Debit to asset |\n| **requires** | Legal obligation (future) | Credit to liability |\n| **expects** | Confidence in future event | Debit to asset (receivable) |\n\n**Transformation Assertions:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **consumes** | Using up resources | Credit to asset (input) |\n| **creates** | Producing new resources | Debit to asset (output) |\n| **is-allowed-by** | Equipment enabling production | Links to equipment |\n\n**Recognition Assertion:**\n\n| Assertion | Used For | Journal Entry Effect |\n|-----------|----------|---------------------|\n| **reports** | Calculated recognitions (adjustments) | Debit/Credit per type |\n\n**Key insight:** Revenue doesn't need its own assertion. When you provide goods and receive (or are owed) payment, revenue emerges from that exchange pattern. But adjusting entries like depreciation and accruals have no exchange — they need `reports` to explicitly recognize calculated amounts."
-      }, {
-        "heading" : "Transaction Categories",
-        "content" : "Every transaction falls into one of these categories:\n\n**Exchange Transactions** (L0-L1, L3, L5-L6):\n- Always have a counterparty\n- Use provides/receives for immediate exchanges\n- Use requires/expects for future obligations\n- Revenue emerges from the sale pattern — no separate assertion needed\n\n**Internal Transformations** (L2):\n- No counterparty\n- Use consumes/creates for production\n- is-allowed-by links to enabling equipment\n\n**Adjusting Entries** (L4):\n- No counterparty\n- Use reports for calculated recognitions\n- May use consumes (prepaid), requires (accruals)\n- reports is needed because there's no exchange pattern to derive from"
-      }, {
-        "heading" : "From Assertions to Journal Entries",
-        "content" : "The beauty of assertive accounting: once you identify the correct assertions, the journal entry follows logically.\n\n**Debit rules:**\n- receives → Debit what comes in\n- creates → Debit what's produced\n- expects → Debit the receivable\n\n**Credit rules:**\n- provides → Credit what goes out\n- consumes → Credit what's used up\n- requires → Credit the payable\n\n**The requires/expects asymmetry:**\n- Credit purchase: **requires** (SP's own promise — a probability is optional)\n- Credit sale: **requires** + **expects** (will the customer pay? a probability worth recording)\n- Deferred revenue: **requires** (SP's own promise to deliver — a probability is optional)\n- Prepaid expense: **expects** only (vendor delivers service)\n\n**Revenue:** Emerges from providing goods/services for monetary payment — the exchange pattern itself.\n\n**Adjustments:** Use **reports** to explicitly recognize amounts where no exchange occurred."
-      }, {
-        "heading" : "Ready for the Final Quiz",
-        "content" : "This capstone quiz covers all levels. You'll see questions that require you to identify assertion patterns across different transaction types.\n\nOnce you pass, you'll have demonstrated mastery of the complete assertive accounting framework. Good luck!"
-      } ],
-      "quiz" : [ {
-        "id" : "l7-q1",
-        "question" : "Which transaction type does NOT have a counterparty?",
-        "choices" : [ "Credit purchase of inventory", "Cash sale of goods", "Monthly depreciation adjustment", "Owner investment" ],
-        "correct" : 2,
-        "explanation" : "**Depreciation** is an adjusting entry — an internal recognition of asset value declining over time. No external party is involved. Purchases, sales, and owner transactions all involve counterparties."
-      }, {
-        "id" : "l7-q2",
-        "question" : "SP sells t-shirts on credit. Which assertions are required?",
-        "choices" : [ "provides, receives, has-counterparty", "provides, requires, expects, has-counterparty", "provides, expects, has-counterparty", "provides, requires, reports, has-counterparty" ],
-        "correct" : 1,
-        "explanation" : "Credit sales need **provides** (goods delivered), **requires** (legal payment obligation), **expects** (confidence in payment), and **has-counterparty**. No receives (payment hasn't happened yet) and no reports (revenue emerges from the exchange pattern)."
-      }, {
-        "id" : "l7-q3",
-        "question" : "SP buys raw materials on credit, produces finished goods, then sells them for cash. Which step uses 'consumes' and 'creates'?",
-        "choices" : [ "Buying raw materials", "Producing finished goods", "Selling finished goods", "Paying the vendor" ],
-        "correct" : 1,
-        "explanation" : "**Production** is the step that uses consumes (raw materials used up) and creates (finished goods produced). Buying and selling are exchange transactions; paying is settling an obligation."
-      }, {
-        "id" : "l7-q4",
-        "question" : "Why do adjusting entries need the 'reports' assertion but sales don't?",
-        "choices" : [ "Because sales are less important", "Because sales have an exchange pattern that implies revenue; adjustments have no exchange to derive from", "Because reports is only for expenses", "Because sales only affect the balance sheet" ],
-        "correct" : 1,
-        "explanation" : "In a sale, revenue emerges from the exchange: providing goods for payment. In an adjusting entry (depreciation, accruals), there's **no exchange** — you must explicitly assert what's being recognized and how. That's what **reports** is for."
       } ]
     }
   }

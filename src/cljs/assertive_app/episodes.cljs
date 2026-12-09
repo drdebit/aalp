@@ -228,7 +228,7 @@
 
      {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *consume them making something*: printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
-      :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *sell them on as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
+      :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *provide them to customers as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
 
      {:say "Finish it off: who sold them? TextileDirect."
       :do {:kind :assert :code :has-counterparty}

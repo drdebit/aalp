@@ -71,7 +71,7 @@ Simple events take a few assertions. Complicated ones take more. Assertions are 
                    "has-counterparty: TextileDirect"
                    "provides: $150 (cash)"
                    "receives: 50 blank t-shirts (physical units)"
-                   "allows: using them up to make printed t-shirts"]
+                   "allows: consuming them to make printed t-shirts"]
       :entry ["DR Raw Materials Inventory $150" "CR Cash $150"]}
      :pair
      {:same "SP **provides** money and **receives** something, from a counterparty."
@@ -79,7 +79,7 @@ Simple events take a few assertions. Complicated ones take more. Assertions are 
       ;; it is about.
       :a {:when "Receives a t-shirt printer, which allows turning blank shirts and ink into printed ones"
           :becomes "Equipment"}
-      :b {:when "Receives 50 blank t-shirts, which allow using them up to make printed ones"
+      :b {:when "Receives 50 blank t-shirts, which allow consuming them to make printed ones"
           :becomes "Raw Materials Inventory"}
       :c {:when "Receives 50 blank t-shirts, which allow selling them on as they are"
           :becomes "Merchandise Inventory"}
@@ -168,12 +168,12 @@ has-date: the purchase date
 has-counterparty: TextileDirect
 provides: $500 (cash)
 receives: 100 blank t-shirts (physical units)
-allows: using them up to make printed t-shirts
+allows: consuming them to make printed t-shirts
 ::
 
 That last one is **allows**: what the business can do now that it holds the shirts. It is the same assertion you make about a printer, and it decides the account in the same way:
 
-- Having them allows using them up to make something → they are **raw materials**, an input.
+- Having them allows consuming them to make something → they are **raw materials**, an input.
 - Having them allows selling them as they are → they are **merchandise**, stock waiting for a buyer.
 - Having it allows making things, and it is still there afterward → it is **equipment**. That one is the printer.
 
@@ -212,7 +212,7 @@ has-date: January 8
 has-counterparty: TextileDirect
 provides: $150 (cash)
 receives: 50 blank t-shirts (physical units)
-allows: using them up to make printed t-shirts
+allows: consuming them to make printed t-shirts
 ::
 
 Four of those say what moved. The fifth says what having the shirts allows, and it is the one that decides whether they land in Raw Materials or in Merchandise Inventory. Every purchase in this lesson is this same pattern with different details. Where nothing came in to keep (a service, say), there is nothing to say this about, so **allows** sits out."}
@@ -227,7 +227,7 @@ DR Raw Materials Inventory $150
 CR Cash $150
 ::
 
-In this example, cash is money the business holds. It is an **asset** because it can be put to future use. The shirts are an asset too, and a more specific one: they are held to be *used up* making printed shirts. That future use is what \"Raw Materials Inventory\" indicates. A printer is held to *make* things and is still there afterward, so it is \"Equipment.\" Money spent on maintenance buys nothing that lasts, so it is an **expense**. Every account name is an answer to the same question: *what is this for, and what is left afterward?* 
+In this example, cash is money the business holds. It is an **asset** because it can be put to future use. The shirts are an asset too, and a more specific one: they are held to be *consumed* making printed shirts. That future use is what \"Raw Materials Inventory\" indicates. A printer is held to *make* things and is still there afterward, so it is \"Equipment.\" Money spent on maintenance buys nothing that lasts, so it is an **expense**. Every account name is an answer to the same question: *what is this for, and what is left afterward?* 
 
 That is where your assertions come in. The system can only choose the accounts for your journal entry by knowing the effect of the transaction on the business, and you are the one who specifies that effect. Whether the amounts are recorded as debits or credits is based on the accounting equation. The platform fills in that part for you.
 
@@ -552,7 +552,7 @@ If you get stuck during practice, the **Review Tutorial** button brings you back
     :orientation
     {:framing "Every event we've covered so far has had someone on the other side. This lesson is the first where the business acts on its own, with no counterparty."
      :protocol ["Everything from the first two lessons still applies — but check first: **was anyone on the other side?** If not, this is not an exchange."
-                "What was used up? — **consumes**"
+                "What was consumed? — **consumes**"
                 "What came into being? — **creates**"
                 "What made it possible? — **is-allowed-by**, pointing back at the equipment that was bought to do this"]
      :example
@@ -574,7 +574,7 @@ If you get stuck during practice, the **Review Tutorial** button brings you back
       :point "The shirts leave the shelf either way. Whether anything crossed the business's boundary is what decides between moving value inside the business and making a profit."}
      :effect
      {:holds "Before: 10 blank shirts. After: 10 printed ones. Nothing was gained or lost — value changed form."
-      :may-or-must "Before: the blank shirts allowed being used up in printing. After: that has been done for these shirts, and the printer's **allows** has been drawn on once more."}
+      :may-or-must "Before: the blank shirts allowed being consumed in printing. After: that has been done for these shirts, and the printer's **allows** has been drawn on once more."}
      :reminder "No counterparty is not a missing assertion because a transformation has no counterparty."}
     :sections
     [{:heading "Internal Transformations"
@@ -585,7 +585,7 @@ This lesson introduces **internal transformations** — using your resources to 
      {:heading "The Transformation Assertions"
       :content "Production transactions use different assertions:
 
-**consumes** — Uses up resources (inputs to production)
+**consumes** — Resources consumed (inputs to production)
 
 **creates** — Produces new resources (outputs from production)
 
@@ -605,7 +605,7 @@ Remember the t-shirt printer from the first lesson? The printer **allows** produ
 
 **The Pattern:**
 - What you **create** gets **debited** (building up finished goods)
-- What you **consume** gets **credited** (using up raw materials)
+- What you **consume** gets **credited** (raw materials consumed)
 
 → **Journal Entry:** DR Finished Goods Inventory, CR Raw Materials Inventory
 
@@ -634,9 +634,9 @@ Now you can see where the goods you sell come from — and why each batch carrie
 
      {:id :l2-q2
       :question "In a production transaction, what does the 'consumes' assertion represent?"
-      :choices ["Cash spent on labor" "Resources used up as inputs to production" "Revenue earned from sales" "Equipment depreciation"]
+      :choices ["Cash spent on labor" "Resources consumed as inputs to production" "Revenue earned from sales" "Equipment depreciation"]
       :correct 1
-      :explanation "'Consumes' indicates resources that are **used up** as inputs. In t-shirt production, blank t-shirts are consumed (their inventory is reduced)."}
+      :explanation "'Consumes' indicates resources that are **consumed** as inputs. In t-shirt production, blank t-shirts are consumed (their inventory is reduced)."}
 
      {:id :l2-q3
       :question "What is the journal entry for producing 10 printed t-shirts from raw materials?"
@@ -928,7 +928,7 @@ Nothing is exchanged when a report is issued, so there is no **has-counterparty*
      {:heading "Depreciation"
       :content "Equipment is used up over the years it serves. Its cost is spread over those years, and each year reports its share.
 
-A depreciation report is a report like the ones in the Reporting lesson, over one event instead of many. It **selects** the event that brought the equipment in, and **calculates** this period's share of its useful life from what that event says: what the equipment cost, what it will be worth at the end, how long it is to serve, and how much of this year it has been held.
+A depreciation report is a report like the ones in the Reporting lesson, over one event instead of many. It **selects** the event that brought the equipment in, and **calculates** this period's share of its useful life from what that event says: what the equipment cost, what it will be worth at the end, how long its **allows** holds, and how much of this year it has been held. The useful life is that length of time: how long having the equipment allows what it was bought to do.
 
 *On December 31, SP reports the year's depreciation on the $3,000 printer it bought on January 3, with a five-year life and no salvage value.*
 
@@ -1480,7 +1480,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 | Assertion | Used For | Journal Entry Effect |
 |-----------|----------|---------------------|
-| **allows** (on something bought) | What having it makes possible | Picks the account: Raw Materials if the goods allow being consumed making something, Merchandise Inventory if they allow being sold as they are, Equipment if the thing allows making other things and is still there afterward |
+| **allows** (on something bought) | What having it makes possible | Picks the account: Raw Materials if the goods allow being consumed making something, Merchandise Inventory if they allow being provided to customers as they are, Equipment if the thing allows making other things and is still there afterward |
 | **expects** (on a promise owed to the business) | How likely it is to be kept | No line now — at period end it becomes the allowance for doubtful accounts, and Bad Debt Expense |
 
 **Legal Context:**
@@ -1493,7 +1493,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 | Assertion | Used For | Journal Entry Effect |
 |-----------|----------|---------------------|
-| **consumes** | Using up resources | Credit to asset (input) |
+| **consumes** | Consuming resources | Credit to asset (input) |
 | **creates** | Producing new resources | Debit to asset (output) |
 | **is-allowed-by** | The equipment that makes production possible | Links the run to the equipment |
 
@@ -1541,7 +1541,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 **Credit rules:**
 - provides → Credit what goes out
-- consumes → Credit what's used up
+- consumes → Credit what's consumed
 - requires → Credit the obligation (Accounts Payable, Unearned Revenue) when the business is the one who owes
 
 **requires** appears in both lists on purpose. One assertion, two
@@ -1589,7 +1589,7 @@ Once you pass, you'll have demonstrated mastery of the complete assertive accoun
       :question "SP buys raw materials on credit, produces finished goods, then sells them for cash. Which step uses 'consumes' and 'creates'?"
       :choices ["Buying raw materials" "Producing finished goods" "Selling finished goods" "Paying the vendor"]
       :correct 1
-      :explanation "**Production** is the step that uses consumes (raw materials used up) and creates (finished goods produced). Buying and selling are exchange transactions; paying is settling an obligation."}
+      :explanation "**Production** is the step that uses consumes (raw materials consumed) and creates (finished goods produced). Buying and selling are exchange transactions; paying is settling an obligation."}
 
      {:id :l8-q4
       :question "Why do adjusting entries need the 'reports' assertion but sales don't?"

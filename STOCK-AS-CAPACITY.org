@@ -1213,10 +1213,23 @@ an event that does not withdraw them). The right books come to 2,870 /
   and no code compares them. The student sees both figures in the
   sale's sentence and nothing that points at the difference.
 
+** Small things settled (2026-12-04)
+
+- "Sell them on as they are" is now "provide them to customers as they
+  are", with the gloss "Held to be provided to customers for money:
+  merchandise".
+- Level 5: the useful life is how long the equipment's =allows= holds.
+- The printer's practice record no longer carries =expects consumes=
+  on its blanks and ink; =allows= says it.
+- A sale read by its stock says so on its record line: "providing
+  these is allowed by Lot-A".
+- The variance on the capstone's September sale stays, unreported
+  (Matt: if the students see it, that is a lesson too).
+
 * Still open
 
 - [X] *What students write*: see "The lesson revision" above.
-- [ ] *The purpose =expects consumes=* on the printer's blanks and ink
+- [X] *The purpose =expects consumes=* on the printer's blanks and ink
       is still in the practice record beside the new =allows=. Under
       decision 28 it is not a forecast of anything with a price; it
       probably goes when the lessons change.
@@ -1227,7 +1240,7 @@ an event that does not withdraw them). The right books come to 2,870 /
       term of the purchase. (Lesson 9 now teaches the forecast and the
       chip; its text is mine and wants your reading.)
 - [X] *The capstone and the forecast*: built, decision 37.
-- [ ] *A sale's line in the record* does not yet say "uses what Lot-A
+- [X] *A sale's line in the record* does not yet say "uses what Lot-A
       allows" the way Harbor Line's says "keeps the expectation made in
       Shirts-001"; only feedback says it.
 - [ ] *Variances* (decision 29): a sale at other than the expected

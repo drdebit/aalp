@@ -7,7 +7,42 @@ sections follow, newest first.
 
 ## Start here (next session)
 
-### Session of 2026-12-03, late — the lesson revision, first two passes (read this first)
+### Session of 2026-12-04 — wording, the entry panel, the capstone's forecast (read this first)
+
+Continues the section below. `STOCK-AS-CAPACITY.org` has decisions
+35-37. Commits `92c279a`, `ca53e05`, `ae88941`, then the small fixes.
+
+- **The English follows the chain** (decision 35): `fulfills`, never
+  "keeps"; `consumes`, never "uses up"; `provides`, not "sells on".
+  The report chip is "it fulfills an expectation to provide the goods,
+  or with none made, is allowed by a stock to provide them" (its kind
+  is still `"keeps"`, because recorded compositions hold that key).
+  Older prose that glosses `fulfills` as keeping a promise is unchanged.
+- **Entry panel** (decision 36, `je_derive.clj` `position-texts`): the
+  account explanations reason from what the thing allows. The third
+  `allows` choice does not offer the thing received as its own input;
+  `chain/stock-allowance?` reads a record that says so as a stock.
+- **Capstone** (decision 37): T02 and T08 write a forecast (`expects`
+  to provide, $9.50 and $11 each; Lot-A is given at $9), checked in
+  `capstone/judge` by what it says since it moves nothing. A sale that
+  names a batch with a forecast has `fulfills` put into the entry by
+  the builder (`state/state-fulfilment!`, from `:fulfilment` in the
+  derive-je response) and `chain/say-fulfilments` puts it in the books
+  either way. `:cash-sale` and `:sale-on-credit` accept `fulfills`.
+  T09 sells Lot-A at $10 against a $9 forecast: a variance nothing
+  reports, left on purpose (Matt: if students see it, that is a lesson).
+- **Small fixes**: Level 5 says the useful life is how long the
+  equipment's `allows` holds; the printer's practice record no longer
+  carries the old `expects consumes` purpose; a sale read by its stock
+  says "providing these is allowed by Lot-A" on its record line
+  (`reporting/event-summaries`); `study/content/content.json`
+  regenerated (`bb study/dump_content.clj`, run on the laptop: choochoo
+  has no `bb`).
+- **Open**: Matt's reading of the rewritten lesson text; variances; an
+  allowance that ends other than by use; a cohort on the revised
+  lessons.
+
+### Session of 2026-12-03, late — the lesson revision, first two passes
 
 `STOCK-AS-CAPACITY.org`, "The lesson revision", has the flat forms and
 decisions 32-34. Lesson text in Levels 0, 1, 2, 8 and 9 and the

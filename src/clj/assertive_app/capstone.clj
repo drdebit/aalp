@@ -284,9 +284,9 @@
     (merge
      (reporting/vocabulary)
      {:company company :blurb blurb :period period
-     :opening (mapv reporting/event-summary opening)
+     :opening (reporting/event-summaries opening)
      ;; The books as the student has kept them, as lines to read.
-     :books (mapv reporting/event-summary (books es))
+     :books (reporting/event-summaries (books es))
      :transactions
      (vec (for [{:keys [id date narrative]} transactions
                 :let [e (get es id)]]

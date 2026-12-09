@@ -281,9 +281,19 @@
       (str verb " $" q)
       (str verb " " q " " (str/replace (str (or (:physical-item f) (:service-item f) (some-> (:unit f) name) "")) "-" " ")))))
 
+(declare event-summary)
+
+(defn event-summaries
+  "A record's events as lines, each read against the whole record: a
+   sale that names no expectation says which stock allows it."
+  [events]
+  (let [rs (readings/readings-of events)]
+    (mapv #(event-summary % (get rs (some-> (:has-identifier %) name))) events)))
+
 (defn event-summary
   "An event as a line a student can read in the record."
-  [e]
+  ([e] (event-summary e nil))
+  ([e readings]
   (let [flows #(cond (nil? %) [] (sequential? %) % :else [%])]
     {:id (:has-identifier e)
      :date (get-in e [:has-date :date])
@@ -293,18 +303,22 @@
                                   (when-let [r (:requires e)]
                                     [(str "requires: " (if (= "receives" (some-> (:action r) name)) "to receive" "to provide")
                                           " $" (:quantity r) " by " (:due-date r))])
-                                  (when-let [a (:allows e)]
+                                  (when-let [a (:allows (chain/complete-stock e))]
                                     (when (chain/stock-allowance? e)
                                       [(str (if (= :consumable (second (chain/stock-role e))) "allows: consuming these" "allows: providing these for money")
                                             (when-let [n (get-in a [:is-restricted-by :quantity])] (str ", up to " n)))]))
                                   (when-let [x (:expects e)]
                                     (when (and (= "provides" (some-> (:action x) name)) (get-in x [:receives :each]))
-                                      [(str "expects: to provide them for $" (get-in x [:receives :each]) " each")]))
+                                      [(str "expects: to provide them for $"
+                                            (let [n (get-in x [:receives :each])]
+                                              (if (and (number? n) (not (== n (Math/rint (double n))))) (format "%.2f" (double n)) n))
+                                            " each")]))
                                   (when-let [p (chain/kept-promise e)] [(str "fulfills the promise made in " (chain/promise-event-id p))])
                                   (when-let [x (chain/kept-expectation e)] [(str "fulfills the expectation made in " (chain/expectation-event-id x))])
+                                  (when-let [b (:uses-stock readings)] [(str "providing these is allowed by " b)])
                                   (when-let [m (:modifies e)]
                                     (when (and (map? m) (:event m))
-                                      [(str "takes these out of what " (first (str/split (name (:event m)) #"/")) " expected to sell")]))))}))
+                                      [(str "takes these out of what " (first (str/split (name (:event m)) #"/")) " expected to sell")]))))})))
 
 
 ;; ---------------------------------------------------------------------------
@@ -517,7 +531,7 @@
     (into {} (for [e events
                    :let [id (some-> (:has-identifier e) name)]
                    :when id]
-               [id (assoc (event-summary e) :readings (get rs id))]))))
+               [id (assoc (event-summary e (get rs id)) :readings (get rs id))]))))
 
 (defn- total-of [store kept {:keys [reading quantity]}]
   (cond
@@ -817,6 +831,6 @@
   ([record-key recorded]
    (when-let [{:keys [company blurb period events]} (visible-record record-key)]
      (merge {:company company :blurb blurb :period period
-             :events (mapv event-summary events)
+             :events (event-summaries events)
              :reports (into (company-reports record-key) (student-reports record-key recorded))}
             (vocabulary)))))

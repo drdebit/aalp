@@ -1194,7 +1194,7 @@
          :class (when (= "" mode) "unset")
          :on-change #(choose! (.. % -target -value))}
         [:option {:value ""} "do what?"]
-        [:option {:value "provides"} (if many? "sell them on as they are" "sell it on as it is")]
+        [:option {:value "provides"} (if many? "provide them to customers as they are" "provide it to a customer as it is")]
         [:option {:value "consumes"} (if many? "consume them making something" "consume it making something")]
         [:option {:value "transforms"} (if many? "make things with them, and still have them" "make things with it, and still have it")]]
        (when (= "consumes" mode)
@@ -1210,7 +1210,7 @@
       (when-not (= "" mode)
         [:div.obligation-gloss.purpose-gloss
          (case mode
-           "provides"   "Held to be sold: merchandise."
+           "provides"   "Held to be provided to customers for money: merchandise."
            "consumes"   "Held to be consumed making something else: raw materials."
            "transforms" "Held to produce with, and not consumed by it: equipment."
            nil)])
@@ -1446,7 +1446,7 @@
                             (state/update-assertion-parameter! :expects :creates-item nil))))}
        [:option {:value ""} "do what?"]
        (when (or (forecast-met?) (= "provides" chosen))
-         [:option {:value "provides"} "sell them"])
+         [:option {:value "provides"} "provide them to customers"])
        (when owes?
          [:option {:value "pay"} "pay what it owes for them"])]
       (when (= "provides" chosen)

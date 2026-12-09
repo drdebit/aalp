@@ -4332,8 +4332,6 @@ The printed t-shirts are now finished goods ready for sale."
                  :requires {:action "provides" :unit "monetary-unit"
                             :quantity (* 4 ink-cost) :due-date "2026-04-01"}
                  :allows (stock-of "consumes" "ink-cartridges" 4)
-                 :expects {:action "consumes" :physical-item "ink-cartridges"
-                           :creates-item "printed-tshirts" :confidence 95}
                  :has-counterparty {:name "InkMasters"}})
           ;; A design bought earlier, which allows printing its variety.
           (contains? needs :design)
@@ -4385,16 +4383,12 @@ The printed t-shirts are now finished goods ready for sale."
        ;; in the purchase -- so the shirts are raw materials without
        ;; anyone having to find the equipment event to prove it.
        :allows (stock-of "consumes" "blank-tshirts" shirts)
-       :expects {:action "consumes" :physical-item "blank-tshirts"
-                 :creates-item "printed-tshirts" :confidence 95}
        :has-counterparty {:name "TextileDirect"}}
       {:has-identifier "Ink-001"
        :has-date {:date "2026-01-04"}
        :provides {:unit "monetary-unit" :quantity (* ink ink-cost)}
        :receives {:unit "physical-unit" :physical-item "ink-cartridges" :quantity ink}
        :allows (stock-of "consumes" "ink-cartridges" ink)
-       :expects {:action "consumes" :physical-item "ink-cartridges"
-                 :creates-item "printed-tshirts" :confidence 95}
        :has-counterparty {:name "InkMasters"}}
       {:has-identifier "Printing-001"
        :has-date {:date "2026-01-05"}

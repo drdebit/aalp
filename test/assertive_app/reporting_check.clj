@@ -173,6 +173,7 @@
                        (= {"Sale-P" "Lot-A" "T03" "Lot-A" "T05" "T02" "T09" "Lot-A" "T10" "T08"}
                           (into {} (keep (fn [[id r]] (when (:uses-stock r) [id (:uses-stock r)]))) brs))
                        (every? (fn [[_ r]] (or (not (:uses-stock r)) (:keeps-expectation r))) brs)
+                       (some #(re-find #"providing these is allowed by Lot-A" (:says %)) (r/event-summaries bare))
                        (not-any? :uses-stock (vals (assertive-app.readings/readings-of (:events (r/visible-record :harbor-line))))))))
          (check "the capstone judges a purchase's forecast, which moves nothing"
                 (let [ans (:answer (first (filter #(= "T02" (:id %)) cap/transactions)))]

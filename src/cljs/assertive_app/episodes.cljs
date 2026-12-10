@@ -24,6 +24,15 @@
   (when-let [sel (get selected (keyword code))]
     (every? (fn [[k v]] (= (get sel k) v)) params)))
 
+(defn- has-items?
+  "Does the assertion carry a flow of each of these items? A step that
+   asks for two inputs is not done with one."
+  [selected code items]
+  (let [sel   (get selected (keyword code))
+        flows (cond (sequential? sel) sel (map? sel) [sel] :else [])
+        have  (set (keep #(some-> (:physical-item %) name) flows))]
+    (every? #(contains? have %) items)))
+
 (defn step-complete?
   "Has the student done what this step asked? Steps with no :do are
    complete as soon as they are read.
@@ -41,7 +50,8 @@
        ;; Switching an assertion off is the step: the explanation is about
        ;; what disappears, and it makes no sense until it has.
        :remove    (not (contains? selected code))
-       :assert    (boolean (has-params? selected code (or params {})))
+       :assert    (boolean (and (has-params? selected code (or params {}))
+                               (has-items? selected code (:items (:do step)))))
        ;; Pointing at the event in the chain that decided today's account.
        ;; Cohort c7: the reasons that landed for every learner were the
        ;; ones they had to DO something with (find the batch); the ones
@@ -174,13 +184,17 @@
      {:say "The business paid $400."
       :do {:kind :assert :code :provides :params {:unit "monetary-unit"}}}
 
-     {:say "And received a design — one logo."
-      :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
+     {:say "And received a design — one logo. A design is not a physical thing: what SP now has is the right to use it. So this time add Receives and choose *intellectual property*, not physical units, then pick the logo design."
+      ;; The denomination is what later separates this from equipment:
+      ;; chain/position-account reads it. Cohort c11: with physical
+      ;; units asked for here, all three learners saw Equipment where
+      ;; the text said Intangible Asset.
+      :do {:kind :assert :code :receives :params {:unit "intellectual-property"}}
       :then "Not yet classified, again. A design isn't automatically anything. A design studio would sell it on; the record has to hear what SP will do with it."}
 
      {:say "SP bought it to print on blank shirts, with ink, making printed ones. Same as the printer: say what it allows — making things with it, and still having it."
       :do {:kind :assert :code :allows}
-      :then "Design (Intangible Asset). Nothing you can drop on your foot — and an asset for exactly the reason the printer was: it makes printed shirts possible, and it is still there after every shirt. Kept for a future use, not used up by it. That is what \"asset\" means."}
+      :then "Design (Intangible Asset). Intangible because you said it is intellectual property, with no physical substance; had you said physical units, the record would have called it Equipment. An asset for exactly the reason the printer was: it makes printed shirts possible, and it is still there after every shirt. Kept for a future use, not used up by it. That is what \"asset\" means."}
 
      {:say "Who did the business pay? Ada Okafor, the designer."
       :do {:kind :assert :code :has-counterparty}
@@ -209,7 +223,7 @@
     :title "SP buys shirts and ink"
     :palette #{:has-date :provides :receives :has-counterparty :allows}
     :steps
-    [{:say "January 4th. Blank t-shirts, $100 for twenty. Same shape as before: when, what went out, what came in, and who."
+    [{:say "January 4th. SP buys blank t-shirts to print on: $100 for twenty. Same shape as before: when, what went out, what came in, and who."
       :do {:kind :set-date}}
 
      {:say "The business paid $100."
@@ -226,7 +240,7 @@
       :miss "Not that one. Look for an event that says what blank t-shirts are for."
       :then "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The record read today's account off what was written down days ago, and you have just put your finger on it."}
 
-     {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *consume them making something*: printed t-shirts."
+     {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Which it is depends on what the buyer intends, so every purchase says what having the goods allows. SP bought these to print on, not to sell blank. Add Allows and choose *consume them making something*: printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
       :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *provide them to customers as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
 
@@ -247,7 +261,7 @@
     :title "SP buys ink"
     :palette #{:has-date :provides :receives :has-counterparty :allows}
     :steps
-    [{:say "Same day, January 4th. Ink next — two cartridges for $20. You know the shape by now: when, what went out, what came in, who."
+    [{:say "Same day, January 4th. Ink next, for the printer to print with — two cartridges for $20. You know the shape by now: when, what went out, what came in, who."
       :do {:kind :set-date}}
 
      {:say "The business paid $20."
@@ -257,7 +271,7 @@
       :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
       :then "Raw Materials Inventory again. Not because ink is like a shirt — because when you bought the printer you said it takes ink as well as shirts. Open the line: the same two-day-old decision that classified the shirts."}
 
-     {:say "Now let the ink say it for itself, as the shirts did: add Allows, *consume them making something*, printed t-shirts."
+     {:say "Now let the ink say it for itself, as the shirts did. SP bought it to print with, not to sell: add Allows, *consume them making something*, printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
       :then "Two cartridges, a stock of two. The printer says what it takes; each thing it takes says what having it allows. The two agree, and the record holds both."}
 
@@ -276,9 +290,13 @@
     [{:say "January 5th. Nothing is bought or sold today: the business turns ten blank shirts and one ink cartridge into ten printed shirts. When did it happen?"
       :do {:kind :set-date}}
 
-     {:say "Ten blank shirts were used up. Say so."
-      :do {:kind :assert :code :consumes}
-      :then "Raw Materials Inventory, on the credit side — the shirts left. And look at the amount: $50. You didn't type that. It's what the business paid for those ten shirts."}
+     ;; Both inputs, or the step is not done: the sale two episodes on
+     ;; reads its $6 a shirt off this batch, $5 of shirt and $1 of ink.
+     ;; Cohort c11: a learner who consumed only the shirts was told $24
+     ;; beside an entry that said $20.
+     {:say "Ten blank shirts and one ink cartridge were consumed. Say both: the shirts on one row, the ink on a second."
+      :do {:kind :assert :code :consumes :items ["blank-tshirts" "ink-cartridges"]}
+      :then "Raw Materials Inventory, on the credit side — the shirts and the ink left. And look at the amount: $60. You didn't type that. It's what the business paid for them: $50 for those ten shirts and $10 for the cartridge."}
 
      {:say "Ten printed shirts now exist that didn't before."
       :do {:kind :assert :code :creates}

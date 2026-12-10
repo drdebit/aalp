@@ -150,12 +150,12 @@
         }
       }
     }, {
-      "say" : "And received a design — one logo.",
+      "say" : "And received a design — one logo. A design is not a physical thing: what SP now has is the right to use it. So this time add Receives and choose *intellectual property*, not physical units, then pick the logo design.",
       "do" : {
         "kind" : "assert",
         "code" : "receives",
         "params" : {
-          "unit" : "physical-unit"
+          "unit" : "intellectual-property"
         }
       },
       "then" : "Not yet classified, again. A design isn't automatically anything. A design studio would sell it on; the record has to hear what SP will do with it."
@@ -165,7 +165,7 @@
         "kind" : "assert",
         "code" : "allows"
       },
-      "then" : "Design (Intangible Asset). Nothing you can drop on your foot — and an asset for exactly the reason the printer was: it makes printed shirts possible, and it is still there after every shirt. Kept for a future use, not used up by it. That is what \"asset\" means."
+      "then" : "Design (Intangible Asset). Intangible because you said it is intellectual property, with no physical substance; had you said physical units, the record would have called it Equipment. An asset for exactly the reason the printer was: it makes printed shirts possible, and it is still there after every shirt. Kept for a future use, not used up by it. That is what \"asset\" means."
     }, {
       "say" : "Who did the business pay? Ada Okafor, the designer.",
       "do" : {
@@ -206,7 +206,7 @@
     "title" : "SP buys shirts and ink",
     "palette" : [ "has-counterparty", "receives", "has-date", "allows", "provides" ],
     "steps" : [ {
-      "say" : "January 4th. Blank t-shirts, $100 for twenty. Same shape as before: when, what went out, what came in, and who.",
+      "say" : "January 4th. SP buys blank t-shirts to print on: $100 for twenty. Same shape as before: when, what went out, what came in, and who.",
       "do" : {
         "kind" : "set-date"
       }
@@ -238,7 +238,7 @@
       "miss" : "Not that one. Look for an event that says what blank t-shirts are for.",
       "then" : "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The record read today's account off what was written down days ago, and you have just put your finger on it."
     }, {
-      "say" : "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Every purchase says what having the goods allows. Add Allows and choose *consume them making something*: printed t-shirts.",
+      "say" : "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Which it is depends on what the buyer intends, so every purchase says what having the goods allows. SP bought these to print on, not to sell blank. Add Allows and choose *consume them making something*: printed t-shirts.",
       "do" : {
         "kind" : "assert",
         "code" : "allows",
@@ -261,7 +261,7 @@
     "title" : "SP buys ink",
     "palette" : [ "has-counterparty", "receives", "has-date", "allows", "provides" ],
     "steps" : [ {
-      "say" : "Same day, January 4th. Ink next — two cartridges for $20. You know the shape by now: when, what went out, what came in, who.",
+      "say" : "Same day, January 4th. Ink next, for the printer to print with — two cartridges for $20. You know the shape by now: when, what went out, what came in, who.",
       "do" : {
         "kind" : "set-date"
       }
@@ -285,7 +285,7 @@
       },
       "then" : "Raw Materials Inventory again. Not because ink is like a shirt — because when you bought the printer you said it takes ink as well as shirts. Open the line: the same two-day-old decision that classified the shirts."
     }, {
-      "say" : "Now let the ink say it for itself, as the shirts did: add Allows, *consume them making something*, printed t-shirts.",
+      "say" : "Now let the ink say it for itself, as the shirts did. SP bought it to print with, not to sell: add Allows, *consume them making something*, printed t-shirts.",
       "do" : {
         "kind" : "assert",
         "code" : "allows",
@@ -313,12 +313,13 @@
         "kind" : "set-date"
       }
     }, {
-      "say" : "Ten blank shirts were used up. Say so.",
+      "say" : "Ten blank shirts and one ink cartridge were consumed. Say both: the shirts on one row, the ink on a second.",
       "do" : {
         "kind" : "assert",
-        "code" : "consumes"
+        "code" : "consumes",
+        "items" : [ "blank-tshirts", "ink-cartridges" ]
       },
-      "then" : "Raw Materials Inventory, on the credit side — the shirts left. And look at the amount: $50. You didn't type that. It's what the business paid for those ten shirts."
+      "then" : "Raw Materials Inventory, on the credit side — the shirts and the ink left. And look at the amount: $60. You didn't type that. It's what the business paid for them: $50 for those ten shirts and $10 for the cartridge."
     }, {
       "say" : "Ten printed shirts now exist that didn't before.",
       "do" : {
@@ -909,7 +910,7 @@
         "content" : "In the first lesson everything happened at once: cash out, goods in, done.\n\n*The garage fixes your car this morning and hands you an invoice, payable in 30 days. You drive away owing them money.*\n\nYou owe **the garage** — the people who did the work. That is what makes it credit, and businesses do it constantly: buying **on credit**, or \"on account\".\n\nSo on the day the ink cartridges arrive, what happened? You received cartridges and provided nothing. No money changed hands, but a promise did: **you now owe money**.\n\nThis lesson is about recording promises."
       }, {
         "heading" : "New Assertion: 'Requires' (a Promise Someone Must Keep)",
-        "content" : "**requires** — records a promise: a named party must do a specific thing by a specific date. Most often it is the business's own promise.\n\nWhen SP buys ink cartridges on 30-day credit for $100, here's the full description of what happened that day:\n\n::assertions\nhas-date: the purchase date\nhas-counterparty: InkMasters\nreceives: 50 ink cartridges (physical units)\nrequires: SP must provide $100 (cash) by the due date\n::\n\nCompare that to a cash purchase, and notice **what changed**:\n\n- **provides is GONE** — SP hasn't given anything yet. Nothing went out today. Don't select it!\n- **requires is NEW** — it records the promise: money must go out later, by a due date.\n\nWhen you select **requires** in the platform, you'll fill in what must be provided (money), how much ($100), and by when (the due date). All three are in the transaction description.\n\nThe journal entry follows the same in/out logic as before, with one new account:\n\n::journal\nDR Raw Materials Inventory $100\nCR Accounts Payable $100\n::\n\nCartridges came in (debit, same as always). But instead of cash going out, a **debt** was created. Accountants call money you owe vendors **Accounts Payable**. A **requires** asserting that SP owes a counterparty is what accountants call a **liability**."
+        "content" : "**requires** — records a promise: a named party must do a specific thing by a specific date. Most often it is the business's own promise.\n\nWhen SP buys ink cartridges on 30-day credit for $100, here's the full description of what happened that day:\n\n::assertions\nhas-date: the purchase date\nhas-counterparty: InkMasters\nreceives: 50 ink cartridges (physical units)\nallows: consuming them to make printed t-shirts\nrequires: SP must provide $100 (cash) by the due date\n::\n\nCompare that to a cash purchase, and notice **what changed** and what did not:\n\n- **provides is GONE** — SP hasn't given anything yet. Nothing went out today. Don't select it!\n- **requires is NEW** — it records the promise: money must go out later, by a due date.\n- **allows is STILL THERE** — the cartridges came in today, and what having them allows is the same whether they are paid for now or later. It is still what makes them Raw Materials.\n\nWhen you select **requires** in the platform, you'll fill in what must be provided (money), how much ($100), and by when (the due date). All three are in the transaction description.\n\nThe journal entry follows the same in/out logic as before, with one new account:\n\n::journal\nDR Raw Materials Inventory $100\nCR Accounts Payable $100\n::\n\nCartridges came in (debit, same as always). But instead of cash going out, a **debt** was created. Accountants call money you owe vendors **Accounts Payable**. A **requires** asserting that SP owes a counterparty is what accountants call a **liability**."
       }, {
         "heading" : "Promises and Probabilities",
         "content" : "**requires** records a promise. **expects** records a probability. They are different kinds of statements, not two halves of one choice: a transaction may carry one, the other, both, or neither.\n\n**expects** is new in this lesson. In the first lesson **allows** said what having the shirts makes possible, and said nothing about what will happen. **expects** is the assertion for that: a future event, with a number on how sure the business is of it. Here it points at somebody else's action. A business can also point it at its own plans, such as the price it expects a batch of shirts to sell for. That is a forecast, and you will meet it in the Reporting lesson.\n\n**requires** — a named party must do a specific thing by a specific date. Either direction: SP owes, or SP is owed.\n\n**expects** — how likely an outcome is, with a confidence level.\n\n*A customer owes SP $250.* Both. **requires** records the promise — that is where Accounts Receivable comes from — and **expects** records how likely the money is to arrive: say 92%.\n\n*SP owes InkMasters $100.* The promise: **requires**. That is Accounts Payable.\n\n*SP pays a vendor in advance.* Whether the goods turn up relies on the vendor, so SP records how sure it is using **expects**.\n\nNote that we use **expects** to record other people's promises but not our own. Theoretically we could, and there are circumstances such as financial distress when we probably should. This platform assumes a that we intend to keep our own promises with 100% probability. But an **expects** assertion could be added to these events if there is doubt about whether we will keep our promise."
@@ -1005,7 +1006,7 @@
         "content" : "Double-entry accountants record a transaction in a **journal entry** consisting of **debits** (DR) and **credits** (CR). For the purposes of this platform, you do NOT need to build these journal entries yourself: the platform builds them *from your assertions* and shows you the result. \n\nA journal entry places the monetary value of the transaction into two or more accounts that indicate what the transaction means to the business. \n\n::journal\nDR Raw Materials Inventory $150\nCR Cash $150\n::\n\nIn this example, cash is money the business holds. It is an **asset** because it can be put to future use. The shirts are an asset too, and a more specific one: they are held to be *consumed* making printed shirts. That future use is what \"Raw Materials Inventory\" indicates. A printer is held to *make* things and is still there afterward, so it is \"Equipment.\" Money spent on maintenance buys nothing that lasts, so it is an **expense**. Every account name is an answer to the same question: *what is this for, and what is left afterward?* \n\nThat is where your assertions come in. The system can only choose the accounts for your journal entry by knowing the effect of the transaction on the business, and you are the one who specifies that effect. Whether the amounts are recorded as debits or credits is based on the accounting equation. The platform fills in that part for you.\n\n**The same assertion somewhere else is a different transaction.** Nothing about a t-shirt decides anything; the arrangement does.\n\n| What you assert | What it lands in |\n|-----------------|------------------|\n| provides money, receives shirts | the shirts, in Raw Materials or Merchandise Inventory — your **allows** picks which |\n| provides shirts, receives money | Revenue, and the cost of those shirts in Cost of Goods Sold |\n\nSame four assertions. Swap which side the shirts are on and every account changes, because a business that hands over shirts and takes money has done something different from one that hands over money and takes shirts.\n\nWatch the **derived journal entry panel** every time you record: it shows which of *your* assertions produced each line, and you can click any line to see *why the thing got that name*. When a line says '(not yet classified)', the record is telling you it doesn't yet know the meaning of the transaction.\n\nThe panel is live: it redraws as you build, and nothing is recorded until you submit. So the cheapest way to see how much work a single assertion is doing is to take one away and watch. Remove **has-counterparty** from a sale and the Revenue line goes with it — because goods leaving with nobody on the other side is not a sale, and the platform will not pretend otherwise."
       }, {
         "heading" : "Selling: The Same Words, the Other Way Round",
-        "content" : "A sale uses the same four assertions. Only the direction changes: things go out, money comes in.\n\n::assertions\nhas-date: March 3\nhas-counterparty: CampusBoutique\nprovides: 10 printed t-shirts (physical units)\nreceives: $250 (cash)\n::\n\nNo **allows** here: what came in is money, and money can be put to any use without anyone saying so.\n\n**Revenue itself is not an assertion.** There is nothing to classify a sale as  *revenue*. Assertions record what happened: goods went to a customer, money came in. The revenue rules applied by this platform are GAAP's, the ones taught in ACCT 2101. Under those rules this event qualifies as revenue, recognized when the goods are provided. A different set of revenue recognition rules could recognize this pattern differently.\n\n**A sale under GAAP is composed of two entries.** The first records what the sale earned:\n\n::journal\nDR Cash $250\nCR Sales Revenue $250\n::\n\nThe second records what it cost. The shirts that went out cost the business something to make, and that cost belongs against this sale, as **Cost of Goods Sold**:\n\n::journal\nDR Cost of Goods Sold $100\nCR Finished Goods Inventory $100\n::\n\n**Which shirts went out?** The cost depends on which goods left, and only the record can say. A business may hold several batches of the same shirt, made or bought at different costs. Once your sale is recorded, the platform asks you to **name the batch** the goods came out of: it lists the batches the business holds, how many each has left, and what each one cost. **Any batch that holds those goods, with enough of them, is a fair answer.** The business decides which shirts it sold, and the cost of goods sold follows from that decision: name a batch that cost $5.00 a shirt and the sale costs $125; name one that cost $5.60 and the same sale costs $140 and shows $15 less profit. Same sale, same revenue, different cost — which is why the record keeps *which* batch and not just how many. Naming the batch the goods came out of is called **specific identification**: the cost of goods sold is the cost of the very units that were sold. Pick a batch that holds something else, or not enough, and it tells you — try again, nothing is lost."
+        "content" : "A sale uses the same four assertions. Only the direction changes: things go out, money comes in.\n\n::assertions\nhas-date: March 3\nhas-counterparty: CampusBoutique\nprovides: 10 printed t-shirts (physical units)\nreceives: $250 (cash)\n::\n\nNo **allows** here. **allows** is said on the day a thing comes in, about what having it makes possible from then on. These shirts are going out. What having them allowed was said when they were bought or made, and this sale is one of the events that allowed. What came in today is money, and money can be put to any use without anyone saying so.\n\n**Revenue itself is not an assertion.** There is nothing to classify a sale as  *revenue*. Assertions record what happened: goods went to a customer, money came in. The revenue rules applied by this platform are GAAP's, the ones taught in ACCT 2101. Under those rules this event qualifies as revenue, recognized when the goods are provided. A different set of revenue recognition rules could recognize this pattern differently.\n\n**A sale under GAAP is composed of two entries.** The first records what the sale earned:\n\n::journal\nDR Cash $250\nCR Sales Revenue $250\n::\n\nThe second records what it cost. The shirts that went out cost the business something to make, and that cost belongs against this sale, as **Cost of Goods Sold**:\n\n::journal\nDR Cost of Goods Sold $100\nCR Finished Goods Inventory $100\n::\n\n**Which shirts went out?** The cost depends on which goods left, and only the record can say. A business may hold several batches of the same shirt, made or bought at different costs. Once your sale is recorded, the platform asks you to **name the batch** the goods came out of: it lists the batches the business holds, how many each has left, and what each one cost. **Any batch that holds those goods, with enough of them, is a fair answer.** The business decides which shirts it sold, and the cost of goods sold follows from that decision: name a batch that cost $5.00 a shirt and the sale costs $125; name one that cost $5.60 and the same sale costs $140 and shows $15 less profit. Same sale, same revenue, different cost — which is why the record keeps *which* batch and not just how many. Naming the batch the goods came out of is called **specific identification**: the cost of goods sold is the cost of the very units that were sold. Pick a batch that holds something else, or not enough, and it tells you — try again, nothing is lost."
       }, {
         "heading" : "Practice First — Mistakes Are Free",
         "content" : "Next you'll take a short quiz on this reading, and then do a **practice round**.\n\nPractice problems are a sandbox: nothing carries over from one to the next, and you get complete feedback on every answer — what you got right, what you missed, and why. Get enough right and the lesson is complete. A short check-in follows — what you can now say, and a quick look back at earlier lessons — and then the next lesson.\n\n**You can always come back here.** There's a *Review Tutorial* button whenever you need to re-read any of this, including during practice, and every finished lesson stays open to re-read. Using the tutorial is smart, not cheating."
@@ -1068,9 +1069,9 @@
         "framing" : "Every event we've covered so far has had someone on the other side. This lesson is the first where the business acts on its own, with no counterparty.",
         "protocol" : [ "Everything from the first two lessons still applies — but check first: **was anyone on the other side?** If not, this is not an exchange.", "What was consumed? — **consumes**", "What came into being? — **creates**", "What made it possible? — **is-allowed-by**, pointing back at the equipment that was bought to do this" ],
         "example" : {
-          "narrative" : "On March 14, SP prints 10 custom t-shirts using the printer it bought earlier. The blank shirts cost $3 each when they were bought.",
-          "assertions" : [ "has-date: March 14", "consumes: 10 blank t-shirts (raw materials)", "creates: 10 printed t-shirts (finished goods)", "is-allowed-by: the t-shirt printer" ],
-          "entry" : [ "DR Finished Goods Inventory $30", "CR Raw Materials Inventory $30" ]
+          "narrative" : "On March 14, SP prints 10 custom t-shirts using the printer it bought earlier. It uses 10 blank shirts, which cost $3 each when they were bought, and 1 ink cartridge, which cost $10.",
+          "assertions" : [ "has-date: March 14", "consumes: 10 blank t-shirts (raw materials)", "consumes: 1 ink cartridge (raw materials)", "creates: 10 printed t-shirts (finished goods)", "is-allowed-by: the t-shirt printer" ],
+          "entry" : [ "DR Finished Goods Inventory $40", "CR Raw Materials Inventory $40" ]
         },
         "pair-heading" : "The same shirts, a different event",
         "pair" : {
@@ -1086,8 +1087,8 @@
           "point" : "The shirts leave the shelf either way. Whether anything crossed the business's boundary is what decides between moving value inside the business and making a profit."
         },
         "effect" : {
-          "holds" : "Before: 10 blank shirts. After: 10 printed ones. Nothing was gained or lost — value changed form.",
-          "may-or-must" : "Before: the blank shirts allowed being consumed in printing. After: that has been done for these shirts, and the printer's **allows** has been drawn on once more."
+          "holds" : "Before: 10 blank shirts and an ink cartridge. After: 10 printed shirts. Nothing was gained or lost — value changed form.",
+          "may-or-must" : "Before: the blank shirts and the ink allowed being consumed in printing. After: that has been done for these, and the printer's **allows** has been drawn on once more."
         },
         "reminder" : "No counterparty is not a missing assertion because a transformation has no counterparty."
       },

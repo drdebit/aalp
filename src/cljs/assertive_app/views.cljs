@@ -854,8 +854,9 @@
   (let [item-options [{:value "printed-tshirts" :label "Printed T-Shirts"}
                       {:value "blank-tshirts" :label "Blank T-Shirts"}
                       {:value "ink-cartridges" :label "Ink Cartridges"}
-                      {:value "t-shirt-printer" :label "T-Shirt Printer"}
-                      {:value "logo-design" :label "Logo Design"}]]
+                      {:value "t-shirt-printer" :label "T-Shirt Printer"}]]
+    ;; A logo design is not among the physical units: it is received as
+    ;; intellectual property, which is what makes it an intangible.
     [:span.assertion-fragment.receives
      [:span.verb "receives "]
      ;; A service is not counted. There is one of it, the record says so,
@@ -1212,7 +1213,12 @@
          (case mode
            "provides"   "Held to be provided to customers for money: merchandise."
            "consumes"   "Held to be consumed making something else: raw materials."
-           "transforms" "Held to produce with, and not consumed by it: equipment."
+           ;; The same capacity on a thing with no physical substance
+           ;; is an intangible, and the record says which on receives.
+           "transforms" (if (= "intellectual-property"
+                               (some-> (:receives (state/selected-assertions)) :unit name))
+                          "Held to produce with, and not consumed by it: an intangible asset, because what was received has no physical substance."
+                          "Held to produce with, and not consumed by it: equipment.")
            nil)])
       [pattern-note :allows params]]]))
 
@@ -2046,7 +2052,12 @@
             ;; ownership units with the owner at Level 6. The templates
             ;; are the source: see unit-kind-level.
             level (or (state/current-level) 0)
-            kind-open? (fn [kind] (>= level (get unit-kind-level kind 0)))]
+            ;; The walkthrough is scoped by its episodes, not by the
+            ;; student's level: its narration says which kind to choose
+            ;; (ownership units on day one, intellectual property for the
+            ;; design), so every kind is on offer while it runs.
+            kind-open? (fn [kind] (or (some? palette)
+                                      (>= level (get unit-kind-level kind 0))))]
         [:div.add-assertion-menu
          [:button.add-assertion-button
           {:on-click #(do (swap! show-menu? not)

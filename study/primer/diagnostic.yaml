@@ -1,0 +1,52 @@
+# Debit/credit diagnostic, two parallel forms. Each learner sits one form
+# before the primer and the other after, so a gain is not the same
+# questions answered twice. Each item is scored 0-2 against its rubric.
+blurb: >-
+  You are taking an introductory accounting course. You will be asked some short questions, then given a short
+  handout to read, then asked some more questions. Nobody is there to help.
+items:
+  - id: kinds
+    tag: account kinds and sides
+    A: "For each account, say what kind of account it is and whether an INCREASE in it is a debit or a credit: Cash; Accounts Payable; Sales Revenue; Rent Expense; Owner's Capital."
+    B: "For each account, say what kind of account it is and whether an INCREASE in it is a debit or a credit: Equipment; Bank Loan Payable; Service Revenue; Wages Expense; Owner's Capital."
+    rubric: "2 pts: all five kinds and all five sides right (asset debit, liability credit, revenue credit, expense debit, equity credit). 1 pt: at least three accounts fully right. 0 otherwise."
+  - id: buy-cash
+    tag: asset bought for cash
+    A: "A business buys a delivery van for $8,000 cash. Write the journal entry: the account and amount on each side."
+    B: "A business buys a computer for $1,200 cash. Write the journal entry: the account and amount on each side."
+    rubric: "1 pt: debit an asset account for the thing bought (Vehicles/Equipment/the item). 1 pt: credit Cash. Reversed sides score 0."
+  - id: buy-credit
+    tag: purchase on account
+    A: "A business buys $300 of office supplies and will pay the supplier next month. Write the journal entry."
+    B: "A business buys $650 of goods to sell and will pay the supplier in 30 days. Write the journal entry."
+    rubric: "1 pt: debit an asset (Supplies / Inventory; Supplies Expense also accepted for supplies). 1 pt: credit Accounts Payable or a clearly named liability to the supplier, not Cash."
+  - id: pay-liability
+    tag: paying what is owed
+    A: "A month later the business pays the supplier the $300 it owed. Write the journal entry, and say why each line is on the side it is on."
+    B: "A business repays $2,000 of its bank loan (ignore interest). Write the journal entry, and say why each line is on the side it is on."
+    rubric: "1 pt: debit the liability (Accounts Payable / Loan Payable) and credit Cash. 1 pt: the reason: the liability got smaller and liabilities decrease on the debit side; cash, an asset, got smaller on the credit side. An expense debit scores 0 for the first point."
+  - id: revenue
+    tag: revenue and why it is a credit
+    A: "A lawn-care business mows lawns for a customer and is paid $400 cash on the spot. Write the journal entry. Why is the revenue line on the side it is on?"
+    B: "A tutor gives lessons and is paid $250 cash on the spot. Write the journal entry. Why is the revenue line on the side it is on?"
+    rubric: "1 pt: debit Cash, credit Revenue (any revenue name). 1 pt: reason: revenue increases equity (the owners' claim), and equity's home/increase side is credit. 'Because it balances' or 'because cash is the debit' alone does not earn the second point."
+  - id: prepaid-by-customer
+    tag: "transfer: money in that is not revenue"
+    A: "A customer pays a business $500 today for work the business will do next month. Write the journal entry as best you can, and say what kind of account the second line is and why. Say what you are unsure about."
+    B: "A cafe sells a $100 gift card for cash today; the customer has not used it yet. Write the journal entry as best you can, and say what kind of account the second line is and why. Say what you are unsure about."
+    rubric: "1 pt: debit Cash. 1 pt: credit a LIABILITY (unearned/deferred revenue, customer deposit, 'work owed', any clearly named obligation), with the reason that the business owes the work/goods. Crediting revenue scores 0 for the second point."
+  - id: read-entry
+    tag: reading an entry
+    A: "Here is a journal entry: debit Utilities Expense 150, credit Cash 150. In plain words, what happened? What did it do to total assets, and to net income?"
+    B: "Here is a journal entry: debit Cash 900, credit Accounts Receivable 900. In plain words, what happened? What did it do to total assets, and to net income?"
+    rubric: "Form A: 1 pt: the business paid $150 cash for utilities (electricity etc.). 1 pt: total assets down 150 AND net income down 150. Form B: 1 pt: a customer paid $900 it owed the business. 1 pt: total assets unchanged (one asset up, another down) AND net income unchanged. The second point needs both effects right."
+  - id: trace
+    tag: from entries to statements
+    A: "A new business has four events: the owner puts in $10,000 cash; it buys equipment for $4,000 cash; it does jobs for customers for $1,500 cash; it pays $600 rent. At the end: what is the Cash balance, what are total assets, what is net income, and what is total equity?"
+    B: "A new business has five events: the owner puts in $5,000 cash; it borrows $3,000 from a bank; it buys equipment for $2,000 cash; it earns $800 cash from customers; it pays $300 wages. At the end: what is the Cash balance, what are total assets, what is net income, and what is total equity?"
+    rubric: "Form A answers: Cash 6,900; total assets 10,900; net income 900; equity 10,900. Form B answers: Cash 6,500; total assets 8,500; net income 500; equity 5,500 (liabilities 3,000). 2 pts: all four right. 1 pt: two or three right. 0: fewer."
+  - id: meaning
+    tag: what debit means
+    A: "A classmate says: 'Debit just means something came into the business, and credit means something went out.' Is that right? If not, give an example of a debit where nothing came in."
+    B: "A classmate says: 'A credit always means the business has less of something.' Is that right? If not, give an example of a credit where something got larger."
+    rubric: "1 pt: says the claim is wrong; debit and credit are just the two sides (left/right), and whether a side means more or less depends on the kind of account. 1 pt: a correct counter-example (A: paying down a liability, recording an expense, an owner withdrawal; B: a liability, equity or revenue account increasing)."

@@ -1,0 +1,98 @@
+#+TITLE: Debits and credits: what you need before the first journal entry
+#+DATE: 2026-12-10
+
+* Accounts
+
+Accounting sorts everything a business has, owes and does into
+*accounts*. Every account is one of five kinds.
+
+- Asset :: something the business has: cash, equipment, goods to sell,
+  money customers owe it.
+- Liability :: something the business owes to someone else: an unpaid
+  bill, a bank loan.
+- Equity :: the owners' claim on the business: what would be left of
+  the assets after the liabilities were paid.
+- Revenue :: what the business earned by providing goods or services
+  to customers. Revenue makes equity larger.
+- Expense :: what the business used up to earn it: rent, wages,
+  electricity. An expense makes equity smaller.
+
+Everything the business has is claimed by someone, a lender or an
+owner. So at every moment:
+
+  Assets = Liabilities + Equity
+
+* Debit and credit
+
+Every account has two sides. The left side is called *debit* and the
+right side is called *credit*. That is all the words mean: left and
+right. Neither is good or bad, and neither means "money in" or "money
+out". (Your bank uses the words from the bank's side of your account,
+so set that meaning aside.)
+
+Each kind of account has a home side. An account gets larger on its
+home side and smaller on the other side.
+
+| Kind      | Home side | To increase it | To decrease it |
+|-----------+-----------+----------------+----------------|
+| Asset     | debit     | debit          | credit         |
+| Expense   | debit     | debit          | credit         |
+| Liability | credit    | credit         | debit          |
+| Equity    | credit    | credit         | debit          |
+| Revenue   | credit    | credit         | debit          |
+
+Assets are on the left of the equation and have the left side as
+home. Liabilities and equity are on the right and have the right side
+as home. Revenue adds to equity, so it sits with equity. An expense
+takes away from equity, so it sits on the opposite side.
+
+* A journal entry
+
+A journal entry records one event. It has at least two lines, and the
+debits always add up to the same amount as the credits. To write one,
+ask three questions:
+
+1. Which accounts did this event change?
+2. What kind is each one, and did it get larger or smaller?
+3. So which side does each line go on?
+
+Five events in a small business:
+
+| Event                                  | Debit               | Credit                 |
+|----------------------------------------+---------------------+------------------------|
+| The owner puts in $20,000              | Cash 20,000         | Owner's Capital 20,000 |
+| It buys a $3,000 printer, to pay later | Equipment 3,000     | Accounts Payable 3,000 |
+| It pays the $3,000 it owes             | Accounts Payable 3,000 | Cash 3,000          |
+| It does a job for a customer for $500 cash | Cash 500        | Service Revenue 500    |
+| It pays $800 rent for the month        | Rent Expense 800    | Cash 800               |
+
+Read the third line. Paying a bill makes a liability smaller, and a
+liability gets smaller on the debit side. Cash, an asset, also gets
+smaller, on the credit side. Nothing "came in", and there is still a
+debit.
+
+* From entries to the statements
+
+Every line of every entry is copied to its account. An account's
+*balance* is the total on its home side less the total on the other
+side. After the five events above:
+
+| Account          | Kind      | Balance |
+|------------------+-----------+---------|
+| Cash             | Asset     | 16,700  |
+| Equipment        | Asset     | 3,000   |
+| Accounts Payable | Liability | 0       |
+| Owner's Capital  | Equity    | 20,000  |
+| Service Revenue  | Revenue   | 500     |
+| Rent Expense     | Expense   | 800     |
+
+The two main statements are made from these balances.
+
+- The *income statement* covers a period. Revenue less expenses is
+  net income: 500 - 800 = a loss of 300.
+- The *balance sheet* is taken at one date. It lists assets,
+  liabilities and equity. Net income for the period is added to
+  equity (a loss is taken away): 20,000 - 300 = 19,700.
+
+Check: assets 16,700 + 3,000 = 19,700. Liabilities 0 + equity 19,700 =
+19,700. It balances because every entry did.

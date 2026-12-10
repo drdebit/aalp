@@ -28,7 +28,7 @@ ITEM_LABELS = {
 PROVIDES_ITEMS = ["printed-tshirts", "blank-tshirts"]
 RECEIVES_ITEMS = ["printed-tshirts", "blank-tshirts", "ink-cartridges", "t-shirt-printer", "logo-design"]
 UNIT_WORD = {"monetary-unit": "cash", "physical-unit": "physical units", "time-unit": "time",
-             "effort-unit": "effort/labor", "service-unit": "a service", "ownership-units": "ownership units"}
+             "effort-unit": "effort/labor", "intellectual-property": "intellectual property", "service-unit": "a service", "ownership-units": "ownership units"}
 FLOW_CODES = ("consumes", "creates")
 # Legacy vocabulary entries the sentence builder never renders.
 HIDDEN_CODES = {"consumes-inventory", "consumes-supplies", "consumes-labor", "creates-finished-goods"}
@@ -205,7 +205,9 @@ class Platform:
             if sel is None:
                 return False
             if isinstance(sel, list) or do["code"] in FLOW_CODES:
-                return True
+                flows = sel if isinstance(sel, list) else [sel]
+                have = {str(f.get("physical-item")) for f in flows if isinstance(f, dict)}
+                return all(i in have for i in (do.get("items") or []))
             return all(str(sel.get(k)) == str(v) for k, v in (do.get("params") or {}).items())
         if kind == "pick-event":
             # episodes.cljs: the student points at the event in the chain that
@@ -306,7 +308,8 @@ class Platform:
                 flows = [{"quantity": params.get("quantity"), "physical-item": params.get("physical-item")}]
             out = []
             for fl in flows or []:
-                f = {"unit": "physical-unit"}
+                # views.cljs: the denomination follows the item on a flow row.
+                f = {"unit": "intellectual-property" if fl.get("physical-item") == "logo-design" else "physical-unit"}
                 if fl.get("quantity") not in (None, ""):
                     f["quantity"] = _num(fl["quantity"])
                 if fl.get("from-event"):
@@ -341,8 +344,30 @@ class Platform:
                 allowed = PROVIDES_ITEMS if code == "provides" else RECEIVES_ITEMS
                 if clean["physical-item"] not in allowed:
                     raise ActionError(f"'{clean['physical-item']}' is not in the item dropdown for {code}. Options: {', '.join(allowed)}.")
+                # views.cljs render-receives-fragment: the logo design is
+                # offered under intellectual property only, and the kind is
+                # chosen before the item.
+                if clean["physical-item"] == "logo-design":
+                    if clean.get("unit") != "intellectual-property":
+                        raise ActionError("Logo Design is not in the physical units dropdown. A design has no physical substance; choose the kind of thing received first (unit).")
+                elif clean.get("unit") == "intellectual-property":
+                    raise ActionError(f"'{clean['physical-item']}' is not offered under intellectual property. That dropdown offers: logo-design.")
                 clean.setdefault("unit", "physical-unit")
         if code == "allows":
+            # views.cljs render-allows-section choose!: the stock forms carry
+            # an action; the capacity to produce carries inputs and no action.
+            act = clean.get("action")
+            if act == "transforms":
+                clean.pop("action"); act = None
+            if act is not None and act not in ("provides", "consumes"):
+                raise ActionError(f"'{act}' is not in the dropdown for action. Options: provides, consumes, or leave action out and give consumes-items and creates-item.")
+            if act == "provides":
+                params = {k: v for k, v in params.items() if k not in ("consumes-items", "consumes-item")}
+                clean.pop("creates-item", None); clean.pop("creates-variety", None)
+            if act == "consumes":
+                params = {k: v for k, v in params.items() if k not in ("consumes-items", "consumes-item")}
+                if "creates-item" in clean and clean["creates-item"] not in ("printed-tshirts", "blank-tshirts"):
+                    raise ActionError(f"'{clean['creates-item']}' is not in the dropdown for what is made. Options: printed-tshirts, blank-tshirts.")
             items = params.get("consumes-items")
             if items is None and "consumes-item" in params:
                 items = [params["consumes-item"]]
@@ -383,7 +408,10 @@ class Platform:
             raise ActionError(f"'{code}' is not among the assertions offered on this screen.")
         params = self._normalize_params(code, a.get("params"))
         already = code in self.selected
-        if already and code not in FLOW_CODES:
+        if already and code == "allows" and ("action" in (a.get("params") or {}) or "consumes-items" in params):
+            # the browser's dropdown clears the other form when one is chosen
+            self.selected[code] = params
+        elif already and code not in FLOW_CODES:
             self.selected[code].update(params)
         else:
             self.selected[code] = params
@@ -830,6 +858,8 @@ class Platform:
                 unit = p.get("unit")
                 if unit == "physical-unit":
                     thing = ITEM_LABELS.get(p.get("physical-item"), "(item not chosen)")
+                elif unit == "intellectual-property":
+                    thing = ITEM_LABELS.get(p.get("physical-item"), "(which right? not chosen)") + " (no physical substance)"
                 elif unit:
                     thing = UNIT_WORD.get(unit, unit)
                 else:
@@ -839,8 +869,19 @@ class Platform:
             elif code == "has-counterparty":
                 out.append(f"  with {p.get('name') or '(party name not set)'}   [has-counterparty]")
             elif code == "allows":
-                ins = " and ".join(ITEM_LABELS.get(i, "(item)") for i in (p.get("consumes-items") or [])) or "(inputs)"
-                out.append(f"  This makes possible: which allows SP to turn {ins} into {ITEM_LABELS.get(p.get('creates-item'), '(item)')}   [allows: {_kv(p)}]")
+                if p.get("action") == "provides":
+                    out.append(f"  This makes possible: having these allows the business to provide them to customers as they are   [allows: {_kv(p)}]")
+                    out.append("    (Held to be provided to customers for money: merchandise.)")
+                elif p.get("action") == "consumes":
+                    out.append(f"  This makes possible: having these allows the business to consume them making something — making {ITEM_LABELS.get(p.get('creates-item'), '(what?)')}   [allows: {_kv(p)}]")
+                    out.append("    (Held to be consumed making something else: raw materials.)")
+                else:
+                    ins = " and ".join(ITEM_LABELS.get(i, "(item)") for i in (p.get("consumes-items") or [])) or "(inputs)"
+                    out.append(f"  This makes possible: having this allows the business to make things with it, and still have it — turning {ins} into {ITEM_LABELS.get(p.get('creates-item'), '(item)')}   [allows: {_kv(p)}]")
+                    if (self.selected.get("receives") or {}).get("unit") == "intellectual-property":
+                        out.append("    (Held to produce with, and not consumed by it: an intangible asset, because what was received has no physical substance.)")
+                    else:
+                        out.append("    (Held to produce with, and not consumed by it: equipment.)")
             elif code == "is-allowed-by":
                 out.append(f"  This is: enabled by {ITEM_LABELS.get(p.get('capacity'), p.get('capacity') or '(event)')}   [is-allowed-by: {_kv(p)}]")
             elif code in FLOW_CODES:
@@ -872,9 +913,13 @@ class Platform:
             params = a.get("parameters") or {}
             if code in ("provides", "receives"):
                 units = ", ".join(f"{o['value']} = {o['label']}" for o in params.get("unit", {}).get("options", []))
+                # views.cljs add-assertion-menu: during the walkthrough every
+                # kind is on offer, intellectual property among them (receives only).
+                if code == "receives" and "intellectual-property" not in units and self.phase == "walkthrough":
+                    units += ", intellectual-property = intellectual property"
                 items = PROVIDES_ITEMS if code == "provides" else RECEIVES_ITEMS
                 fields = [f"unit (dropdown: {units})", "quantity (number)",
-                          "physical-item (only when unit = physical-unit; dropdown: " + ", ".join(f"{i} = {ITEM_LABELS[i]}" for i in items) + ")"]
+                          "physical-item (when unit = physical-unit, dropdown: " + ", ".join(f"{i} = {ITEM_LABELS[i]}" for i in items if i != "logo-design") + ("; when unit = intellectual-property, dropdown: logo-design = Logo Design" if code == "receives" else "") + ")"]
                 if code == "provides":
                     fields.append("from-event (optional: the id of the batch in the chain these came from; the entry lists batches when there are any)")
             elif code in FLOW_CODES:
@@ -886,7 +931,8 @@ class Platform:
                 else:
                     fields = ["capacity (dropdown: " + ", ".join(f"{o['value']} = {o['label']}" for o in (params.get("capacity") or {}).get("options", [])) + ")"]
             elif code == "allows":
-                fields = ["consumes-items: a list of inputs, e.g. [\"blank-tshirts\", \"ink-cartridges\"] (dropdown: " + ", ".join(f"{i} = {ITEM_LABELS[i]}" for i in RECEIVES_ITEMS) + ")",
+                fields = ["action (dropdown, \"Having this allows the business to ...\": provides = provide them to customers as they are; consumes = consume them making something, then creates-item says what is made (printed-tshirts or blank-tshirts); transforms = make things with it, and still have it, then give consumes-items and creates-item)",
+                          "consumes-items (only for transforms): a list of inputs, e.g. [\"blank-tshirts\", \"ink-cartridges\"] (dropdown: " + ", ".join(f"{i} = {ITEM_LABELS[i]}" for i in RECEIVES_ITEMS) + ")",
                           "creates-item (dropdown: " + ", ".join(f"{i} = {ITEM_LABELS[i]}" for i in RECEIVES_ITEMS) + ")"]
             else:
                 if code == "requires":
@@ -943,7 +989,13 @@ class Platform:
                         cons = cons if isinstance(cons, list) else ([cons] if cons else [])
                         txt = f"batch {e['batch']}: {m.get('quantity')} {m.get('physical-item')}" + (f" at {money(e.get('unit-cost'))} each" if e.get("unit-cost") is not None else "") + (", made from " + " and ".join(f"{f.get('quantity')} {f.get('physical-item')}" for f in cons) if cons else "")
                     elif a_.get("allows"):
-                        txt = f"you said this turns {' and '.join(a_['allows'].get('consumes-items') or [a_['allows'].get('consumes-item')])} into {a_['allows'].get('creates-item')}"
+                        al_ = a_["allows"]
+                        if al_.get("action") == "provides":
+                            txt = "you said having these allows providing them to customers as they are"
+                        elif al_.get("action") == "consumes":
+                            txt = f"you said having these allows consuming them to make {al_.get('creates-item')}"
+                        else:
+                            txt = f"you said this turns {' and '.join(al_.get('consumes-items') or [al_.get('consumes-item')])} into {al_.get('creates-item')}"
                     else:
                         txt = "recorded as " + ", ".join(a_.keys())
                     out.append(f"        Decided earlier: {e.get('date') or ''} {('[' + e['id'] + '] ') if e.get('id') else ''}{txt}")
@@ -1237,12 +1289,17 @@ def _event_summary(ev):
     bits = []
     if ev.get("receives"): bits.append("received " + flow(ev["receives"]))
     if ev.get("provides"): bits.append("provided " + flow(ev["provides"]))
-    if ev.get("consumes"): bits.append("used up " + flow(ev["consumes"]))
+    if ev.get("consumes"): bits.append("consumed " + flow(ev["consumes"]))
     if ev.get("creates"): bits.append("made " + flow(ev["creates"]))
     if ev.get("has-counterparty"): bits.append("with " + str(ev["has-counterparty"].get("name")))
     if ev.get("allows"):
         al = ev["allows"]; ins = al.get("consumes-items") or ([al["consumes-item"]] if al.get("consumes-item") else [])
-        bits.append("allows: " + " and ".join(ins) + " → " + str(al.get("creates-item")))
+        if al.get("action") == "provides":
+            bits.append("allows: providing these to customers")
+        elif al.get("action") == "consumes":
+            bits.append("allows: consuming these to make " + str(al.get("creates-item")))
+        else:
+            bits.append("allows: " + " and ".join(ins) + " → " + str(al.get("creates-item")))
     if ev.get("requires"):
         r = ev["requires"]; bits.append(("requires: to receive " if r.get("action") == "receives" else "requires: to provide ") + flow(r) + " by " + str(r.get("due-date")))
     if ev.get("expects"): bits.append(f"expects, {ev['expects'].get('confidence')}% sure")

@@ -254,7 +254,7 @@ provides: 10 printed t-shirts (physical units)
 receives: $250 (cash)
 ::
 
-No **allows** here: what came in is money, and money can be put to any use without anyone saying so.
+No **allows** here. **allows** is said on the day a thing comes in, about what having it makes possible from then on. These shirts are going out. What having them allowed was said when they were bought or made, and this sale is one of the events that allowed. What came in today is money, and money can be put to any use without anyone saying so.
 
 **Revenue itself is not an assertion.** There is nothing to classify a sale as  *revenue*. Assertions record what happened: goods went to a customer, money came in. The revenue rules applied by this platform are GAAP's, the ones taught in ACCT 2101. Under those rules this event qualifies as revenue, recognized when the goods are provided. A different set of revenue recognition rules could recognize this pattern differently.
 
@@ -380,13 +380,15 @@ When SP buys ink cartridges on 30-day credit for $100, here's the full descripti
 has-date: the purchase date
 has-counterparty: InkMasters
 receives: 50 ink cartridges (physical units)
+allows: consuming them to make printed t-shirts
 requires: SP must provide $100 (cash) by the due date
 ::
 
-Compare that to a cash purchase, and notice **what changed**:
+Compare that to a cash purchase, and notice **what changed** and what did not:
 
 - **provides is GONE** — SP hasn't given anything yet. Nothing went out today. Don't select it!
 - **requires is NEW** — it records the promise: money must go out later, by a due date.
+- **allows is STILL THERE** — the cartridges came in today, and what having them allows is the same whether they are paid for now or later. It is still what makes them Raw Materials.
 
 When you select **requires** in the platform, you'll fill in what must be provided (money), how much ($100), and by when (the due date). All three are in the transaction description.
 
@@ -556,12 +558,13 @@ If you get stuck during practice, the **Review Tutorial** button brings you back
                 "What came into being? — **creates**"
                 "What made it possible? — **is-allowed-by**, pointing back at the equipment that was bought to do this"]
      :example
-     {:narrative "On March 14, SP prints 10 custom t-shirts using the printer it bought earlier. The blank shirts cost $3 each when they were bought."
+     {:narrative "On March 14, SP prints 10 custom t-shirts using the printer it bought earlier. It uses 10 blank shirts, which cost $3 each when they were bought, and 1 ink cartridge, which cost $10."
       :assertions ["has-date: March 14"
                    "consumes: 10 blank t-shirts (raw materials)"
+                   "consumes: 1 ink cartridge (raw materials)"
                    "creates: 10 printed t-shirts (finished goods)"
                    "is-allowed-by: the t-shirt printer"]
-      :entry ["DR Finished Goods Inventory $30" "CR Raw Materials Inventory $30"]}
+      :entry ["DR Finished Goods Inventory $40" "CR Raw Materials Inventory $40"]}
      ;; Not the same words: a transformation and a sale are two kinds of
      ;; event that both move inventory (Matt, 2026-10-08).
      :pair-heading "The same shirts, a different event"
@@ -573,8 +576,8 @@ If you get stuck during practice, the **Review Tutorial** button brings you back
           :becomes "Sales Revenue and Cost of Goods Sold"}
       :point "The shirts leave the shelf either way. Whether anything crossed the business's boundary is what decides between moving value inside the business and making a profit."}
      :effect
-     {:holds "Before: 10 blank shirts. After: 10 printed ones. Nothing was gained or lost — value changed form."
-      :may-or-must "Before: the blank shirts allowed being consumed in printing. After: that has been done for these shirts, and the printer's **allows** has been drawn on once more."}
+     {:holds "Before: 10 blank shirts and an ink cartridge. After: 10 printed shirts. Nothing was gained or lost — value changed form."
+      :may-or-must "Before: the blank shirts and the ink allowed being consumed in printing. After: that has been done for these, and the printer's **allows** has been drawn on once more."}
      :reminder "No counterparty is not a missing assertion because a transformation has no counterparty."}
     :sections
     [{:heading "Internal Transformations"

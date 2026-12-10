@@ -175,7 +175,7 @@
                        (every? (fn [[_ r]] (or (not (:uses-stock r)) (:keeps-expectation r))) brs)
                        (some #(re-find #"providing these is allowed by Lot-A" (:says %)) (r/event-summaries bare))
                        (not-any? :uses-stock (vals (assertive-app.readings/readings-of (:events (r/visible-record :harbor-line))))))))
-         (check "the capstone judges a purchase's forecast, which moves nothing"
+         (check "the capstone judges a purchase's forecast, which changes no account"
                 (let [ans (:answer (first (filter #(= "T02" (:id %)) cap/transactions)))]
                   (and (:matches? (cap/judge "T02" ans))
                        (not (:matches? (cap/judge "T02" (dissoc ans :expects))))

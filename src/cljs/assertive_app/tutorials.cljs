@@ -81,12 +81,12 @@ Simple events take a few assertions. Complicated ones take more. Assertions are 
           :becomes "Equipment"}
       :b {:when "Receives 50 blank t-shirts, which allow consuming them to make printed ones"
           :becomes "Raw Materials Inventory"}
-      :c {:when "Receives 50 blank t-shirts, which allow selling them on as they are"
+      :c {:when "Receives 50 blank t-shirts, which allow providing them to customers as they are"
           :becomes "Merchandise Inventory"}
       :point "Same shirts, same money, same vendor: a different account classification. An asset's account is chosen according to the future use that having it allows."}
      :effect
      {:holds "Before: $10,000 cash. After: $9,850 cash and 50 shirts. The business is no poorer — it swapped one asset for another."
-      :may-or-must "Before: nothing. After: the business may print on 50 shirts, which it could not do yesterday. Nothing in the journal entry records that, and it is the reason they are raw materials rather than stock for sale."}
+      :may-or-must "Before: nothing. After: the business may print on 50 shirts. The journal entry records this by calling them Raw Materials rather than Merchandise Inventory. **allows** says the same thing in plain English."}
      :reminder "An account is not a name you look up. It is what falls out of what you said."}
     :sections
     [{:heading "The Story: A T-Shirt Company"
@@ -139,10 +139,10 @@ receives: 1 latte (a thing coming in)
 
 Every cash purchase you record in this lesson uses these four. When in doubt, ask the friend-telling-the-story questions: when? who? what went out? what came in?
 
-Those four describe the exchange itself. A business usually wants to record more: what it can do now that it could not do before. One more assertion carries that. **allows** states what having the thing makes possible. A t-shirt printer allows turning blank shirts into printed ones, and without **allows** the record cannot tell whether the printer is equipment or stock to resell. Blank shirts allow printing on them, and they also allow selling them as they are; the record cannot tell which this business is set up to do unless you say. There is no limit on how much an event may assert. A simple transaction just needs fewer assertions than a complicated one."}
+Those four describe the exchange itself. A business usually wants to record more: what it can do now that it could not do before. One more assertion carries that. **allows** states what having the thing makes possible. A t-shirt printer allows turning blank shirts into printed ones, and without **allows** the record cannot tell whether the printer is equipment or stock to resell. Blank shirts allow printing on them, and they also allow providing them to customers as they are; the record cannot tell which this business is set up to do unless you say. There is no limit on how much an event may assert. A simple transaction just needs fewer assertions than a complicated one."}
 
      {:heading "Two Kinds of Stuff: Money and Things"
-      :content "When you fill in **provides** and **receives**, the platform asks what *kind* of thing moved. In this lesson there are three kinds:
+      :content "When you fill in **provides** and **receives**, the platform asks what *kind* of thing was provided or received. In this lesson there are three kinds:
 
 A **monetary-unit**. That is, money. Dollars. The menu calls it **cash**, because that is the one monetary unit this lesson uses.
 
@@ -174,7 +174,7 @@ allows: consuming them to make printed t-shirts
 That last one is **allows**: what the business can do now that it holds the shirts. It is the same assertion you make about a printer, and it decides the account in the same way:
 
 - Having them allows consuming them to make something → they are **raw materials**, an input.
-- Having them allows selling them as they are → they are **merchandise**, stock waiting for a buyer.
+- Having them allows providing them to customers as they are → they are **merchandise**, stock waiting for a buyer.
 - Having it allows making things, and it is still there afterward → it is **equipment**. That one is the printer.
 
 ::journal
@@ -215,7 +215,7 @@ receives: 50 blank t-shirts (physical units)
 allows: consuming them to make printed t-shirts
 ::
 
-Four of those say what moved. The fifth says what having the shirts allows, and it is the one that decides whether they land in Raw Materials or in Merchandise Inventory. Every purchase in this lesson is this same pattern with different details. Where nothing came in to keep (a service, say), there is nothing to say this about, so **allows** sits out."}
+The first four record the exchange: the date, the other party, the cash the business provided, and the shirts it received. The fifth says what having the shirts allows, and it is the one that decides whether they land in Raw Materials or in Merchandise Inventory. Every purchase in this lesson is this same pattern with different details."}
 
      {:heading "Where the Journal Entry Comes From"
       :content "Double-entry accountants record a transaction in a **journal entry** consisting of **debits** (DR) and **credits** (CR). For the purposes of this platform, you do NOT need to build these journal entries yourself: the platform builds them *from your assertions* and shows you the result. 
@@ -337,7 +337,7 @@ Practice problems are a sandbox: nothing carries over from one to the next, and 
     ;; the framework's claim is most visible, so the pair does the work.
     :orientation
     {:framing "This lesson adds one assertion. With it, the business can say what a party owes, in either direction."
-     :protocol ["Everything from the first lesson still applies: what moved today, and what for."
+     :protocol ["Everything from the first lesson still applies: what the business provided and received today, and what for."
                 "Then: was a promise made about the future? — **requires**, naming who must do what, by when"
                 "Then: is the outcome in the business's hands? If not, how likely is it? — **expects**"]
      :example
@@ -452,7 +452,7 @@ CR Sales Revenue $250
 Notice *when* the revenue appears: today, the day the shirts went out — not next month when the money arrives. SP has done its part, and what is left is a claim on the customer. Recording revenue when it is earned rather than when it is collected is at the heart of accrual accounting, and a credit sale is a simple place where you can see the difference."}
 
      {:heading "Paying in Advance (Both Directions)"
-      :content "Two last patterns — this time the MONEY moves first and the goods or services come later. Same tools, same question about who controls the outcome.
+      :content "Two last patterns — this time the MONEY is provided or received first and the goods or services come later. Same tools, same question about who controls the outcome.
 
 **A customer pays SP in advance** (say, a $500 deposit for a big custom order):
 
@@ -502,7 +502,7 @@ The account is determined by who makes the promise and for what. You can experim
      {:heading "How to Approach Every Credit Problem"
       :content "A recipe you can follow:
 
-**Step 1.** Read the narrative. Ask: did money move TODAY? Did goods move TODAY? Record only what actually moved: **provides** for out, **receives** for in. If it didn't move today, don't select it.
+**Step 1.** Read the narrative. Ask: was money provided or received TODAY? Were goods? Record only what was: **provides** for what went out, **receives** for what came in. If it was not provided or received today, don't select it.
 
 **Step 2.** Ask: was a promise made about the FUTURE? If yes, select **requires** and fill in what must be provided, how much, and by when.
 
@@ -838,7 +838,7 @@ And if the assertions name no rule at all? Then money went out, nothing came in,
 
 **The recipe, extended:**
 
-**Steps 1–4.** As before. What moved, which way, what was promised, how sure.
+**Steps 1–4.** As before. What was provided, what was received, what was promised, how sure.
 
 **Step 5.** If money went out and nothing came in, ask whether a rule required it. If one did, say so with **is-required-by** — the rule names the expense."}]
 
@@ -889,7 +889,7 @@ And if the assertions name no rule at all? Then money went out, nothing came in,
           :becomes "Wages Payable — owed to the employees"}
       :point "Both reduce this period's income. What differs is the credit: depreciation uses up part of something the business already holds; an accrual records a debt to someone who has done the work."}
      :effect
-     {:holds "Before: the printer carried at $3,000. After: carried at $2,400 — $600 of its usefulness used up this year. No cash moved."
+     {:holds "Before: the printer carried at $3,000. After: carried at $2,400 — $600 of its usefulness used up this year. No cash was provided or received."
       :may-or-must "Nothing is owed to anyone, before or after. An accrual would add a promise — **requires** — and that is the difference you can see in the assertions."}
      :reminder "An adjusting entry records what the passing of time did. There is no exchange to read, so **reports** states the amount and how it was worked out."}
     :sections
@@ -899,8 +899,8 @@ And if the assertions name no rule at all? Then money went out, nothing came in,
 You have already done this once. In the credit lesson, a credit sale recorded revenue the day the goods went out, not the day the money arrived, because providing the goods is what earned it. Adjusting entries apply the same rule where no exchange marks the moment, only the passing of time.
 
 They come in two kinds:
-- **Accruals** — earned or incurred *before* cash moves. **Accrued revenue** (earned, but not collected) and **accrued expenses** (incurred, but not yet paid), such as wages employees have earned.
-- **Deferrals** — cash moved *first*. **Unearned revenue** (cash received in advance) becomes revenue as it is earned, and a **prepaid expense** (cash paid, expense not yet incurred) becomes an expense as it is used up.
+- **Accruals** — earned or incurred *before* cash is provided or received. **Accrued revenue** (earned, but not collected) and **accrued expenses** (incurred, but not yet paid), such as wages employees have earned.
+- **Deferrals** — cash was provided or received *first*. **Unearned revenue** (cash received in advance) becomes revenue as it is earned, and a **prepaid expense** (cash paid, expense not yet incurred) becomes an expense as it is used up.
 
 **Depreciation** works like a prepaid expense over a longer life: the cost of an asset used for years, spread over those years."}
 
@@ -1072,7 +1072,7 @@ You will meet **fulfills** again whenever a promise is kept: a declared dividend
       :question "A customer paid $600 in advance for 24 shirts. Today the business delivers 12. Which assertions record what happened today?"
       :choices ["provides 12 shirts, receives $300, has-counterparty" "reports $300 revenue earned, fulfills the advance" "requires the customer to pay $300" "reports $600 revenue earned"]
       :correct 1
-      :explanation "No money moves today — it came in with the advance. What happens is that half the promise is kept: **reports** the $300 earned, and **fulfills** names the advance it came out of. Unearned Revenue goes down by $300 and Revenue goes up by the same."}]}
+      :explanation "No money is received today — it came in with the advance. What happens is that half the promise is kept: **reports** the $300 earned, and **fulfills** names the advance it came out of. Unearned Revenue goes down by $300 and Revenue goes up by the same."}]}
 
    9
    {:title "Level 9: Reporting"
@@ -1101,12 +1101,12 @@ You will meet **fulfills** again whenever a promise is kept: a declared dividend
           :becomes "Cash revenue, $2,110"}
       :point "Nothing in the record changed. A credit sale made in November and not yet paid counts in the first and not the second; last December's sale, collected in January, counts in the second and not the first."}
      :effect
-     {:holds "Before and after: exactly the same. A report moves nothing."
+     {:holds "Before and after: exactly the same. A report provides nothing and receives nothing."
       :may-or-must "After: the business has said what its revenue was, how it was worked out, and on which basis. The report is itself something asserted — and it can be checked, because the way it was composed is kept with it."}
      :reminder "A report is a question asked of the record. Ask it differently and the same events give a different, equally true answer."}
     :sections
     [{:heading "From Entries to Reports"
-      :content "Every lesson so far recorded one event: what moved, who was on the other side, what was promised. A **report** reads many events at once.
+      :content "Every lesson so far recorded one event: what was provided and received, who was on the other side, what was promised. A **report** reads many events at once.
 
 It does two things, and only two:
 
@@ -1134,13 +1134,13 @@ So a report asks for, say, *money received from customers*, and the owner's inve
 The record tells them apart by what the business said when the shirts came in. Each of Harbor Line's purchases says two things about the shirts, beyond the exchange itself:
 
 - **allows** — having the shirts makes it possible to provide them for money, up to the number bought. You have written this on every purchase since the first lesson. It is what makes the shirts a stock.
-- **expects** — the business expects to provide them, at a price: $9 each for the first batch. This is a **forecast**. It moves nothing and names no account on the day it is made. It is the same **expects** you used for a customer's payment, pointed at the business's own plans.
+- **expects** — the business expects to provide them, at a price: $9 each for the first batch. This is a **forecast**. It is about the future, not the past: no transaction has occurred yet, only an expectation of one. So it names no account on the day it is made. It is the same **expects** you used for a customer's payment, pointed at the business's own plans.
 
 A sale then says which expectation it **fulfills**: the forecast made when those shirts were bought, just as a payment fulfills a promise. The sixty shirts sold in February fulfill sixty of the two hundred the first purchase expected to sell.
 
 The return fulfills nothing. Nobody expected to send shirts back. It takes its ten out of what was expected instead, so that forecast now stands at 190.
 
-So a report of sales asks for goods going out that **fulfill an expectation to provide them**, and the return stays out because of what it says, as the owner's investment stayed out of revenue.
+So a report of sales asks for goods going out that **fulfill an expectation to provide them**. An accountant would give the reason for leaving the return out differently: a sale provides goods to a customer for payment, and a return undoes part of a purchase, with the goods going back to the supplier and the amount owed for them coming off. The record reaches the same answer from what each event says about itself. The sale fulfills the forecast. The return changes it.
 
 Not every record carries a forecast. Where a purchase said only what the goods **allow**, a sale has no expectation to fulfill. Providing the goods **is allowed by** the stock they came from, and the record reads it as a sale on that ground. The one condition in a report covers both.
 
@@ -1322,7 +1322,7 @@ Equity transactions use the same assertion framework — provides, receives, req
     {:framing "Still no new words. What is new is that money faces money: for the first time, nothing was bought."
      :protocol ["Read the exchange as always — and notice what is missing: **no goods on either side.**"
                 "That absence is what makes it a loan rather than a purchase on terms."
-                "Then: which way is the money to come back? — **requires**, naming who must pay whom, and when."
+                "Then: who is to provide the money back? — **requires**, naming who must pay whom, and when."
                 "Interest is not part of the loan. It accrues as time passes, and is read with the adjusting-entries pattern: **reports** the amount, **requires** the payment."]
      :example
      {:narrative "On June 1, SP borrows $10,000 from First National at 8% for twelve months."
@@ -1332,12 +1332,12 @@ Equity transactions use the same assertion framework — provides, receives, req
                    "requires: SP is to provide $10,000 by June 1 next year"]
       :entry ["DR Cash $10,000" "CR Notes Payable $10,000"]}
      :pair
-     {:same "Money moves one way, and **requires** says it is to move back."
-      :a {:when "Money came IN, and is to go back out"
+     {:same "Money is provided or received today, and **requires** says the same amount is to be provided back."
+      :a {:when "The business receives money, and is required to provide it back"
           :becomes "Notes Payable"}
-      :b {:when "Money went OUT, and is to come back"
+      :b {:when "The business provides money, and the borrower is required to provide it back"
           :becomes "Notes Receivable"}
-      :point "This is the credit lesson's table again, with money in place of goods. The same word decides both, and which direction the cash first moved decides which way round it falls."}
+      :point "This is the credit lesson's table again, with money in place of goods. The same word decides both, and whether the cash was first provided or first received decides which way round it falls."}
      :effect
      {:holds "Before: $9,850 cash. After: $19,850 — and none of it earned. Borrowing makes a business no richer."
       :may-or-must "Before: nothing owed. After: $10,000 due on a fixed date, and interest building every day that passes without any event to record it."}
@@ -1435,7 +1435,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
     ;; question in the order an event raises them.
     :orientation
     {:framing "Nothing new to learn: every word is already yours. The practice round mixes every lesson, so each event has to be read from the beginning, not recognized."
-     :protocol ["What moved today, and which way? — **provides**, **receives**"
+     :protocol ["What was provided today, and what was received? — **provides**, **receives**"
                 "Who was on the other side? — **has-counterparty**. If nobody, it is a transformation or an adjustment."
                 "If something came in to keep: what does having it make possible? — **allows**"
                 "Was a promise made, or kept? — **requires**, **fulfills**. If it is owed to the business, how sure? — **expects**"
@@ -1510,7 +1510,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 **Exchange Transactions** — buying, selling, borrowing, lending, owners putting money in or taking it out:
 - Always have a counterparty
-- Use provides/receives for what moves now
+- Use provides/receives for what the business gives and gets today
 - Use requires for promises, and expects for how likely one owed to the business is to be kept
 - Use fulfills when an earlier promise is kept
 - On anything bought to keep, say what having it makes possible: allows
@@ -1523,7 +1523,7 @@ Lending is the mirror of borrowing — the same assertions apply in reverse."}]
 
 **Legal Context** — taxes and licenses:
 - is-required-by names the rule behind a payment that buys nothing, and that rule names the expense
-- Usually beside an exchange; sometimes the law is the whole reason money moved
+- Usually beside an exchange; sometimes the law is the whole reason money was provided
 
 **Adjusting Entries** — the end of a period:
 - No counterparty

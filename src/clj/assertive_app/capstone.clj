@@ -260,7 +260,7 @@
         same?  (boolean (and lines? forecast?))
         r      (classify tx assertions events)
         hints  (if (and lines? (not forecast?))
-                 ["The entry's lines are right. The transaction also says what the business expects to sell these shirts for: add expects, to sell them, at that price each. It moves nothing, and each sale from this batch will fulfill it."]
+                 ["The entry's lines are right. The transaction also says what the business expects to sell these shirts for: add expects, to provide them to customers, at that price each. No transaction has occurred yet, so it changes no account, and each sale from this batch will fulfill it."]
                  (get-in r [:feedback :hints]))]
     {:matches? same?
      :hints (when-not same?

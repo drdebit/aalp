@@ -12,6 +12,15 @@ sections follow, newest first.
 Continues the section below. `STOCK-AS-CAPACITY.org` has decisions
 35-37. Commits `92c279a`, `ca53e05`, `ae88941`, then the small fixes.
 
+- **Wording Matt asked for on 2026-12-08/09** (read and approved in
+  chat): no "what moved" or "moves nothing" in the lessons; exchanges
+  are said as provided and received, loans included. A forecast is
+  about the future, so no transaction has occurred. The return passage
+  in Reporting sets the accountant's reason beside the record's. "provide
+  them to customers as they are", not "sell them". The sentence saying
+  **allows** "sits out" of a service purchase is gone. Left alone:
+  "value moves between your own asset accounts" in Production.
+
 - **The English follows the chain** (decision 35): `fulfills`, never
   "keeps"; `consumes`, never "uses up"; `provides`, not "sells on".
   The report chip is "it fulfills an expectation to provide the goods,

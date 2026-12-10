@@ -1632,7 +1632,7 @@
    (cash-exchange
      "Cash purchase of goods to sell on (provide cash, receive merchandise for sale)"
      [{:debit "Merchandise Inventory" :credit "Cash"}]
-     :note "The business provided cash and received goods, and said what having them allows: selling them on as they are. That is what makes them Merchandise Inventory, stock waiting for a buyer. The same goods held to use up making something would be Raw Materials Inventory."
+     :note "The business provided cash and received goods, and said what having them allows: providing them to customers as they are. That is what makes them Merchandise Inventory, stock waiting for a buyer. The same goods held to consume making something would be Raw Materials Inventory."
      ;; And here the purpose is the whole difference. Same shirts, same
      ;; money, same vendor as the purchase above; what separates
      ;; merchandise from raw materials is what the buyer says they are
@@ -2689,7 +2689,7 @@
                                                    (= :expects %) (expects-hint-label (:expects-spec hint-data))
                                                    ;; a stock: what having the goods makes possible
                                                    (and (= :allows %) (:action (:allows-spec hint-data)))
-                                                   "What does having these goods allow: selling them, or using them up? (allows)"
+                                                   "What does having these goods allow: providing them to customers, or consuming them? (allows)"
                                                    (missing-questions %) (missing-questions %)
                                                    :else (get assertion-labels % (name %)))
                                                 missing-assertions))))

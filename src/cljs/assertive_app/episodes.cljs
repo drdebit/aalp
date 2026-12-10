@@ -100,27 +100,63 @@
 
      {:say "So say who. The money came from SP."
       :do {:kind :assert :code :has-counterparty}
-      :then "Common Stock, on the right. Why that account? Money came in and nothing went out with it — no goods, no promise to pay it back. What is left is a claim by the one who put the money in. That is what equity is: not a kind of transaction, but the part left over. The who didn't pick that account; nothing going out did. The who says whose claim it is, and never gets a line of its own."}
+      :then "Still a gap. The who never gets a line of its own: it says whose claim or whose debt a line is, never what the line is. What the record still does not know is what the business gave for the money."}
+
+     ;; Common Stock is an exchange for ownership (Matt, 2026-10-06), and
+     ;; the entry stays open until the units are provided. This step used
+     ;; to come last, after text that said Common Stock had already
+     ;; appeared; cohort c12 watched a gap the screens called balanced.
+     {:say "The business didn't get that money for nothing. SP received 200 ownership units in return — the certificate, the stake, the thing that says how much of the business is theirs. Say that: the business provided them."
+      :do {:kind :assert :code :provides :params {:unit "ownership-units"}}
+      :then "Common Stock, on the right. The business gave a share of itself for the money. That share is a claim by SP on whatever the business has, and the business made no promise to pay it back, so it is equity and not a debt. An exchange like any other: cash received, ownership provided."}
 
      {:say "Quick check. What would have made that credit Revenue instead of Common Stock?"
       :do {:kind :choose
            :options ["Saying who the money came from"
-                     "Shirts going out to them in exchange for it"
+                     "Shirts going out to them in exchange for it, instead of ownership units"
                      "A bigger amount"]
            :answer 1}
-      :miss "Not that. Look at what the record says went out — nothing did."
-      :then "Shirts going out. Revenue is goods or services out to somebody for money; you will see it appear in the last episode, and you won't have to ask for it. A loan would be money in with a promise to pay it back beside it. Neither is here, so what's left is the owner's claim."}
+      :miss "Not that. Look at what the record says the business provided."
+      :then "Shirts going out. Revenue is goods or services provided to a customer for money; you will see it appear in the last episode, and you won't have to ask for it. A loan would be money received with a promise to pay it back beside it. Here what the business provided was ownership, so the credit is the owner's claim."}
 
      {:say "Now the balance. Both lines say $20,000, and they always will."
-      :then "An entry is one event measured once, in money, from two sides — what the business now has, and where it came from. That is why an entry balances, and the ✓ is checking that you described one event. This two-line record is what accountants call a journal entry. Left and right are a convention the rest of the course covers: assets and expenses live on the left, claims and revenue on the right, and a thing grows on its own side. The platform applies it for you, and every line will say how it did."}
+      :then "An entry is one event measured once, in money, from two sides — what the business now has, and where it came from. That is why an entry balances, and the ✓ is checking that you described one event. This two-line record is what accountants call a journal entry. Which line goes on the left and which on the right follows a rule, and the next few screens are the whole of it. The platform applies the rule for you, but you will read entries all through this course, so it is worth five minutes now."}
 
-     {:say "The business didn't get that money for nothing. SP received 200 ownership units in return — the certificate, the stake, the thing that says how much of the business is theirs. Say that too."
-      :do {:kind :assert :code :provides :params {:unit "ownership-units"}}
-      :then "Now look carefully. Nothing changed. The entry is exactly what it was."}
+     ;; The primer. Cohort c11: a learner who arrived knowing the rule
+     ;; left restating it as "what comes in is debited", which fails for
+     ;; a liability paid down and for revenue. Tested first as a handout
+     ;; (study/primer, 2026-12-10); the two checks below are the items
+     ;; that moved most there.
+     {:say "Every line of an entry names an account, and every account is one of five kinds."
+      :then "An *asset* is something the business has: cash, a printer, shirts, money customers owe it. A *liability* is something it owes: an unpaid bill, a loan. *Equity* is the owners' claim: what would be left of the assets after the liabilities were paid. *Revenue* is what the business earns by providing goods or services to customers, and it makes equity larger. An *expense* is what it uses up to earn that, and it makes equity smaller. Everything the business has is claimed by a lender or an owner, so assets always equal liabilities plus equity. Today: $20,000 of Cash, an asset, and $20,000 of Common Stock, equity."}
 
-     {:say "Look under the entry, at \"In the chain, not on the entry\". The chain is everything the business has said — the list on the left is it, and it grows with every episode. The entry is what double-entry can measure of the chain, in money."
+     {:say "Debit means the left side of an entry and credit means the right. That is all the words mean. Neither is good or bad, and neither means money in or money out."
+      :then "Each kind of account has a home side. An account gets larger on its home side and smaller on the other. Assets and expenses have the left as home: a debit makes them larger, a credit smaller. Liabilities, equity and revenue have the right as home: a credit makes them larger, a debit smaller. Revenue sits with equity because revenue adds to the owners' claim. An expense takes away from that claim, so it sits on the opposite side. Today's entry: Cash, an asset, got larger, so it is a debit. Common Stock, equity, got larger, so it is a credit."}
+
+     {:say "Check. Next month the business pays a $500 bill it owed a supplier. The amount it owes, a liability, gets smaller. Which side does that line go on?"
+      :do {:kind :choose
+           :options ["Debit: a liability gets smaller on the left"
+                     "Credit: money went out"
+                     "Neither: nothing came in, so there is no debit"]
+           :answer 0}
+      :miss "Not that. Ask what kind of account it is and whether it got larger or smaller. A liability's home side is credit, and this one got smaller."
+      :then "Debit. Nothing came into the business, and there is still a debit: the debt got smaller, and a liability gets smaller on the left. The other line is Cash, an asset getting smaller, a credit. So \"a debit is what came in\" is a shortcut. It works when a thing arrives, like today's cash, and it fails here. What always works is two questions: what kind of account, and did it get larger or smaller?"}
+
+     {:say "One more. The business prints shirts for a customer and is paid $500 cash. Cash is debited, and the other line is Revenue. Why is revenue a credit?"
+      :do {:kind :choose
+           :options ["Because the shirts went out"
+                     "Because revenue makes the owners' claim larger, and equity gets larger on the right"
+                     "Because the entry has to balance"]
+           :answer 1}
+      :miss "Not that. Revenue is not a thing that left the business. Ask whose claim on the business got larger."
+      :then "Revenue adds to equity, and equity's home side is the right. The shirts going out are a separate pair of lines, which you will meet in the last episode: the shirts leave inventory, a credit, and their cost becomes an expense, a debit."}
+
+     {:say "Last piece: where entries go. Every line is copied to its account, and each account keeps a running balance."
+      :then "Two statements are made from those balances. The *income statement* covers a period: revenue less expenses is net income. The *balance sheet* is taken on one date: assets on one side, liabilities and equity on the other, with the period's net income added to equity. It balances because every entry did. A later lesson builds both from the record you keep here."}
+
+     {:say "One more look, at the chain on the left. The chain is everything the business has said, and it grows with every episode. The entry is what double-entry can measure of the chain, in money."
       :do {:kind :read}
-      :then "There they are. 200 units is a count, not an amount of money, so no line can carry it — that's the monetary unit assumption, and it's what keeps every entry addable and comparable. The units stay in the chain, and we work out percentages from them later — and when a second person invests, the who on each event is what keeps the two of them apart. The entry is doing exactly what it should; the chain simply holds more than the entry measures."}]}
+      :then "The entry says $20,000 twice and never says 200. A count of units is not an amount of money, so no line can carry it — that's the monetary unit assumption, and it's what keeps every entry addable and comparable. The 200 stays in the chain, and percentages are worked out from it later; when a second person invests, the who on each event is what keeps the two of them apart. The chain holds more than the entry measures."}]}
 
    {:id :printer
     ;; Which level's vocabulary this episode draws on -- the
@@ -164,7 +200,7 @@
       :then "Cash is money the business holds — an asset, because it can be put to any future use. The printer is held to make things and is still there afterward: Equipment. Shirts will be held to be consumed making printed ones: Raw Materials. Money spent on a repair buys nothing that lasts: an expense. The record can only name a thing once it knows what it is for, and you are the one who says so."}
 
      {:say "Next, a design to print — and then blank t-shirts."
-      :then "Because of what you said today, the record will already know what the shirts are for."}]}
+      :then "Because of what you said today, the record already knows what the printer takes. What the shirts are for, the shirts' own purchase will say."}]}
 
    ;; The same lesson as the printer, on something with no weight: a
    ;; design is an asset because the record says what it is for and it
@@ -231,18 +267,18 @@
 
      {:say "And received twenty blank t-shirts."
       :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
-      :then "Raw Materials Inventory. Notice you didn't say that — you never told the record these were materials."}
+      :then "Not yet classified. Twenty blank shirts could be materials to print on, or goods to sell as they are, and nothing in this event says which. Open the line and it tells you so."}
 
-     {:say "So where did it come from? Open that line and look under \"Decided earlier\": it names dates and events. Now find one of those events in the chain on the left, and click it."
+     {:say "The record does already know one thing about blank shirts. Find the event in the chain on the left that says what turns blank t-shirts into printed ones, and click it."
       ;; Both the printer and the design say what blank shirts are for;
       ;; either is the right answer, and the printer came first.
       :do {:kind :pick-event :event-ids #{:printer :design}}
       :miss "Not that one. Look for an event that says what blank t-shirts are for."
-      :then "The printer, on January 2nd — and the design, the day after, said the same. The shirts are an input because the record already says what turns blank t-shirts into printed ones; you said so when you bought the things that do it. The record read today's account off what was written down days ago, and you have just put your finger on it."}
+      :then "The printer, on January 2nd — and the design, the day after, said the same. So the record knows what SP's printer takes. It does not know that these twenty shirts are for the printer: a shop with no printer in mind could buy the very same shirts to sell as they are."}
 
-     {:say "That was the record reading the printer. The shirts have not yet spoken for themselves, and a shop could buy these very shirts to sell as they are. Which it is depends on what the buyer intends, so every purchase says what having the goods allows. SP bought these to print on, not to sell blank. Add Allows and choose *consume them making something*: printed t-shirts."
+     {:say "So say it. What goods are depends on what the buyer intends, and every purchase of goods says what having them allows. SP bought these to print on, not to sell blank. Add Allows and choose *consume them making something*: printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
-      :then "Raw Materials Inventory still, and now on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *provide them to customers as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
+      :then "Raw Materials Inventory, on the shirts' own word. Twenty shirts are a stock: having them allows consuming twenty and no more, and each printing will draw on that. Had you chosen *provide them to customers as they are*, the same twenty shirts would be Merchandise Inventory. From here on, a purchase of goods always says this."}
 
      {:say "Finish it off: who sold them? TextileDirect."
       :do {:kind :assert :code :has-counterparty}
@@ -269,9 +305,9 @@
 
      {:say "And received two ink cartridges."
       :do {:kind :assert :code :receives :params {:unit "physical-unit"}}
-      :then "Raw Materials Inventory again. Not because ink is like a shirt — because when you bought the printer you said it takes ink as well as shirts. Open the line: the same two-day-old decision that classified the shirts."}
+      :then "Not yet classified, as the shirts were until you said what they were for."}
 
-     {:say "Now let the ink say it for itself, as the shirts did. SP bought it to print with, not to sell: add Allows, *consume them making something*, printed t-shirts."
+     {:say "So say it for the ink. SP bought it to print with, not to sell: add Allows, *consume them making something*, printed t-shirts."
       :do {:kind :assert :code :allows :params {:action "consumes"}}
       :then "Two cartridges, a stock of two. The printer says what it takes; each thing it takes says what having it allows. The two agree, and the record holds both."}
 

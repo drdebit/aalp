@@ -30,6 +30,21 @@ items:
     pre: true
     q: Why does a journal entry always balance? And if a business simply receives $20,000 from its owner, what is on the other side, and why?
     rubric: "1 pt: every event has two sides — what came in and what went out, or the claim created — measured in the same money. 1 pt: Owner's Capital / equity, because nothing went out and no debt was created, so what remains is the owner's claim, the residual."
+  - id: de6
+    tag: "de:pay-liability"
+    pre: true
+    q: A business pays a supplier the $300 it owed for supplies bought last month. Write the journal entry, and say why each line is on the side it is on.
+    rubric: "1 pt: debit Accounts Payable (the liability) 300 and credit Cash 300; an expense or asset debit scores 0 here. 1 pt: the reason: the liability got smaller and a liability decreases on the debit side; cash, an asset, got smaller on the credit side."
+  - id: de7
+    tag: "de:revenue-why-credit"
+    pre: true
+    q: A tutor gives lessons and is paid $250 cash on the spot. Write the journal entry. Why is the revenue line on the side it is on?
+    rubric: "1 pt: debit Cash 250, credit Revenue 250. 1 pt: the reason: revenue increases equity (the owners' claim), and equity increases on the credit side. 'Because it balances', 'because cash is the debit' or 'because something went out' alone does not earn it."
+  - id: de8
+    tag: "de:meaning-of-debit"
+    pre: true
+    q: "A classmate says: 'Debit just means something came into the business, and credit means something went out.' Is that right? If not, give an example of a debit where nothing came in."
+    rubric: "1 pt: says the claim is wrong or only a shortcut; debit and credit are the two sides, and whether a side means more or less depends on the kind of account. 1 pt: a correct counter-example (paying down a liability, recording an expense, a dividend or owner withdrawal)."
   - id: aa8
     tag: "aa:deferred-revenue"
     pre: true
@@ -48,8 +63,8 @@ items:
   - id: aa2
     tag: "aa:equity-residual"
     pre: false
-    q: When the business was funded you said only that it received $20,000 (plus when and from whom). Owner's Capital appeared on the credit side by itself. Why that account, and not Revenue or a loan?
-    rubric: "1 pt: money came in, nothing went out, no obligation to repay, so what is left is the contributor's claim — equity as the residual. 1 pt: revenue would need goods or services provided to a counterparty (the platform shows this on the sale); the loan contrast is a bonus, not required, since the platform never shows a loan."
+    q: "When the business was funded, the entry stayed unbalanced until you said what the business provided for the $20,000. What did it provide, why did that make the credit Common Stock, and why not Revenue or a loan?"
+    rubric: "1 pt: it provided ownership units, a share of itself: a claim by the owner on the business with no promise to pay it back, so equity. 1 pt: revenue would need goods or services provided to a customer (the platform shows this on the sale); the loan contrast (a promise to repay) is a bonus, not required."
   - id: aa3
     tag: "aa:allows-role"
     pre: false
@@ -58,13 +73,13 @@ items:
   - id: aa4
     tag: "aa:inherited-classification"
     pre: false
-    q: When you bought blank t-shirts you never said they were "raw materials", yet the entry said Raw Materials Inventory. How did the record know?
-    rubric: "1 pt: because of what was said earlier about the printer — allows said it turns blank shirts into printed ones, so shirts are an input (decided earlier). 1 pt: the account is read off the chain of earlier events rather than looked up for the item; the same four assertions produced a new account."
+    q: "Right after you said the business received blank t-shirts, what did the entry call them? What did you then say that named them, and what would the same shirts have been for a shop that sells them blank?"
+    rubric: "1 pt: not yet classified, until the purchase itself said what having the shirts allows; allows 'consume them making something' made them Raw Materials Inventory. 1 pt: had it said 'provide them to customers as they are' they would be Merchandise Inventory: what the buyer intends, stated on the purchase, decides, not the thing itself."
   - id: aa5
     tag: "aa:in-the-chain"
     pre: false
-    q: What does "In the chain, not on the entry" mean? Give an example from what you did and explain why the entry cannot show it.
-    rubric: "1 pt: things in the chain (the record of what was said) that produce no journal-entry line. 1 pt: a correct example (the 200 ownership units; allows; is-allowed-by) and the reason: the entry measures in money, a count or a permission has no line, and the chain keeps it anyway."
+    q: "The funding entry says $20,000 twice and never says 200, though the business provided 200 ownership units. Where is the 200 kept, and why can the entry not show it?"
+    rubric: "1 pt: in the chain, the record of everything the business has said, which holds more than the entry. 1 pt: the entry measures in money; a count of units is not an amount of money, so no line carries it (the monetary unit assumption)."
   - id: aa6
     tag: "aa:cost-flow"
     pre: false

@@ -13,7 +13,7 @@ for s in $spec; do
   IFS=: read -r id profile <<<"$s"
   echo "starting $id ($profile)"
   python3 "$LAB" run --adapter adapter.py:Adapter --adapter-args "{\"learner_id\":\"$id\"}" \
-    --profile "profiles/$profile.yaml" --items items.yaml --id "$id" --out runs "$@" > "runs/logs/$id.log" 2>&1 &
+    --profile "profiles/$profile.yaml" --items items.yaml --id "$id" --out runs --grade-idea "$@" > "runs/logs/$id.log" 2>&1 &
   pids+=($!); ids+=("$id")
   sleep 5
 done
